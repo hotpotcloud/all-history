@@ -9,7 +9,7 @@ const buttonVariants = cva(
     variants: {
       variant: {
         default: 'bg-zhu/15 text-paper-hi ring-1 ring-zhu/55 hover:bg-zhu/28',
-        ghost: 'text-paper/65 hover:text-paper-hi hover:bg-paper/[.06]',
+        ghost: 'text-paper/82 hover:text-paper-hi hover:bg-paper/[.06]',
         outline: 'ring-1 ring-line-p text-paper/80 hover:ring-paper/40 hover:text-paper-hi',
         paper: 'bg-paper-hi text-ink ring-1 ring-ink/20 hover:bg-white',
         ink: 'bg-ink text-paper-hi hover:bg-ink/85'

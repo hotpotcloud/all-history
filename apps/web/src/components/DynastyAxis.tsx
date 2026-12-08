@@ -1,6 +1,8 @@
-/** 朝代轴：严格按时序排列，点选即筛书目；节点下标注该代藏书数 */
+/** 朝代轴：严格按时序排列，点选即筛书目；选中标记会沿轴滑动 */
+import { motion } from 'framer-motion';
 import type { Book } from '@all-history/shared';
 import { DYNAXIS, spanOf } from '@all-history/shared';
+import { springSoft } from '@/lib/motion';
 import { cn } from '@/lib/utils';
 
 interface Props {
@@ -22,12 +24,12 @@ export function DynastyAxis({ books, active, onPick }: Props) {
   return (
     <div className="relative">
       <div className="flex items-center justify-between pb-2">
-        <span className="font-kai text-[11px] tracking-[.3em] text-paper/40">朝代轴 · 自上右行</span>
+        <span className="font-kai text-[11px] tracking-[.3em] text-paper-dim">朝代轴 · 自上右行</span>
         <button
           onClick={() => onPick(null)}
           className={cn(
-            'font-sans text-[10.5px] tracking-[.16em] transition-colors',
-            active ? 'text-paper/45 hover:text-paper' : 'text-zhu'
+            'font-sans text-[11px] tracking-[.14em] transition-colors',
+            active ? 'text-paper-mute hover:text-paper-hi' : 'text-zhu-lit'
           )}
         >
           全部
@@ -40,38 +42,51 @@ export function DynastyAxis({ books, active, onPick }: Props) {
             const n = counts.get(label) ?? 0;
             const on = active === label;
             return (
-              <button
+              <motion.button
                 key={label}
                 onClick={() => onPick(on ? null : label)}
                 disabled={!n}
+                whileTap={n ? { scale: 0.94 } : undefined}
+                transition={springSoft}
                 className={cn(
-                  'group relative flex w-[54px] shrink-0 flex-col items-center pb-2 pt-6 transition-all',
-                  'border-t border-line-p',
-                  i === 0 && 'border-l border-line-p',
-                  'border-r',
-                  !n && 'cursor-default opacity-30',
-                  on && 'bg-paper/[.05]'
+                  'group relative flex w-[54px] shrink-0 flex-col items-center pb-2 pt-6',
+                  'border-t border-r border-line-p',
+                  i === 0 && 'border-l',
+                  !n && 'cursor-default opacity-45'
                 )}
               >
-                {/* 刻度 */}
+                {/* 选中标记：沿轴滑动 */}
+                {on && (
+                  <motion.span
+                    layoutId="axis-mark"
+                    className="absolute inset-0 bg-paper/[.09] ring-1 ring-inset ring-zhu-lit/45"
+                    transition={springSoft}
+                  />
+                )}
+
                 <span
                   className={cn(
-                    'absolute top-0 h-2 w-px -translate-y-full bg-paper/25 transition-colors',
-                    on && 'bg-zhu'
+                    'absolute top-0 h-2 w-px -translate-y-full transition-colors',
+                    on ? 'bg-zhu-lit' : 'bg-paper/35'
                   )}
                 />
                 <span
                   className={cn(
-                    'font-kai text-[12px] tracking-[.1em] transition-colors',
-                    on ? 'text-zhu' : 'text-paper/62 group-hover:text-paper-hi'
+                    'relative font-kai text-[12px] tracking-[.08em] transition-colors',
+                    on ? 'text-zhu-lit' : 'text-paper/88 group-hover:text-paper-hi'
                   )}
                 >
                   {label}
                 </span>
-                <span className="mt-0.5 font-sans text-[8.5px] tabular-nums text-paper/28">
-                  {n || ''}
+                <span
+                  className={cn(
+                    'relative mt-0.5 font-sans text-[9px] tabular-nums transition-colors',
+                    on ? 'text-zhu-lit/90' : 'text-paper-mute'
+                  )}
+                >
+                  {n || '·'}
                 </span>
-              </button>
+              </motion.button>
             );
           })}
         </div>

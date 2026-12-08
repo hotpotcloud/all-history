@@ -27,12 +27,12 @@ export function ReaderToc({ book, cur, open, onOpenChange, onGo }: Props) {
     <Dialog open={open} onOpenChange={onOpenChange}>
       <DialogContent title={`${book.name} · 目次 ${list.length} 卷`} side="right">
         <div className="flex items-center gap-2 border-b border-ink/10 px-5 py-2">
-          <Search className="h-3.5 w-3.5 text-ink/30" />
+          <Search className="h-3.5 w-3.5 text-ink/62" />
           <input
             value={q}
             onChange={(e) => setQ(e.target.value)}
             placeholder="过滤卷名"
-            className="h-8 flex-1 bg-transparent font-serif text-[13px] text-ink outline-none placeholder:text-ink/25"
+            className="h-8 flex-1 bg-transparent font-serif text-[13px] text-ink outline-none placeholder:text-ink/62"
           />
         </div>
 
@@ -55,7 +55,7 @@ export function ReaderToc({ book, cur, open, onOpenChange, onGo }: Props) {
                 <span
                   className={cn(
                     'w-12 shrink-0 font-sans text-[10.5px] tabular-nums',
-                    on ? 'text-zhu' : 'text-ink/35'
+                    on ? 'text-zhu' : 'text-ink/62'
                   )}
                 >
                   {juanLabel(j.no)}
@@ -63,7 +63,7 @@ export function ReaderToc({ book, cur, open, onOpenChange, onGo }: Props) {
                 <span
                   className={cn(
                     'min-w-0 flex-1 truncate font-serif text-[13px]',
-                    on ? 'text-ink' : 'text-ink/70'
+                    on ? 'text-ink' : 'text-ink/85'
                   )}
                 >
                   {t || '（原卷无题）'}
@@ -71,13 +71,13 @@ export function ReaderToc({ book, cur, open, onOpenChange, onGo }: Props) {
                 {j.has ? (
                   <span className="shrink-0 text-[9px] text-zhu/60">已录</span>
                 ) : (
-                  <span className="shrink-0 text-[9px] text-ink/22">待取</span>
+                  <span className="shrink-0 text-[9px] text-ink/62">待取</span>
                 )}
               </button>
             );
           })}
           {!shown.length && (
-            <p className="py-10 text-center font-serif text-[12px] text-ink/35">没有匹配的卷</p>
+            <p className="py-10 text-center font-serif text-[12px] text-ink/62">没有匹配的卷</p>
           )}
         </div>
       </DialogContent>

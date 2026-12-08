@@ -29,7 +29,7 @@ export default function NotesPage() {
     <div className="mx-auto max-w-[880px] px-5 py-12">
       <header className="border-b border-line-p pb-5">
         <h1 className="font-kai text-[26px] tracking-[.3em] text-paper-hi">批注簿</h1>
-        <p className="mt-2 font-sans text-[11px] text-paper/32">
+        <p className="mt-2 font-sans text-[11px] text-paper-mute">
           {anns.length} 条批注 · {bms.length} 枚书签，存于本机浏览器
         </p>
       </header>
@@ -43,7 +43,7 @@ export default function NotesPage() {
               onClick={() => setFilter(f)}
               className={cn(
                 'flex items-center gap-1.5 px-2.5 py-1 font-sans text-[11px] tracking-[.1em] transition-colors',
-                filter === f ? 'bg-paper/[.09] text-paper-hi' : 'text-paper/38 hover:text-paper/75'
+                filter === f ? 'bg-paper/[.09] text-paper-hi' : 'text-paper-mute hover:text-paper/75'
               )}
             >
               {c && <span className="h-1.5 w-1.5 rounded-full" style={{ background: c.dot }} />}
@@ -58,20 +58,20 @@ export default function NotesPage() {
           const c = colorOf(a.color as AnnoKey);
           return (
             <article key={a.id} className="group border border-line-p/70 bg-paper/[.02] px-4 py-3">
-              <div className="flex items-center gap-2 font-sans text-[10.5px] text-paper/32">
+              <div className="flex items-center gap-2 font-sans text-[10.5px] text-paper-mute">
                 <span className="h-1.5 w-1.5 rounded-full" style={{ background: c.dot }} />
-                <Link to={`/book/${a.book}/${a.juan}`} className="text-paper/62 hover:text-paper-hi">
+                <Link to={`/book/${a.book}/${a.juan}`} className="text-paper/82 hover:text-paper-hi">
                   {nameOf(a.book)} · {juanLabel(a.juan)}
                 </Link>
                 <span className="ml-auto">{new Date(a.at).toLocaleDateString('zh-CN')}</span>
                 <button
                   onClick={() => removeAnno(a.id)}
-                  className="text-paper/20 opacity-0 transition-opacity hover:text-zhu group-hover:opacity-100"
+                  className="text-paper-mute opacity-0 transition-opacity hover:text-zhu group-hover:opacity-100"
                 >
                   <Trash2 className="h-3.5 w-3.5" />
                 </button>
               </div>
-              <p className="mt-2 border-l-2 pl-2.5 font-serif text-[12px] leading-relaxed text-paper/48" style={{ borderColor: c.dot }}>
+              <p className="mt-2 border-l-2 pl-2.5 font-serif text-[12px] leading-relaxed text-paper-dim" style={{ borderColor: c.dot }}>
                 {a.text}
               </p>
               {a.note && (
@@ -81,7 +81,7 @@ export default function NotesPage() {
           );
         })}
         {!shown.length && (
-          <p className="py-16 text-center font-kai text-[13px] tracking-[.18em] text-paper/30">
+          <p className="py-16 text-center font-kai text-[13px] tracking-[.18em] text-paper-mute">
             还没有批注
           </p>
         )}
@@ -95,13 +95,13 @@ export default function NotesPage() {
               <li key={b.id} className="group flex items-baseline gap-3 py-2.5">
                 <Link to={`/book/${b.book}/${b.juan}`} className="min-w-0 flex-1">
                   <span className="font-serif text-[13px] text-paper/78">{b.label || b.juanTitle}</span>
-                  <span className="ml-2 font-sans text-[10px] text-paper/30">
+                  <span className="ml-2 font-sans text-[10px] text-paper-mute">
                     {nameOf(b.book)} · {b.juanTitle}
                   </span>
                 </Link>
                 <button
                   onClick={() => removeBm(b.id)}
-                  className="text-paper/20 opacity-0 transition-opacity hover:text-zhu group-hover:opacity-100"
+                  className="text-paper-mute opacity-0 transition-opacity hover:text-zhu group-hover:opacity-100"
                 >
                   <Trash2 className="h-3.5 w-3.5" />
                 </button>

@@ -40,6 +40,8 @@ npm run probe -- https://www.zggdwx.com/songshi.html
 | 接口 | `apps/api/src/routes/index.ts`（+ `lib/db.ts` 的查询） |
 | 抓取规则 | `apps/api/src/lib/sources/{zggdwx,zdic,xuges}.ts` |
 | 视觉基调 | `apps/web/tailwind.config.js` 色板 + `src/styles.css` |
+| 动效 | `src/lib/motion.ts`（全站唯一来源，预设见 `docs/design.md` §7） |
+| 滚动恢复 | `src/lib/scrollMemo.ts` + `src/hooks/useScrollRestore.ts` |
 | 阅读器 | `src/routes/Reader.tsx` + `src/components/reader/*` |
 | 立体书 | `src/components/Book3D.tsx` |
 | 前端常量 | `src/lib/constants.ts` |
@@ -55,6 +57,9 @@ npm run probe -- https://www.zggdwx.com/songshi.html
 6. **阅读偏好跨卷保持**：`layout/colSize/paperTone` 是全局偏好（zustand persist，键 `quanshi.v2`），不是某卷属性。
 7. **位置用段落锚点**（`{ b: paraIndex }`），不存 `scrollLeft` 像素。竖排对齐 `right`，横排对齐 `top`。
 8. **`paras` 下标是对外契约**：前端 `data-para`、批注 `block`、位置记忆共用，不可随意合并或重排段落。
+9. **深底上的文字有对比度下限**：不用 `text-paper/2x~4x` 这类低透明度（在 `#1A3244` 上约 2:1，等于不可读）。次级用 `paper-dim #A9B3BC`，辅助用 `paper-mute #7C8894`，强调用 `zhu-lit #D0655A`。纸面上同理，最低 `ink/62`。
+10. **立体书是 2D 分层，不是 `preserve-3d`**。任何带 `transform`/`opacity` 动画的祖先都会把真 3D 压平（书变薄、题签错位、卷数被裁）。同理，切页淡入只能用 CSS `.animate-page`，不能用 `motion.div` 包裹 `Outlet`。详见 `docs/design.md` §5。
+11. **Tailwind 的 `border-<color>/<opacity>` 类在本项目不生成**（如 `border-ink/28` 会掉回 preflight 冷灰）。需要半透明边框时写内联 `rgba`。
 
 ## 契约要点
 
@@ -68,7 +73,9 @@ npm run probe -- https://www.zggdwx.com/songshi.html
 - Node v22.23.2（`node:sqlite`、`TextDecoder('gbk')` 可用），npm 10.9.8，registry 为 npmmirror。
 - Python 3.14.7 但**无 pip**，不要假设能装 Python 包。
 - PowerShell：`curl` 是别名，要用 `curl.exe`；`&&` 非法，用 `;`。
+- 起后端用**受管的后台任务**（`$env:PORT=8787; node apps/api/dist/server.js`）。用 `Start-Process` 起的进程会在命令会话结束时被回收，表现为截图/探活中途 `ERR_CONNECTION_REFUSED`。
 - 视觉验收用 headless Chrome 截图：`chrome.exe --headless=new --no-sandbox --hide-scrollbars --window-size=1440,1040 --virtual-time-budget=12000 --user-data-dir=<temp> --screenshot=<png> "<url>"`；结构化验证用 `--dump-dom`（正文截图可能触发内容审核，优先用 DOM 断言）。
+- **`--virtual-time-budget` 截图拍到的是动画起点**：headless 下 WAAPI/rAF 不随虚拟时钟推进，framer-motion 的进场元素会停在 `opacity: 0`（表现为书墙、汇总数字整体消失）。带动效的页面必须走 CDP（`Page.navigate` → 真实等待 → `Page.captureScreenshot`），脚本见 `_tmp/shot.mjs`（支持按选择器放大截取）。`_tmp/` 不入库。
 
 ## 数据操作注意
 

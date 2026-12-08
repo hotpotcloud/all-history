@@ -20,21 +20,21 @@ export default function AboutPage() {
   return (
     <div className="mx-auto max-w-[820px] px-5 py-12">
       <header className="border-b border-line-p pb-6">
-        <span className="font-sans text-[10px] tracking-[.4em] text-paper/32">PREFACE</span>
+        <span className="font-sans text-[10px] tracking-[.4em] text-paper-mute">PREFACE</span>
         <h1 className="mt-3 font-kai text-[30px] tracking-[.3em] text-paper-hi">凡例</h1>
       </header>
 
       <dl className="mt-8 space-y-5">
         {ROWS.map(([k, v]) => (
           <div key={k} className="grid gap-1.5 sm:grid-cols-[88px_1fr] sm:gap-4">
-            <dt className="font-kai text-[13px] tracking-[.18em] text-paper/45">{k}</dt>
-            <dd className="font-serif text-[13px] leading-[2] text-paper/68">{v}</dd>
+            <dt className="font-kai text-[13px] tracking-[.18em] text-paper-dim">{k}</dt>
+            <dd className="font-serif text-[13px] leading-[2] text-paper/82">{v}</dd>
           </div>
         ))}
       </dl>
 
       <section className="mt-10 border-t border-line-p pt-6">
-        <h2 className="font-kai text-[14px] tracking-[.24em] text-paper/55">库况</h2>
+        <h2 className="font-kai text-[14px] tracking-[.24em] text-paper/72">库况</h2>
         <div className="mt-3 grid grid-cols-2 gap-4 sm:grid-cols-4">
           {[
             ['部', s?.books],
@@ -43,7 +43,7 @@ export default function AboutPage() {
             ['字', s?.chars]
           ].map(([k, v]) => (
             <div key={k as string}>
-              <div className="font-sans text-[9.5px] tracking-[.2em] text-paper/28">{k}</div>
+              <div className="font-sans text-[9.5px] tracking-[.2em] text-paper-mute">{k}</div>
               <div className="mt-1 font-serif text-[18px] tabular-nums text-paper/85">
                 {v == null ? '—' : fmtNum(v as number)}
               </div>
@@ -53,12 +53,12 @@ export default function AboutPage() {
       </section>
 
       <section className="mt-10 border-t border-line-p pt-6">
-        <h2 className="font-kai text-[14px] tracking-[.24em] text-paper/55">实现</h2>
-        <p className="mt-3 font-serif text-[13px] leading-[2] text-paper/62">
+        <h2 className="font-kai text-[14px] tracking-[.24em] text-paper/72">实现</h2>
+        <p className="mt-3 font-serif text-[13px] leading-[2] text-paper/82">
           前端 Vite + React + TypeScript + Tailwind + Radix，后端 Fastify + TypeScript，数据存 SQLite。
           抓取器按源站结构分流：古典文学网取静态页，汉典按句读切块，虚阁处理 GBK 与多页合并。
         </p>
-        <Link to="/" className="mt-6 inline-block border-b border-paper/25 pb-0.5 font-sans text-[11.5px] tracking-[.12em] text-paper/55 hover:text-paper">
+        <Link to="/" className="mt-6 inline-block border-b border-paper/25 pb-0.5 font-sans text-[11.5px] tracking-[.12em] text-paper/72 hover:text-paper">
           回书架
         </Link>
       </section>

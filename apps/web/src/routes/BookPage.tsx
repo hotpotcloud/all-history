@@ -29,8 +29,8 @@ export default function BookPage() {
     return (
       <div className="mx-auto max-w-lg px-6 py-24">
         <p className="font-kai text-[16px] text-paper-hi">没有这部书</p>
-        <p className="mt-3 font-sans text-[12px] text-paper/45">{(error as Error)?.message}</p>
-        <Link to="/" className="mt-6 inline-block border-b border-paper/30 font-sans text-[12px] text-paper/60">
+        <p className="mt-3 font-sans text-[12px] text-paper-dim">{(error as Error)?.message}</p>
+        <Link to="/" className="mt-6 inline-block border-b border-paper/30 font-sans text-[12px] text-paper/82">
           回书架
         </Link>
       </div>
@@ -41,16 +41,24 @@ export default function BookPage() {
   const resume = last?.book === slug ? last.juan : null;
   const target = resume ?? first;
 
+  /** 有站内历史就回退（书架那边会恢复滚动位置），直接打开本书时才回首页 */
+  const backToShelf = () => {
+    const idx = (window.history.state as { idx?: number } | null)?.idx ?? 0;
+    if (idx > 0) nav(-1);
+    else nav('/');
+  };
+
   return (
     <div className="mx-auto max-w-[1400px] px-5">
       <div className="py-5">
-        <Link
-          to="/"
-          className="inline-flex items-center gap-1.5 font-sans text-[11px] tracking-[.14em] text-paper/40 transition-colors hover:text-paper/80"
+        <button
+          type="button"
+          onClick={backToShelf}
+          className="inline-flex items-center gap-1.5 font-sans text-[11px] tracking-[.14em] text-paper-dim transition-colors hover:text-paper/80"
         >
           <ArrowLeft className="h-3.5 w-3.5" />
           书架
-        </Link>
+        </button>
       </div>
 
       <section className="flex flex-col gap-8 border-b border-line-p pb-10 md:flex-row md:items-start">
@@ -68,7 +76,7 @@ export default function BookPage() {
           <h1 className="font-kai text-[clamp(30px,4.6vw,46px)] leading-tight tracking-[.12em] text-paper-hi">
             {data.name}
           </h1>
-          <p className="mt-2 font-serif text-[13px] text-paper/45">
+          <p className="mt-2 font-serif text-[13px] text-paper-dim">
             {data.author || '佚名'}　·　{data.era || data.dyn}
           </p>
 
@@ -80,14 +88,14 @@ export default function BookPage() {
               ['我的批注', done ? String(done) : '—']
             ].map(([k, v]) => (
               <div key={k}>
-                <dt className="font-sans text-[9.5px] tracking-[.18em] text-paper/30">{k}</dt>
+                <dt className="font-sans text-[9.5px] tracking-[.18em] text-paper-mute">{k}</dt>
                 <dd className="mt-0.5 font-serif text-[17px] tabular-nums text-paper/85">{v}</dd>
               </div>
             ))}
           </dl>
 
           {data.note && (
-            <p className="mt-6 max-w-[640px] border-l-2 border-zhu/40 pl-3 font-serif text-[12.5px] leading-[1.9] text-paper/50">
+            <p className="mt-6 max-w-[640px] border-l-2 border-zhu/40 pl-3 font-serif text-[12.5px] leading-[1.9] text-paper/72">
               {data.note}
             </p>
           )}
@@ -102,7 +110,7 @@ export default function BookPage() {
             </button>
             <button
               onClick={() => nav(`/book/${slug}/${first}`)}
-              className="inline-flex items-center gap-2 border border-line-p px-4 py-2.5 font-sans text-[11.5px] tracking-[.12em] text-paper/55 transition-colors hover:border-paper/35 hover:text-paper"
+              className="inline-flex items-center gap-2 border border-line-p px-4 py-2.5 font-sans text-[11.5px] tracking-[.12em] text-paper/72 transition-colors hover:border-paper/35 hover:text-paper"
             >
               <CircleDot className="h-3 w-3" />
               {juanLabel(first)}

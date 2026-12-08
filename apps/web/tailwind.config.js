@@ -14,6 +14,11 @@ export default {
         indigo: '#1A3244',
         'indigo-deep': '#122435',
         zhu: '#9C2B22',
+        /** 深底上用的朱：比 zhu 提亮两档，保证 4.5:1 */
+        'zhu-lit': '#D0655A',
+        /** 纸面上的次级墨色（替代低透明度） */
+        'paper-dim': '#A9B3BC',
+        'paper-mute': '#7C8894',
         line: 'rgba(23,22,20,.14)',
         'line-p': 'rgba(231,223,208,.22)'
       },

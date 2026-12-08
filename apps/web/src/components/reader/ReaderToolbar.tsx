@@ -27,14 +27,14 @@ export function ReaderToolbar(p: Props) {
     <div className="sticky top-0 z-20 flex h-[56px] items-center gap-2 border-b border-ink/12 bg-paper-hi/95 px-3 backdrop-blur-md sm:px-5">
       <Link
         to={`/book/${p.slug}`}
-        className="group flex min-w-0 items-center gap-2 text-ink/55 transition-colors hover:text-ink"
+        className="group flex min-w-0 items-center gap-2 text-ink/85 transition-colors hover:text-ink"
       >
         <ArrowLeft className="h-4 w-4 shrink-0" />
         <span className="truncate font-kai text-[13.5px] tracking-[.14em]">{p.bookName}</span>
       </Link>
 
-      <span className="hidden shrink-0 font-serif text-[12px] text-ink/35 sm:inline">·</span>
-      <span className="hidden truncate font-serif text-[12.5px] text-ink/55 sm:inline">
+      <span className="hidden shrink-0 font-serif text-[12px] text-ink/62 sm:inline">·</span>
+      <span className="hidden truncate font-serif text-[12.5px] text-ink/85 sm:inline">
         {p.juanTitle}
       </span>
 
@@ -43,15 +43,15 @@ export function ReaderToolbar(p: Props) {
         <div className="hidden items-center gap-0.5 sm:flex">
           <button
             onClick={() => p.onColSize(Math.max(READER.colMin, p.colSize - 2))}
-            className="grid h-8 w-7 place-items-center text-ink/45 transition-colors hover:text-ink"
+            className="grid h-8 w-7 place-items-center text-ink/62 transition-colors hover:text-ink"
             title="缩小字号"
           >
             <Minus className="h-3.5 w-3.5" />
           </button>
-          <span className="w-6 text-center font-sans text-[10px] tabular-nums text-ink/40">{p.colSize}</span>
+          <span className="w-6 text-center font-sans text-[10px] tabular-nums text-ink/62">{p.colSize}</span>
           <button
             onClick={() => p.onColSize(Math.min(READER.colMax, p.colSize + 2))}
-            className="grid h-8 w-7 place-items-center text-ink/45 transition-colors hover:text-ink"
+            className="grid h-8 w-7 place-items-center text-ink/62 transition-colors hover:text-ink"
             title="放大字号"
           >
             <Plus className="h-3.5 w-3.5" />
@@ -60,7 +60,7 @@ export function ReaderToolbar(p: Props) {
 
         {/* 纸色 */}
         <div className="hidden items-center gap-1 pl-2 lg:flex">
-          <Palette className="mr-0.5 h-3.5 w-3.5 text-ink/30" />
+          <Palette className="mr-0.5 h-3.5 w-3.5 text-ink/62" />
           {(Object.keys(PAPER_TONES) as PaperKey[]).map((k) => (
             <button
               key={k}
@@ -79,7 +79,7 @@ export function ReaderToolbar(p: Props) {
 
         <button
           onClick={p.onToggleLayout}
-          className="flex h-8 items-center gap-1.5 px-2 text-ink/55 transition-colors hover:bg-ink/[.06] hover:text-ink"
+          className="flex h-8 items-center gap-1.5 px-2 text-ink/85 transition-colors hover:bg-ink/[.06] hover:text-ink"
           title={p.layout === 'v' ? '切成横排' : '切成竖排'}
         >
           {p.layout === 'v' ? <Rows2 className="h-4 w-4" /> : <Columns2 className="h-4 w-4" />}
@@ -88,7 +88,7 @@ export function ReaderToolbar(p: Props) {
 
         <button
           onClick={p.onToc}
-          className="flex h-8 items-center gap-1.5 px-2 text-ink/55 transition-colors hover:bg-ink/[.06] hover:text-ink"
+          className="flex h-8 items-center gap-1.5 px-2 text-ink/85 transition-colors hover:bg-ink/[.06] hover:text-ink"
           title="目录"
         >
           <List className="h-4 w-4" />
@@ -99,7 +99,7 @@ export function ReaderToolbar(p: Props) {
           onClick={p.onBookmark}
           className={cn(
             'flex h-8 items-center gap-1.5 px-2 transition-colors hover:bg-ink/[.06]',
-            p.bookmarked ? 'text-zhu' : 'text-ink/55 hover:text-ink'
+            p.bookmarked ? 'text-zhu' : 'text-ink/85 hover:text-ink'
           )}
           title="在此处夹书签"
         >
@@ -109,7 +109,7 @@ export function ReaderToolbar(p: Props) {
 
         <button
           onClick={p.onNote}
-          className="flex h-8 items-center gap-1.5 px-2 text-ink/55 transition-colors hover:bg-ink/[.06] hover:text-ink"
+          className="flex h-8 items-center gap-1.5 px-2 text-ink/85 transition-colors hover:bg-ink/[.06] hover:text-ink"
           title="批注（选中正文后点此）"
         >
           <PenLine className="h-4 w-4" />
@@ -118,7 +118,7 @@ export function ReaderToolbar(p: Props) {
           )}
         </button>
 
-        <span className="ml-1 hidden font-sans text-[10px] tabular-nums text-ink/28 lg:inline">
+        <span className="ml-1 hidden font-sans text-[10px] tabular-nums text-ink/62 lg:inline">
           {p.chars.toLocaleString('zh-CN')} 字
         </span>
       </div>

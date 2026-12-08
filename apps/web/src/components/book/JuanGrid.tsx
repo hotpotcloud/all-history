@@ -29,7 +29,7 @@ export function JuanGrid({ list, bookName, cur, onGo }: Props) {
     <section className="pb-16">
       <div className="mb-4 flex flex-wrap items-center gap-3">
         <h2 className="font-kai text-[16px] tracking-[.26em] text-paper-hi">卷目</h2>
-        <span className="font-sans text-[10.5px] text-paper/32">
+        <span className="font-sans text-[10.5px] text-paper-mute">
           共 {list.length} 卷
           {list.some((j) => !j.has) && ` · 待取 ${list.filter((j) => !j.has).length} 卷`}
         </span>
@@ -40,7 +40,7 @@ export function JuanGrid({ list, bookName, cur, onGo }: Props) {
             setPage(0);
           }}
           placeholder="过滤卷题"
-          className="ml-auto h-8 w-40 bg-transparent px-1 font-serif text-[12.5px] text-paper-hi outline-none placeholder:text-paper/25 border-b border-line-p focus:border-zhu/60"
+          className="ml-auto h-8 w-40 bg-transparent px-1 font-serif text-[12.5px] text-paper-hi outline-none placeholder:text-paper-mute border-b border-line-p focus:border-zhu/60"
         />
       </div>
 
@@ -58,7 +58,7 @@ export function JuanGrid({ list, bookName, cur, onGo }: Props) {
             <span
               className={cn(
                 'w-11 shrink-0 font-sans text-[10px] tabular-nums',
-                cur === j.no ? 'text-zhu' : 'text-paper/30'
+                cur === j.no ? 'text-zhu' : 'text-paper-mute'
               )}
             >
               {juanLabel(j.no)}
@@ -76,17 +76,17 @@ export function JuanGrid({ list, bookName, cur, onGo }: Props) {
           <button
             onClick={() => setPage((p) => Math.max(0, p - 1))}
             disabled={page === 0}
-            className="border border-line-p px-2.5 py-1 font-sans text-[10.5px] text-paper/50 disabled:opacity-25"
+            className="border border-line-p px-2.5 py-1 font-sans text-[10.5px] text-paper/72 disabled:opacity-25"
           >
             前
           </button>
-          <span className="font-sans text-[10px] tabular-nums text-paper/35">
+          <span className="font-sans text-[10px] tabular-nums text-paper-mute">
             {page + 1} / {pages}
           </span>
           <button
             onClick={() => setPage((p) => Math.min(pages - 1, p + 1))}
             disabled={page >= pages - 1}
-            className="border border-line-p px-2.5 py-1 font-sans text-[10.5px] text-paper/50 disabled:opacity-25"
+            className="border border-line-p px-2.5 py-1 font-sans text-[10.5px] text-paper/72 disabled:opacity-25"
           >
             后
           </button>

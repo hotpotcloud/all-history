@@ -1,4 +1,4 @@
-# 全史库 · API 契约
+﻿# 全史库 · API 契约
 
 > Base：`http://127.0.0.1:8787/api`（生产同源 `/api`）。全部返回 `application/json; charset=utf-8`。
 
@@ -31,7 +31,7 @@
       "src": "zgg", "mode": "full", "done": 129, "chars": 512340
     }
   ],
-  "stats": { "books": 157, "catalogued": 13639, "juan": 1173, "blocks": 39998, "chars": 6863733 }
+  "stats": { "books": 157, "catalogued": 13639, "juan": 1177, "blocks": 40209, "chars": 6913690 }
 }
 ```
 
@@ -102,7 +102,7 @@
 `GET /api/stats`
 
 ```json
-{ "books": 157, "catalogued": 13639, "juan": 1173, "blocks": 39998, "chars": 6863733 }
+{ "books": 157, "catalogued": 13639, "juan": 1177, "blocks": 40209, "chars": 6913690 }
 ```
 
 字段含义：`books` 书目数 / `catalogued` 已建目录条数 / `juan` 已入库卷数 / `blocks` 段落数 / `chars` 正文字数。

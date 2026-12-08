@@ -1,4 +1,7 @@
-/** 路由与外壳：阅读器全屏，其余页面共用顶栏 */
+/** 路由与外壳：阅读器全屏，其余页面共用顶栏。
+ *  切页淡入用 CSS animation 而非 motion —— CSS 动画结束后不留 opacity/will-change，
+ *  否则会创建层叠上下文，把立体书的 preserve-3d 展平成平面。 */
+import { useEffect } from 'react';
 import { Outlet, Route, Routes, useLocation } from 'react-router-dom';
 import { useQuery } from '@tanstack/react-query';
 import { api } from '@/lib/api';
@@ -15,10 +18,18 @@ function Shell() {
   const isReader = /^\/book\/[^/]+\/\d+\/?$/.test(pathname);
   const { data } = useQuery({ queryKey: ['books'], queryFn: api.books, staleTime: 60_000 });
 
+  /** 除书架外，进页都从顶开始；书架由 useScrollRestore 自己决定落点 */
+  useEffect(() => {
+    if (pathname !== '/') window.scrollTo(0, 0);
+  }, [pathname]);
+
   return (
     <div className="min-h-screen">
       {!isReader && <TopBar stats={data?.stats} />}
-      <Outlet />
+      {/* 阅读器自带滚动容器，不做位移过渡，避免与滚动位置打架 */}
+      <div key={isReader ? 'reader' : pathname} className="animate-page">
+        <Outlet />
+      </div>
     </div>
   );
 }
@@ -37,7 +48,7 @@ export default function App() {
           path="*"
           element={
             <div className="mx-auto max-w-md px-6 py-24 text-center">
-              <p className="font-kai text-[15px] tracking-[.2em] text-paper/60">此页不在卷中</p>
+              <p className="font-kai text-[15px] tracking-[.2em] text-paper/70">此页不在卷中</p>
             </div>
           }
         />

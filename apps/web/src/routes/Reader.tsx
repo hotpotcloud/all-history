@@ -110,10 +110,10 @@ export default function Reader() {
     return (
       <div className="mx-auto max-w-xl px-6 py-24">
         <p className="font-kai text-[16px] tracking-wide text-paper-hi">这一卷没取到</p>
-        <p className="mt-3 font-sans text-[12px] leading-relaxed text-paper/50">
+        <p className="mt-3 font-sans text-[12px] leading-relaxed text-paper/72">
           {((detailQ.error || juanQ.error) as Error).message}
         </p>
-        <Link to={`/book/${slug}`} className="mt-6 inline-block border-b border-paper/30 pb-0.5 font-sans text-[12px] text-paper/60">
+        <Link to={`/book/${slug}`} className="mt-6 inline-block border-b border-paper/30 pb-0.5 font-sans text-[12px] text-paper/82">
           回到书目
         </Link>
       </div>
@@ -155,7 +155,7 @@ export default function Reader() {
         }
       >
         {juanQ.isLoading && (
-          <p className="py-24 text-center font-serif text-[13px] text-ink/35">正在取这一卷……</p>
+          <p className="py-24 text-center font-serif text-[13px] text-ink/62">正在取这一卷……</p>
         )}
         {juanQ.data && (
           <ReaderText

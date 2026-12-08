@@ -93,4 +93,18 @@
   .hairline {
     box-shadow: inset 0 0 0 1px rgba(231, 223, 208, 0.16);
   }
+
+  /* 切页淡入：用 animation 而非 inline style，播完不残留层叠上下文 */
+  .animate-page {
+    animation: page-in 0.26s cubic-bezier(0.2, 0.75, 0.25, 1) both;
+  }
+
+  @keyframes page-in {
+    from {
+      opacity: 0;
+    }
+    to {
+      opacity: 1;
+    }
+  }
 }

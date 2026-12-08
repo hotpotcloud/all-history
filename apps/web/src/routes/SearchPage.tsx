@@ -45,20 +45,20 @@ export default function SearchPage() {
         }}
         className="flex items-center gap-3 border-b border-line-p pb-3"
       >
-        <SearchIcon className="h-4 w-4 shrink-0 text-paper/30" />
+        <SearchIcon className="h-4 w-4 shrink-0 text-paper-mute" />
         <input
           value={input}
           onChange={(e) => setInput(e.target.value)}
           autoFocus
           placeholder="人名、地名、年号，或一句原文"
-          className="h-10 flex-1 bg-transparent font-serif text-[17px] text-paper-hi outline-none placeholder:text-paper/22"
+          className="h-10 flex-1 bg-transparent font-serif text-[17px] text-paper-hi outline-none placeholder:text-paper-mute"
         />
-        <button type="submit" className="font-sans text-[11px] tracking-[.16em] text-paper/45 hover:text-paper">
+        <button type="submit" className="font-sans text-[11px] tracking-[.16em] text-paper-dim hover:text-paper">
           检索
         </button>
       </form>
 
-      <div className="mt-4 flex items-baseline gap-3 font-sans text-[10.5px] text-paper/30">
+      <div className="mt-4 flex items-baseline gap-3 font-sans text-[10.5px] text-paper-mute">
         {q && <span>「{q}」</span>}
         {data && <span>{hits.length} 条 · {data.took} ms</span>}
         {isFetching && <span>检索中…</span>}
@@ -71,8 +71,8 @@ export default function SearchPage() {
             to={`/book/${h.book}/${h.juan}`}
             className="group block py-4 transition-colors hover:bg-paper/[.03]"
           >
-            <div className="flex items-baseline gap-2 font-sans text-[10.5px] tracking-[.1em] text-paper/32">
-              <span className="text-paper/60">{h.bookname}</span>
+            <div className="flex items-baseline gap-2 font-sans text-[10.5px] tracking-[.1em] text-paper-mute">
+              <span className="text-paper/82">{h.bookname}</span>
               <span>·</span>
               <span>{h.title}</span>
             </div>
@@ -84,7 +84,7 @@ export default function SearchPage() {
       </div>
 
       {q && !isFetching && !hits.length && (
-        <p className="py-20 text-center font-kai text-[13px] tracking-[.18em] text-paper/32">没有找到，换个说法试试</p>
+        <p className="py-20 text-center font-kai text-[13px] tracking-[.18em] text-paper-mute">没有找到，换个说法试试</p>
       )}
     </div>
   );

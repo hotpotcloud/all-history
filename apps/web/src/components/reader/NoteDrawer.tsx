@@ -56,7 +56,7 @@ export function NoteDrawer(p: Props) {
               <Tabs.Trigger
                 key={v as string}
                 value={v as string}
-                className="group relative flex items-center gap-1.5 px-2.5 py-2.5 font-sans text-[11.5px] tracking-[.08em] text-ink/45 transition-colors data-[state=active]:text-zhu"
+                className="group relative flex items-center gap-1.5 px-2.5 py-2.5 font-sans text-[11.5px] tracking-[.08em] text-ink/62 transition-colors data-[state=active]:text-zhu"
               >
                 {Icon ? <Icon className="h-3.5 w-3.5" /> : null}
                 {label as string}
@@ -70,7 +70,7 @@ export function NoteDrawer(p: Props) {
             <Tabs.Content value="note" className="p-4 focus:outline-none">
               {p.draft ? (
                 <>
-                  <p className="mb-3 border-l-2 border-zhu/60 bg-ink/[.04] px-3 py-2 font-serif text-[12.5px] leading-relaxed text-ink/70">
+                  <p className="mb-3 border-l-2 border-zhu/60 bg-ink/[.04] px-3 py-2 font-serif text-[12.5px] leading-relaxed text-ink/85">
                     {p.draft.text.length > 120 ? p.draft.text.slice(0, 120) + '…' : p.draft.text}
                   </p>
                   <textarea
@@ -103,13 +103,13 @@ export function NoteDrawer(p: Props) {
                   </div>
                   <button
                     onClick={p.onDraftClear}
-                    className="mt-2 font-sans text-[10.5px] text-ink/35 underline-offset-2 hover:underline"
+                    className="mt-2 font-sans text-[10.5px] text-ink/62 underline-offset-2 hover:underline"
                   >
                     取消选区
                   </button>
                 </>
               ) : (
-                <p className="px-1 py-8 text-center font-serif text-[12.5px] leading-[2] text-ink/40">
+                <p className="px-1 py-8 text-center font-serif text-[12.5px] leading-[2] text-ink/62">
                   在正文里选中一段文字，
                   <br />
                   再点工具栏的笔形按钮即可落注。
@@ -137,12 +137,12 @@ export function NoteDrawer(p: Props) {
                       )}
                     </button>
                     <div className="mt-1 flex items-center gap-2 pl-2">
-                      <span className="font-sans text-[9.5px] text-ink/25">
+                      <span className="font-sans text-[9.5px] text-ink/62">
                         {new Date(a.at).toLocaleDateString('zh-CN')}
                       </span>
                       <button
                         onClick={() => p.onRemoveAnno(a.id)}
-                        className="ml-auto text-ink/20 opacity-0 transition-opacity hover:text-zhu group-hover:opacity-100"
+                        className="ml-auto text-ink/62 opacity-0 transition-opacity hover:text-zhu group-hover:opacity-100"
                       >
                         <Trash2 className="h-3.5 w-3.5" />
                       </button>
@@ -151,7 +151,7 @@ export function NoteDrawer(p: Props) {
                 );
               })}
               {!p.anns.length && (
-                <p className="py-10 text-center font-serif text-[12px] text-ink/35">本卷还没有批注</p>
+                <p className="py-10 text-center font-serif text-[12px] text-ink/62">本卷还没有批注</p>
               )}
             </Tabs.Content>
 
@@ -161,20 +161,20 @@ export function NoteDrawer(p: Props) {
                 <div key={b.id} className="group mb-1 flex items-start gap-2 px-2 py-2 hover:bg-ink/[.04]">
                   <button onClick={() => p.onJumpBm(b)} className="min-w-0 flex-1 text-left">
                     <p className="truncate font-serif text-[12.5px] text-ink/85">{b.label}</p>
-                    <p className="mt-0.5 font-sans text-[10px] text-ink/35">
+                    <p className="mt-0.5 font-sans text-[10px] text-ink/62">
                       {b.juanTitle} · 第 {b.block + 1} 段
                     </p>
                   </button>
                   <button
                     onClick={() => p.onRemoveBm(b.id)}
-                    className="mt-0.5 text-ink/20 opacity-0 transition-opacity hover:text-zhu group-hover:opacity-100"
+                    className="mt-0.5 text-ink/62 opacity-0 transition-opacity hover:text-zhu group-hover:opacity-100"
                   >
                     <Trash2 className="h-3.5 w-3.5" />
                   </button>
                 </div>
               ))}
               {!p.bookmarks.length && (
-                <p className="py-10 text-center font-serif text-[12px] text-ink/35">
+                <p className="py-10 text-center font-serif text-[12px] text-ink/62">
                   还没有书签，阅读时点「书签」即可夹一枚
                 </p>
               )}

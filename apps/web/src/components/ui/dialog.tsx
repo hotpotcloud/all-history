@@ -34,7 +34,7 @@ export function DialogContent({
         <DialogPrimitive.Title className="px-5 py-4 font-kai text-[15px] tracking-[.24em] text-ink/80 ring-1 ring-inset ring-ink/10">
           {title}
         </DialogPrimitive.Title>
-        <DialogPrimitive.Close className="absolute right-4 top-4 text-ink/40 transition-colors hover:text-zhu">
+        <DialogPrimitive.Close className="absolute right-4 top-4 text-ink/62 transition-colors hover:text-zhu">
           <X className="h-4 w-4" />
           <span className="sr-only">关闭</span>
         </DialogPrimitive.Close>
