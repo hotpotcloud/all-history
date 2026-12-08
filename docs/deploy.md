@@ -240,8 +240,15 @@ sqlite3 /opt/all-history/data/ershisi.db ".backup '/backup/ershisi-$(date +%F).d
 | sslip.io | `http://119-29-189-103.sslip.io:6166` | 主机名里编码 IP，立刻可用 |
 | nip.io | `http://119.29.189.103.nip.io:6166` | 同上，另一种写法 |
 
-前提是在**腾讯云安全组放行 6166**。之所以必须带 `:6166`，是因为腾讯云会对「未备案域名 + 80/443」做拦截（返回 `dnspod.qcloud.com/static/webblock.html`），非备案域名只能走非标准端口。
+**实测结论（重要）**：腾讯云按**域名 Host** 拦截未备案域名，**与端口无关**——即使是 6166，也会被 302 到 `dnspod.qcloud.com/static/webblock.html`（EdgeOne 拦截页）。只有**直接用公网 IP 访问**不受影响。免费二级域名（sslip/nip/DuckDNS）无法做 ICP 备案（备案要求自有顶级域名），因此在大陆服务器上无法稳定绑定。
+
+可选方案：
+
+| 方案 | 成本 | 说明 |
+| --- | --- | --- |
+| 直接用 IP | 0 | `http://<公网IP>:6166`，现在即可用，无 HTTPS |
+| 正规域名 + ICP 备案 | 域名几十元/年 | 合规、可上 80/443 + HTTPS，备案需几天 |
+| Cloudflare Tunnel / 内网穿透 | 免费 | 免备案、可 HTTPS；quick tunnel 地址重启会变，固定需域名 |
+| 境外服务器 | 迁移成本 | 免备案，但需换机器 |
 
 其他免费方案：DuckDNS（`xxx.duckdns.org`，需账号 token 更新 A 记录）、eu.org（免费二级域名，人工审核较慢）。Freenom 的免费顶级域名现已停止发放。
-
-若要在 80/443 上用正规域名 + HTTPS，服务器在中国大陆时需完成 **ICP 备案**；未备案可改用 Cloudflare Tunnel 等从服务器主动外连的隧道方案，避免暴露入站端口。
