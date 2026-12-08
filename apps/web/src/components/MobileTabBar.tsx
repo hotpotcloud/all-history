@@ -25,7 +25,7 @@ export function MobileTabBar() {
   const active = activeKey(pathname);
 
   return (
-    <div className="pointer-events-none fixed inset-x-0 bottom-0 z-30 flex justify-center px-4 pb-[calc(0.5rem_+_env(safe-area-inset-bottom))] md:hidden">
+    <div className="pointer-events-none fixed inset-x-0 bottom-0 z-30 flex justify-center px-4 pb-[calc(0.5rem_+_env(safe-area-inset-bottom))] before:pointer-events-none before:absolute before:inset-x-0 before:bottom-full before:h-10 before:bg-gradient-to-t before:from-indigo-deep/85 before:to-transparent md:hidden">
       <nav
         aria-label="移动端导航"
         className="pointer-events-auto flex w-full max-w-md items-stretch justify-around rounded-2xl border border-line-p bg-indigo-deep/95 p-1 shadow-[0_10px_30px_-12px_rgba(0,0,0,.7)] backdrop-blur-xl"
@@ -38,7 +38,7 @@ export function MobileTabBar() {
               to={to}
               aria-current={on ? 'page' : undefined}
               className={cn(
-                'relative flex flex-1 flex-col items-center gap-0.5 rounded-xl px-1 py-1.5 transition-colors',
+                'relative flex flex-1 flex-col items-center gap-0.5 rounded-xl px-1 py-1.5 transition active:scale-95',
                 on ? 'text-zhu-lit' : 'text-paper-mute active:text-paper-dim'
               )}
             >
