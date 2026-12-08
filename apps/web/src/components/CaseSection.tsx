@@ -40,7 +40,7 @@ export function CaseSection({ cat, books }: { cat: Cat; books: Book[] }) {
         </span>
       </div>
 
-      <div className="flex flex-wrap gap-x-2.5 gap-y-6 sm:gap-x-6 sm:gap-y-10">
+      <div className="flex flex-wrap justify-center gap-x-2.5 gap-y-6 sm:justify-start sm:gap-x-6 sm:gap-y-10">
         {sorted.map((b, i) => (
           <Book3D
             key={b.slug}

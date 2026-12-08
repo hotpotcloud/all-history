@@ -51,7 +51,8 @@ export const Book3D = memo(function Book3D({
 }: Props) {
   const d = thick(book.juan);
   const name = clean(book.name);
-  const fs = labelSize(book.name);
+  /** 小书按比例缩小题签字号，避免四字书名折行 */
+  const fs = labelSize(book.name) * Math.min(1, w / 116);
   const ratio = book.juan ? Math.min(1, (book.done ?? 0) / book.juan) : 0;
 
   /** 书脊 / 书口的横向厚度：薄到只够示意，不能抢封面的视线 */
