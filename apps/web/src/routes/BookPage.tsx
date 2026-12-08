@@ -9,10 +9,12 @@ import { usePrefs } from '@/stores/prefs';
 import { Book3D } from '@/components/Book3D';
 import { JuanGrid } from '@/components/book/JuanGrid';
 import { Badge, Skeleton } from '@/components/ui/primitives';
+import { MOBILE_QUERY, useMediaQuery } from '@/hooks/useMediaQuery';
 
 export default function BookPage() {
   const { slug = '' } = useParams();
   const nav = useNavigate();
+  const mobile = useMediaQuery(MOBILE_QUERY);
   const { data, isLoading, error } = useQuery({ queryKey: ['book', slug], queryFn: () => api.book(slug) });
   const last = usePrefs((s) => s.last);
   const done = usePrefs((s) => s.annotations.filter((a) => a.book === slug).length);
@@ -61,9 +63,13 @@ export default function BookPage() {
         </button>
       </div>
 
-      <section className="flex flex-col gap-8 border-b border-line-p pb-10 md:flex-row md:items-start">
+      <section className="flex flex-col gap-6 border-b border-line-p pb-10 sm:gap-8 md:flex-row md:items-start">
         <div className="shrink-0 pt-2">
-          <Book3D book={{ ...(data as Book) }} w={BOOK.w + 22} h={BOOK.h + 32} />
+          <Book3D
+            book={{ ...(data as Book) }}
+            w={mobile ? BOOK.mobileW + 16 : BOOK.w + 22}
+            h={mobile ? BOOK.mobileH + 24 : BOOK.h + 32}
+          />
         </div>
 
         <div className="min-w-0 flex-1">
@@ -80,7 +86,7 @@ export default function BookPage() {
             {data.author || '佚名'}　·　{data.era || data.dyn}
           </p>
 
-          <dl className="mt-6 flex flex-wrap gap-x-10 gap-y-3">
+          <dl className="mt-6 flex flex-wrap gap-x-7 gap-y-3 sm:gap-x-10">
             {[
               ['卷', fmtNum(data.juan)],
               ['已录', fmtNum(data.done)],

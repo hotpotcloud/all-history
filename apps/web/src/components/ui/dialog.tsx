@@ -26,7 +26,7 @@ export function DialogContent({
           'fixed z-50 bg-[#F2EBDD] text-ink shadow-2xl focus:outline-none',
           'data-[state=open]:animate-in data-[state=closed]:animate-out',
           side === 'right'
-            ? 'right-0 top-0 h-full w-[min(420px,88vw)] border-l border-ink/15 data-[state=open]:slide-in-from-right data-[state=closed]:slide-out-to-right'
+            ? 'right-0 top-0 h-full w-full border-l border-ink/15 data-[state=open]:slide-in-from-right data-[state=closed]:slide-out-to-right sm:w-[min(420px,88vw)]'
             : 'left-1/2 top-1/2 w-[min(560px,92vw)] -translate-x-1/2 -translate-y-1/2 border border-ink/15 p-6 data-[state=open]:fade-in-0 data-[state=open]:zoom-in-95',
           className
         )}

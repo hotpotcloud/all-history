@@ -5,6 +5,10 @@ import { READER, STORAGE_KEY, type AnnoKey, type PaperKey } from '@/lib/constant
 
 export type Layout = 'v' | 'h'; // v 竖排 / h 横排
 
+/** 首次访问的默认版式：手机横排更好读，桌面保持竖排；手动切换后会持久化覆盖 */
+const initialLayout: Layout =
+  typeof window !== 'undefined' && window.matchMedia('(max-width: 767px)').matches ? 'h' : 'v';
+
 export interface Annotation {
   id: string;
   book: string;
@@ -68,7 +72,7 @@ interface PrefsState {
 export const usePrefs = create<PrefsState>()(
   persist(
     (set, get) => ({
-      layout: 'v',
+      layout: initialLayout,
       colSize: READER.colDefault,
       lineHeight: READER.lineDefault,
       paperTone: 'warm',

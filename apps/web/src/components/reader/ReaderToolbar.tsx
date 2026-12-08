@@ -38,7 +38,7 @@ export function ReaderToolbar(p: Props) {
         {p.juanTitle}
       </span>
 
-      <div className="ml-auto flex items-center gap-1">
+      <div className="ml-auto flex shrink-0 items-center gap-1">
         {/* 字号 */}
         <div className="hidden items-center gap-0.5 sm:flex">
           <button
@@ -83,7 +83,7 @@ export function ReaderToolbar(p: Props) {
           title={p.layout === 'v' ? '切成横排' : '切成竖排'}
         >
           {p.layout === 'v' ? <Rows2 className="h-4 w-4" /> : <Columns2 className="h-4 w-4" />}
-          <span className="font-sans text-[10.5px] tracking-[.1em]">{p.layout === 'v' ? '竖' : '横'}</span>
+          <span className="hidden font-sans text-[10.5px] tracking-[.1em] sm:inline">{p.layout === 'v' ? '竖' : '横'}</span>
         </button>
 
         <button

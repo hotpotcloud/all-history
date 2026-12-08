@@ -13,11 +13,13 @@ import { ReaderToolbar } from '@/components/reader/ReaderToolbar';
 import { ReaderToc } from '@/components/reader/ReaderToc';
 import { ReaderNav } from '@/components/reader/ReaderNav';
 import { NoteDrawer, type Draft } from '@/components/reader/NoteDrawer';
+import { MOBILE_QUERY, useMediaQuery } from '@/hooks/useMediaQuery';
 
 export default function Reader() {
   const { slug = '', no } = useParams();
   const nav = useNavigate();
   const num = Number(no ?? 0);
+  const mobile = useMediaQuery(MOBILE_QUERY);
 
   const prefs = usePrefs();
   const { setLayout, setColSize, setPaperTone, addAnnotation, removeAnnotation, addBookmark, removeBookmark, setLast } =
@@ -124,7 +126,7 @@ export default function Reader() {
   const paperBg = PAPER_TONES[tone].bg;
 
   return (
-    <div className="flex h-screen flex-col" style={{ background: paperBg }}>
+    <div className="flex h-screen flex-col overflow-hidden" style={{ background: paperBg, height: '100dvh' }}>
       <ReaderToolbar
         slug={slug}
         bookName={detailQ.data?.name ?? '…'}
@@ -166,6 +168,7 @@ export default function Reader() {
             paper={tone}
             anns={anns}
             bodyRef={bodyRef}
+            compact={mobile}
             onPicked={() => undefined}
           />
         )}

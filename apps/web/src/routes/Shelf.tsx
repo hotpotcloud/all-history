@@ -70,7 +70,7 @@ export default function Shelf() {
   return (
     <div className="mx-auto max-w-[1400px] px-5">
       {/* ── 卷首 ── */}
-      <section className="grid gap-10 py-12 lg:grid-cols-[1fr_auto] lg:items-end lg:py-16">
+      <section className="grid gap-8 py-8 sm:gap-10 sm:py-12 lg:grid-cols-[1fr_auto] lg:items-end lg:py-16">
         <div>
           <motion.div {...rise(0)} className="mb-5 flex items-center gap-3">
             <motion.span
@@ -210,7 +210,7 @@ export default function Shelf() {
       )}
 
       {!isLoading && !error && (
-        <div key={dyn ?? 'all'} className="space-y-14 pb-20">
+        <div key={dyn ?? 'all'} className="space-y-10 pb-16 sm:space-y-14 sm:pb-20">
           {cases.map((c) => (
             <CaseSection key={c} cat={c} books={byCat.get(c)!} />
           ))}

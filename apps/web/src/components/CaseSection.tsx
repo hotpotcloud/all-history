@@ -5,10 +5,13 @@ import type { Book, Cat } from '@all-history/shared';
 import { CAT_META, fmtNum, shelfSort } from '@all-history/shared';
 import { Book3D } from './Book3D';
 import { EASE } from '@/lib/motion';
+import { BOOK } from '@/lib/constants';
+import { MOBILE_QUERY, useMediaQuery } from '@/hooks/useMediaQuery';
 
 export function CaseSection({ cat, books }: { cat: Cat; books: Book[] }) {
   const nav = useNavigate();
   const meta = CAT_META[cat];
+  const mobile = useMediaQuery(MOBILE_QUERY);
   const sorted = [...books].sort(shelfSort);
   const juanSum = sorted.reduce((s, b) => s + (b.juan || 0), 0);
   const doneSum = sorted.reduce((s, b) => s + (b.done || 0), 0);
@@ -37,9 +40,17 @@ export function CaseSection({ cat, books }: { cat: Cat; books: Book[] }) {
         </span>
       </div>
 
-      <div className="flex flex-wrap gap-x-5 gap-y-10 sm:gap-x-6">
+      <div className="flex flex-wrap gap-x-3 gap-y-7 sm:gap-x-6 sm:gap-y-10">
         {sorted.map((b, i) => (
-          <Book3D key={b.slug} book={b} index={i} onClick={() => nav(`/book/${b.slug}`)} showDone />
+          <Book3D
+            key={b.slug}
+            book={b}
+            index={i}
+            w={mobile ? BOOK.mobileW : undefined}
+            h={mobile ? BOOK.mobileH : undefined}
+            onClick={() => nav(`/book/${b.slug}`)}
+            showDone
+          />
         ))}
       </div>
     </motion.section>

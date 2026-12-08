@@ -23,6 +23,14 @@
     color: rgb(var(--paper));
     -webkit-font-smoothing: antialiased;
     text-rendering: optimizeLegibility;
+    /* 移动端：避免书墙边缘造成整页横向滚动，并去掉点击高亮 */
+    overflow-x: hidden;
+    -webkit-tap-highlight-color: transparent;
+  }
+
+  button,
+  a {
+    touch-action: manipulation;
   }
 
   ::selection {

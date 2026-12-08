@@ -12,12 +12,12 @@ interface Props {
 
 export function ReaderNav({ prev, next, bookName, onGo, onToc }: Props) {
   return (
-    <div className="border-t border-ink/12 bg-paper-lo/40 px-4 py-5 sm:px-8">
+    <div className="border-t border-ink/12 bg-paper-lo/40 px-3 py-2.5 pb-[calc(0.625rem+env(safe-area-inset-bottom))] sm:px-8 sm:py-5">
       <div className="flex items-stretch gap-2">
         <button
           disabled={!prev}
           onClick={() => prev && onGo(prev.no)}
-          className="group flex min-w-0 flex-1 items-center gap-2 border border-ink/15 px-3 py-3 text-left transition-colors enabled:hover:border-ink/35 enabled:hover:bg-ink/[.04] disabled:opacity-30"
+          className="group flex min-w-0 flex-1 items-center gap-2 border border-ink/15 px-3 py-2.5 text-left transition-colors enabled:hover:border-ink/35 enabled:hover:bg-ink/[.04] disabled:opacity-40 sm:py-3"
         >
           <ArrowLeft className="h-4 w-4 shrink-0 text-ink/62" />
           <span className="min-w-0">
@@ -39,7 +39,7 @@ export function ReaderNav({ prev, next, bookName, onGo, onToc }: Props) {
         <button
           disabled={!next}
           onClick={() => next && onGo(next.no)}
-          className="group flex min-w-0 flex-1 items-center justify-end gap-2 border border-ink/15 px-3 py-3 text-right transition-colors enabled:hover:border-ink/35 enabled:hover:bg-ink/[.04] disabled:opacity-30"
+          className="group flex min-w-0 flex-1 items-center justify-end gap-2 border border-ink/15 px-3 py-2.5 text-right transition-colors enabled:hover:border-ink/35 enabled:hover:bg-ink/[.04] disabled:opacity-40 sm:py-3"
         >
           <span className="min-w-0">
             <span className="block font-sans text-[9.5px] tracking-[.16em] text-ink/62">下一卷</span>

@@ -18,6 +18,9 @@ export const ROUTES = {
 export const BOOK = {
   w: 126,
   h: 180,
+  /** 窄屏书墙尺寸：一屏约三列 */
+  mobileW: 92,
+  mobileH: 142,
   gapX: 20,
   gapY: 28,
   /** 书脊厚度公式的参数：14 + 22·log(n+1)/log(521)，夹在 14–38px */
@@ -38,6 +41,8 @@ export const READER = {
   lineDefault: 1.9,
   /** 竖排时两侧留白 */
   padV: '2.5rem',
+  /** 窄屏竖排字号上限：只影响渲染，不改用户偏好 */
+  colMobileMax: 26,
   /** 顶部工具栏高度，用于 scroll-mt 与锚点偏移 */
   toolbarH: 56
 } as const;

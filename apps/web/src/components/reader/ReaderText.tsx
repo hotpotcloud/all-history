@@ -2,7 +2,7 @@
 import { memo, type RefObject } from 'react';
 import type { Annotation } from '@/stores/prefs';
 import { slicePara } from '@/lib/annotate';
-import { PAPER_TONES, type PaperKey } from '@/lib/constants';
+import { PAPER_TONES, READER, type PaperKey } from '@/lib/constants';
 import { cn } from '@/lib/utils';
 
 interface Props {
@@ -13,6 +13,8 @@ interface Props {
   paper: PaperKey;
   anns: Annotation[];
   bodyRef: RefObject<HTMLDivElement | null>;
+  /** 窄屏：收紧留白并限制竖排字号，不改用户偏好 */
+  compact?: boolean;
   onPicked?: (block: number) => void;
   className?: string;
 }
@@ -25,11 +27,17 @@ export const ReaderText = memo(function ReaderText({
   paper,
   anns,
   bodyRef,
+  compact = false,
   onPicked,
   className
 }: Props) {
   const tone = PAPER_TONES[paper];
   const vertical = layout === 'v';
+  const fontSize = vertical
+    ? compact
+      ? Math.min(colSize, READER.colMobileMax)
+      : colSize
+    : Math.round((compact ? Math.min(colSize, 30) : colSize) * 0.62);
 
   return (
     <div
@@ -37,12 +45,12 @@ export const ReaderText = memo(function ReaderText({
       className={cn(
         'text-ink',
         vertical
-          ? 'vertical h-full px-10 py-8 [column-gap:0]'
-          : 'mx-auto max-w-[46em] px-6 py-10 sm:px-10',
+          ? 'vertical h-full px-4 py-6 sm:px-10 sm:py-8 [column-gap:0]'
+          : 'mx-auto max-w-[46em] px-5 py-8 sm:px-10 sm:py-10',
         className
       )}
       style={{
-        fontSize: vertical ? colSize : Math.round(colSize * 0.62),
+        fontSize,
         lineHeight,
         color: tone.ink,
         columnFill: 'auto'
