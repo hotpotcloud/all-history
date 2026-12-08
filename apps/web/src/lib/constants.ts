@@ -18,9 +18,9 @@ export const ROUTES = {
 export const BOOK = {
   w: 126,
   h: 180,
-  /** 窄屏书墙尺寸：一屏约三列 */
-  mobileW: 92,
-  mobileH: 142,
+  /** 窄屏书墙尺寸：一屏稳定三列 */
+  mobileW: 90,
+  mobileH: 140,
   gapX: 20,
   gapY: 28,
   /** 书脊厚度公式的参数：14 + 22·log(n+1)/log(521)，夹在 14–38px */

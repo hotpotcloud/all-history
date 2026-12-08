@@ -48,7 +48,7 @@ export function TopBar({ stats }: { stats?: Stats }) {
   };
 
   return (
-    <header className="sticky top-0 z-30 border-b border-line-p bg-indigo/88 backdrop-blur-md">
+    <header className="sticky top-0 z-30 border-b border-line-p bg-indigo/95 backdrop-blur-md">
       <div className="mx-auto flex h-[60px] max-w-[1400px] items-center gap-6 px-5">
         <Link to="/" className="group flex items-baseline gap-2.5">
           <motion.span
