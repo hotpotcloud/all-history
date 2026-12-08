@@ -161,6 +161,10 @@ if nginx -t >/dev/null 2>&1; then
 else
   echo 'Warning: nginx config test failed; check /etc/nginx/conf.d/all-history.conf'
 fi
+# 后端健康不代表前端在线：单独探一下 6166，避免 nginx 配置缺失却显示部署成功
+sleep 1
+curl -fsS --max-time 3 http://127.0.0.1:6166/ >/dev/null 2>&1 ||
+  echo 'Warning: frontend on 6166 not responding; check /etc/nginx/conf.d/all-history.conf'
 
 # ---- 只保留最近 5 个 release ----
 ls -1dt "$app_dir"/releases/* 2>/dev/null | tail -n +6 | xargs -r rm -rf
