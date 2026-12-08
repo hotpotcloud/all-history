@@ -1,0 +1,96 @@
+@tailwind base;
+@tailwind components;
+@tailwind utilities;
+
+@layer base {
+  :root {
+    --paper: 231 223 208;
+    --ink: 23 22 20;
+  }
+
+  html,
+  body,
+  #root {
+    height: 100%;
+  }
+
+  body {
+    margin: 0;
+    font-family: theme('fontFamily.serif');
+    background:
+      radial-gradient(120% 80% at 50% -10%, rgba(46, 74, 96, 0.55) 0%, rgba(18, 36, 53, 0) 60%),
+      #1a3244;
+    color: rgb(var(--paper));
+    -webkit-font-smoothing: antialiased;
+    text-rendering: optimizeLegibility;
+  }
+
+  ::selection {
+    background: rgba(156, 43, 34, 0.32);
+    color: #f7f1e5;
+  }
+
+  /* 细一点的滚动条，避免打断版面 */
+  * {
+    scrollbar-width: thin;
+    scrollbar-color: rgba(231, 223, 208, 0.28) transparent;
+  }
+  *::-webkit-scrollbar {
+    width: 8px;
+    height: 8px;
+  }
+  *::-webkit-scrollbar-thumb {
+    background: rgba(231, 223, 208, 0.24);
+    border-radius: 8px;
+  }
+  *::-webkit-scrollbar-track {
+    background: transparent;
+  }
+}
+
+@layer components {
+  /* 竖排：刻本阅读的默认节奏 */
+  .vertical {
+    writing-mode: vertical-rl;
+    text-orientation: upright;
+  }
+
+  /* 界行：竖排正文的栏线，用重复渐变对齐行高 */
+  .leaf-lines {
+    background-image: repeating-linear-gradient(
+      to left,
+      rgba(23, 22, 20, 0.1) 0,
+      rgba(23, 22, 20, 0.1) 1px,
+      transparent 1px,
+      transparent var(--leaf-col, 34px)
+    );
+  }
+
+  /* 3D 书的六个面：封面 / 封底 / 书脊 / 书口 / 天头 / 地脚 */
+  .book {
+    position: relative;
+    transform-style: preserve-3d;
+    transform: rotateX(6deg) rotateY(calc(24deg + var(--ry, 0deg)));
+    transition: transform 0.5s cubic-bezier(0.2, 0.75, 0.25, 1);
+    will-change: transform;
+  }
+  .book:hover {
+    transform: rotateX(2deg) rotateY(6deg) translateY(-6px) scale(1.03);
+  }
+  .book-face {
+    position: absolute;
+    inset: 0;
+    backface-visibility: hidden;
+  }
+
+  /* 书脊竖排小字 */
+  .spine-text {
+    writing-mode: vertical-rl;
+    text-orientation: upright;
+    letter-spacing: 0.16em;
+  }
+
+  .hairline {
+    box-shadow: inset 0 0 0 1px rgba(231, 223, 208, 0.16);
+  }
+}

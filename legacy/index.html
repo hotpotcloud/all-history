@@ -1,0 +1,2805 @@
+<!DOCTYPE html>
+<html lang="zh-Hans">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>二十四史 · 刻本</title>
+<style>
+  :root{
+    --ink:#171614;
+    --ink2:#4A463C;
+    --ink3:#7A7365;
+    --paper:#E7DFD0;
+    --paper-hi:#F1EADC;
+    --paper-lo:#D9CFBC;
+    --indigo:#1A3244;
+    --indigo-2:#203D52;
+    --zhu:#9C2B22;
+    --line:rgba(23,22,20,.16);
+    --line-p:rgba(231,223,208,.22);
+    --spineW:44px;
+    --serif:"Songti SC","SimSun","STSong","Songti TC","Noto Serif CJK SC",serif;
+    --kai:"Kaiti SC","KaiTi","STKaiti","Kaiti TC",serif;
+    --col:32px;
+  }
+  *{box-sizing:border-box;}
+  html,body{margin:0;padding:0;}
+  body{
+    font-family:var(--serif);
+    background:var(--indigo);
+    color:var(--paper);
+    -webkit-font-smoothing:antialiased;
+    transition:background-color .35s ease,color .35s ease;
+  }
+  body[data-tone="paper"]{background:var(--paper);color:var(--ink);}
+  a{color:inherit;text-decoration:none;}
+  button{font-family:inherit;background:none;border:none;color:inherit;cursor:pointer;padding:0;}
+  input{font-family:inherit;}
+
+  /* ================= 顶栏 ================= */
+  .top{
+    display:flex;align-items:center;gap:22px;
+    padding:16px 26px;
+    border-bottom:1px solid var(--line-p);
+  }
+  body[data-tone="paper"] .top{border-bottom-color:var(--line);}
+  .brand{
+    font-size:15px;letter-spacing:.34em;font-weight:400;
+    display:flex;align-items:center;gap:10px;
+  }
+  .brand .seal{
+    display:inline-block;width:20px;height:20px;line-height:18px;text-align:center;
+    font-size:10px;letter-spacing:0;color:var(--paper);
+    background:var(--zhu);border-radius:2px;
+  }
+  .nav{display:flex;gap:18px;font-size:13px;color:rgba(231,223,208,.62);}
+  body[data-tone="paper"] .nav{color:var(--ink3);}
+  .nav a{border-bottom:1px solid transparent;padding-bottom:2px;transition:color .2s,border-color .2s;}
+  .nav a:hover,.nav a.on{color:var(--paper);border-bottom-color:var(--zhu);}
+  body[data-tone="paper"] .nav a:hover,body[data-tone="paper"] .nav a.on{color:var(--ink);}
+  .qbox{margin-left:auto;display:flex;align-items:center;gap:8px;}
+  .qbox input{
+    width:180px;background:transparent;border:none;border-bottom:1px solid var(--line-p);
+    color:inherit;font-size:13px;padding:4px 2px;outline:none;letter-spacing:.06em;
+  }
+  body[data-tone="paper"] .qbox input{border-bottom-color:var(--line);}
+  .qbox input::placeholder{color:rgba(231,223,208,.4);}
+  body[data-tone="paper"] .qbox input::placeholder{color:rgba(23,22,20,.32);}
+  .qbox input:focus{border-bottom-color:var(--zhu);}
+
+  /* ================= 书架 ================= */
+  .hero{padding:44px 26px 0;max-width:1320px;margin:0 auto;}
+  .hero h1{
+    margin:0;font-size:clamp(30px,4.6vw,46px);line-height:1;
+    letter-spacing:.30em;font-weight:400;
+    display:flex;align-items:flex-end;gap:22px;flex-wrap:wrap;
+  }
+  .hero .h1sub{
+    font-family:"Songti SC","SimSun","STSong",serif;
+    font-size:12px;letter-spacing:.24em;color:rgba(231,223,208,.38);
+    padding-bottom:8px;
+  }
+  .hero p{
+    margin:18px 0 0;font-size:13px;line-height:1.95;letter-spacing:.08em;
+    color:rgba(231,223,208,.58);max-width:44em;
+  }
+  .hero .hint{
+    margin-top:8px;font-size:11px;letter-spacing:.16em;color:rgba(231,223,208,.32);
+  }
+  body[data-tone="paper"] .hero p{color:var(--ink3);}
+  body[data-tone="paper"] .hero .hint{color:rgba(23,22,20,.36);}
+
+  /* ================= 首页：函套 + 书封 ================= */
+  .lib{padding:34px 26px 0;max-width:1320px;margin:0 auto;}
+  .lib .case + .case{margin-top:26px;}
+  .case{
+    display:flex;
+    border:1px solid rgba(231,223,208,.16);
+    background:linear-gradient(180deg,rgba(231,223,208,.045),rgba(231,223,208,.015));
+  }
+  .case-tab{
+    flex:0 0 50px;display:flex;flex-direction:column;align-items:center;justify-content:center;
+    padding:20px 0;
+    border-right:1px solid rgba(231,223,208,.16);
+    background:rgba(10,26,36,.35);
+  }
+  .case-tab .ct{
+    writing-mode:vertical-rl;text-orientation:upright;
+    font-family:"Kaiti SC","KaiTi",serif;font-size:17px;letter-spacing:.34em;
+    color:var(--paper-hi);
+  }
+  .case-tab .cn{
+    writing-mode:vertical-rl;text-orientation:upright;
+    font-size:10px;letter-spacing:.2em;color:rgba(231,223,208,.38);
+    font-variant-numeric:tabular-nums;
+  }
+  .case-body{flex:1 1 auto;min-width:0;padding:18px 22px 24px;}
+  .case-hd{
+    display:flex;align-items:baseline;gap:14px;flex-wrap:wrap;
+    padding-bottom:12px;border-bottom:1px solid rgba(231,223,208,.12);
+  }
+  .case-hd b{
+    font-family:"Kaiti SC","KaiTi",serif;font-weight:400;font-size:15px;
+    letter-spacing:.18em;color:var(--paper-hi);
+  }
+  .case-hd span{font-size:11px;letter-spacing:.1em;color:rgba(231,223,208,.4);}
+
+/* ================= 3D 立体书：六函陈列 ================= */
+  .grid{
+    display:grid;grid-template-columns:repeat(auto-fill,152px);
+    gap:28px 6px;margin-top:22px;
+    perspective:1500px;perspective-origin:50% 22%;
+    align-items:end;
+  }
+  .b3{
+    --w:120px;--h:166px;--t:30px;--r:0deg;--y:0px;
+    position:relative;display:block;width:var(--w);height:var(--h);
+    transform-style:preserve-3d;
+    transform:rotateZ(var(--r)) translateY(var(--y)) rotateX(4deg) rotateY(calc(27deg + var(--ry,0deg)));
+    transition:transform .42s cubic-bezier(.2,.75,.25,1);
+  }
+  .b3 .fa{position:absolute;left:0;top:0;backface-visibility:hidden;}
+  .b3 .cv,.b3 .bk2{width:var(--w);height:var(--h);}
+  .b3 .cv{
+    transform:translateZ(calc(var(--t) / 2));
+    background:linear-gradient(180deg,#F3ECE0 0%,#E9E1D1 58%,#DBD1BC 100%);
+    color:var(--ink);
+    box-shadow:inset 0 0 0 1px rgba(23,22,20,.2),
+               inset 13px 0 15px -14px rgba(0,0,0,.6),
+               inset -2px 0 0 rgba(255,255,255,.32);
+  }
+  .b3 .cv:before{content:"";position:absolute;inset:5px;border:1px solid rgba(23,22,20,.09);pointer-events:none;}
+  .b3.t1 .cv{background:linear-gradient(180deg,#EFE8D9 0%,#E4DBC9 58%,#D5CAB3 100%);}
+  .b3.t2 .cv{background:linear-gradient(180deg,#F5EFE4 0%,#EBE3D4 58%,#DED4C0 100%);}
+  .b3.t3 .cv{background:linear-gradient(180deg,#EDE4D1 0%,#E2D8C2 58%,#D3C7AE 100%);}
+  .b3.t1 .bk2{background:#D2C7B1;} .b3.t2 .bk2{background:#D8CDB8;} .b3.t3 .bk2{background:#CFC4AC;}
+  .b3 .bk2{transform:translateZ(calc(var(--t) / -2)) rotateY(180deg);background:#D5CAB4;}
+  .b3 .sp{
+    width:var(--t);height:var(--h);left:0;top:0;transform-origin:0 50%;
+    transform:translateZ(calc(var(--t) / -2)) rotateY(-90deg);
+    background:linear-gradient(90deg,#A89B81 0%,#CCBEA5 34%,#D8CBB3 62%,#B3A68C 100%);
+    box-shadow:inset -1px 0 0 rgba(23,22,20,.26),inset 0 0 0 1px rgba(23,22,20,.22),inset 0 6px 10px -8px rgba(0,0,0,.7);
+  }
+    .b3 .ed{
+    width:var(--t);height:var(--h);left:calc(var(--w) - var(--t));top:0;transform-origin:100% 50%;
+    transform:translateZ(calc(var(--t) / -2)) rotateY(90deg);
+    background:repeating-linear-gradient(90deg,#E9E1CE 0 1px,#C9BEA7 1px 2px),linear-gradient(180deg,rgba(0,0,0,.14),rgba(0,0,0,0) 22%,rgba(0,0,0,0) 82%,rgba(0,0,0,.1));
+  }
+  .b3 .tp,.b3 .bt{
+    width:var(--w);height:var(--t);left:0;transform-origin:50% 0;
+    background:repeating-linear-gradient(0deg,#E4DAC5 0 1px,#C6BAA2 1px 2px);
+  }
+  .b3 .sh{
+    width:calc(var(--w) * 1.16);height:26px;left:calc(var(--w) * -0.08);top:calc(var(--h) - 10px);
+    transform:rotateX(90deg) translateZ(6px);pointer-events:none;
+    background:radial-gradient(closest-side,rgba(0,0,0,.55),rgba(0,0,0,.22) 62%,rgba(0,0,0,0));
+  }
+  .b3 .tp{top:0;transform:translateZ(calc(var(--t) / -2)) rotateX(90deg);}
+  .b3 .bt{top:calc(var(--h) - var(--t));transform-origin:50% 100%;transform:translateZ(calc(var(--t) / -2)) rotateX(-90deg);}
+
+  .b3:hover{transform:rotateZ(0deg) translateY(-4px) rotateX(0deg) rotateY(6deg) translateZ(42px);}
+  .b3:hover .cv{box-shadow:inset 0 0 0 1px rgba(23,22,20,.3),
+               inset 13px 0 15px -14px rgba(0,0,0,.6),
+               inset -2px 0 0 rgba(255,255,255,.32),
+               0 26px 44px rgba(0,0,0,.5);}
+  .b3:hover .label{box-shadow:inset 0 0 0 1px rgba(156,43,34,.34),0 1px 0 rgba(255,255,255,.55);}
+  .b3:hover .n{color:var(--zhu);}
+
+  .b3 .dyn{position:absolute;left:9px;top:8px;font-size:10px;letter-spacing:.12em;color:var(--ink3);}
+  .b3 .mark{position:absolute;right:9px;top:8px;font-size:9px;letter-spacing:.06em;color:var(--zhu);opacity:.82;}
+  .b3 .label{
+    position:absolute;left:26%;right:26%;top:24px;bottom:32px;
+    display:flex;align-items:center;justify-content:center;
+    background:rgba(252,248,238,.66);
+    box-shadow:inset 0 0 0 1px rgba(23,22,20,.16),0 1px 0 rgba(255,255,255,.55);
+    overflow:hidden;
+  }
+  .b3 .label i{
+    font-style:normal;writing-mode:vertical-rl;text-orientation:upright;
+    font-family:"Kaiti SC","KaiTi",serif;
+    font-size:17px;letter-spacing:.06em;line-height:1.14;
+    max-height:100%;max-width:100%;text-align:center;
+  }
+  .b3 .n{
+    position:absolute;left:10px;right:10px;bottom:10px;
+    font-size:10.5px;letter-spacing:.04em;color:var(--ink2);
+    font-variant-numeric:tabular-nums;
+  }
+
+  /* 未入库 */
+  .b3.off .cv{background:rgba(231,223,208,.06);box-shadow:inset 0 0 0 1px rgba(231,223,208,.18);color:rgba(231,223,208,.42);}
+  .b3.off .cv:before{border-color:rgba(231,223,208,.1);}
+  .b3.off .bk2{background:rgba(231,223,208,.05);}
+  .b3.off .sp{background:rgba(231,223,208,.09);box-shadow:inset 0 0 0 1px rgba(231,223,208,.12);}
+  .b3.off .sp b{color:rgba(231,223,208,.28);}
+  .b3.off .ed,.b3.off .tp,.b3.off .bt{background:rgba(231,223,208,.07);}
+  .b3.off .label{background:transparent;box-shadow:inset 0 0 0 1px rgba(231,223,208,.14);}
+  .b3.off .label i{color:rgba(231,223,208,.44);}
+  .b3.off .dyn,.b3.off .n{color:rgba(231,223,208,.3);}
+  .jfilter{display:flex;flex-wrap:wrap;gap:8px;margin:4px 0 18px;}  .jfilter .jf{
+    font-size:11px;letter-spacing:.1em;padding:5px 11px;border-radius:1px;
+    background:transparent;color:var(--ink3);
+    box-shadow:inset 0 0 0 1px rgba(23,22,20,.16);cursor:pointer;
+    transition:color .2s,box-shadow .2s,background-color .2s;
+  }
+  .jfilter .jf:hover{color:var(--ink);box-shadow:inset 0 0 0 1px rgba(23,22,20,.4);}
+  .jfilter .jf.on{background:var(--zhu);color:#F1EADC;box-shadow:none;}
+
+
+  .entries{
+    display:flex;flex-wrap:wrap;gap:12px 30px;
+    padding:26px 26px 0;font-size:12.5px;letter-spacing:.12em;
+    max-width:1320px;margin:0 auto;
+    color:rgba(231,223,208,.5);
+  }
+  .entries a{border-bottom:1px solid rgba(231,223,208,.18);padding-bottom:3px;transition:color .2s,border-color .2s;}
+  .entries a:hover{color:var(--paper);border-bottom-color:var(--zhu);}
+
+  .foot{
+    margin:38px 26px 0;padding:18px 0 40px;
+    border-top:1px solid var(--line-p);
+    font-size:11px;line-height:2;color:rgba(231,223,208,.34);letter-spacing:.05em;
+  }
+  body[data-tone="paper"] .foot{border-top-color:var(--line);color:var(--ink3);}
+
+  /* ================= 通用内页 ================= */
+  .page{padding:38px 26px 80px;max-width:1180px;margin:0 auto;}
+  .crumb{font-size:11px;letter-spacing:.16em;color:var(--ink3);margin-bottom:26px;}
+  .crumb a:hover{color:var(--zhu);}
+
+  /* 卷目页 */
+  .bookhead{display:flex;gap:40px;align-items:flex-start;flex-wrap:wrap;}
+  .booktitle{
+    writing-mode:vertical-rl;text-orientation:upright;
+    font-size:36px;letter-spacing:.34em;line-height:1.2;
+    border-left:1px solid var(--line);padding-left:18px;
+    min-height:190px;
+  }
+  .bookmeta{flex:1 1 320px;min-width:0;padding-top:6px;}
+  .bookmeta dl{display:grid;grid-template-columns:repeat(auto-fit,minmax(120px,1fr));gap:18px 26px;margin:0;}
+  .bookmeta dt{font-size:11px;letter-spacing:.14em;color:var(--ink3);margin-bottom:6px;}
+  .bookmeta dd{margin:0;font-size:17px;}
+  .bookmeta .note{margin-top:24px;font-size:12px;line-height:2;color:var(--ink3);max-width:40em;}
+
+  .juanlist{margin-top:44px;border-top:1px solid var(--line);}
+  .juanrow{
+    display:flex;align-items:center;gap:16px;
+    padding:16px 4px;border-bottom:1px solid var(--line);
+    transition:background-color .2s;
+  }
+  .juanrow:hover{background:rgba(23,22,20,.035);}
+  .juanrow .jn{font-size:12px;letter-spacing:.14em;color:var(--zhu);min-width:64px;}
+  .juanrow .jt{font-size:17px;letter-spacing:.1em;}
+  .juanrow .jc{margin-left:auto;font-size:11px;color:var(--ink3);letter-spacing:.1em;}
+  .juanrow .jp{margin-left:18px;display:flex;align-items:center;gap:9px;width:130px;justify-content:flex-end;}
+  .juanrow .jbar{position:relative;display:block;width:62px;height:2px;background:rgba(23,22,20,.13);flex:0 0 auto;}
+  .juanrow .jbar i{position:absolute;left:0;top:0;height:2px;background:var(--zhu);opacity:.6;}
+  .juanrow .jpt{font-size:11px;letter-spacing:.06em;color:var(--ink3);min-width:34px;text-align:right;}
+  .juanrow .jpt.on{color:var(--zhu);}
+  .juanrow.muted{color:var(--ink3);}
+  .juanrow.muted .jn{color:var(--ink3);}
+
+  /* ================= 阅读器 ================= */
+  .hd{
+    position:fixed;top:0;left:0;right:var(--spineW);height:46px;z-index:30;
+    display:flex;align-items:center;gap:14px;padding:0 16px;
+    background:var(--paper);border-bottom:1px solid var(--line);
+    font-size:12px;letter-spacing:.06em;
+  }
+  .hd .back{color:var(--ink3);display:flex;align-items:center;gap:6px;}
+  .hd .back:hover{color:var(--zhu);}
+  .hd .bk{font-size:14px;letter-spacing:.16em;white-space:nowrap;}
+  .hd .sep{color:var(--ink3);}
+  .hd .jn2{color:var(--ink2);}
+  .hd .right{margin-left:auto;display:flex;align-items:center;gap:10px;color:var(--ink3);}
+  .hd .right button{padding:6px 8px;border:1px solid var(--line);border-radius:2px;transition:color .2s,border-color .2s;}
+  .hd .right button:hover{color:var(--zhu);border-color:var(--zhu);}
+
+  #reader{
+    position:fixed;top:46px;bottom:40px;left:0;right:var(--spineW);
+    overflow-x:auto;overflow-y:hidden;
+    display:flex;align-items:stretch;
+    background:var(--paper);
+    -webkit-overflow-scrolling:touch;
+  }
+  #reader::-webkit-scrollbar{height:6px;}
+  #reader::-webkit-scrollbar-thumb{background:rgba(23,22,20,.18);}
+
+  .leaf{
+    flex:0 0 auto;
+    margin-left:auto;
+    padding:26px 0 26px 20px;
+    writing-mode:vertical-rl;
+    text-orientation:upright;
+    font-size:19px;
+    line-height:var(--col);
+    letter-spacing:2.4px;
+    text-align:justify;
+    background-image:repeating-linear-gradient(to left,
+      rgba(23,22,20,.11) 0 1px,
+      rgba(23,22,20,0) 1px var(--col));
+    background-position:right top;
+    border-top:1px solid rgba(23,22,20,.42);
+    border-bottom:1px solid rgba(23,22,20,.42);
+    border-left:1px solid rgba(23,22,20,.42);
+  }
+  .leaf.flat{
+    writing-mode:horizontal-tb;
+    align-self:flex-start;
+    margin:0 auto;
+    width:min(44em,100%);
+    height:auto;
+    flex:0 0 auto;
+    padding:34px 28px 44px;
+    background-image:none;
+    border:none;
+    line-height:2;
+    letter-spacing:.04em;
+    text-align:justify;
+  }
+  .leaf.flat .jn3{margin-bottom:18px;}
+  .leaf.flat .tail{margin-top:20px;padding-top:0;}
+  .leaf.flat .paiji{display:none;}
+  .leaf p{margin:0;text-indent:2em;}
+  .leaf .jn3{
+    font-family:var(--kai);font-size:15px;letter-spacing:.2em;
+    color:var(--ink2);text-indent:0;
+  }
+  .leaf .tail{
+    font-family:var(--kai);font-size:12px;letter-spacing:.16em;color:var(--ink3);
+    text-indent:0;padding-top:8px;
+  }
+  mark{
+    background:rgba(156,43,34,.16);
+    color:inherit;
+    box-shadow:0 0 0 1px rgba(156,43,34,.34);
+  }
+  .pn{
+    border-bottom:1px dotted rgba(156,43,34,.75);
+    cursor:pointer;color:inherit;
+    transition:background-color .18s;
+  }
+  .pn:hover,.pn:focus{background:rgba(156,43,34,.12);outline:none;}
+
+  /* 书口 */
+  .mouth{
+    position:fixed;top:0;right:0;bottom:0;width:var(--spineW);z-index:31;
+    background:var(--paper-lo);
+    border-left:1px solid rgba(23,22,20,.28);
+    display:flex;flex-direction:column;align-items:center;
+    padding:10px 0 8px;
+  }
+  .mouth .fish{width:26px;height:18px;flex:0 0 auto;color:var(--zhu);}
+  .mouth .mtext{
+    writing-mode:vertical-rl;text-orientation:upright;
+    font-size:11px;letter-spacing:.28em;color:var(--ink2);
+    margin-top:12px;
+  }
+  .mouth .mnum{
+    writing-mode:vertical-rl;text-orientation:upright;
+    font-size:11px;letter-spacing:.2em;color:var(--ink3);
+    margin-top:auto;margin-bottom:10px;
+  }
+  .mouth .track{
+    position:absolute;right:5px;top:70px;bottom:70px;width:1px;
+    background:rgba(23,22,20,.2);
+  }
+  .mouth .knob{
+    position:absolute;right:2px;width:7px;height:7px;border-radius:50%;
+    background:var(--zhu);top:0;transition:top .12s linear;
+  }
+  .mouth .tocbtn{
+    writing-mode:vertical-rl;text-orientation:upright;
+    font-size:11px;letter-spacing:.3em;color:var(--ink2);
+    border:1px solid rgba(23,22,20,.28);border-radius:2px;
+    padding:9px 4px;margin-top:14px;transition:background-color .2s,color .2s;
+  }
+  .mouth .tocbtn:hover{background:var(--ink);color:var(--paper);border-color:var(--ink);}
+
+  /* 纪年轴 */
+  .timeline{
+    position:fixed;left:0;right:var(--spineW);bottom:0;height:40px;z-index:29;
+    display:flex;align-items:stretch;
+    background:var(--paper);border-top:1px solid var(--line);
+    overflow-x:auto;overflow-y:hidden;
+  }
+  .timeline::-webkit-scrollbar{height:0;}
+  .timeline .tl-lab{
+    flex:0 0 auto;display:flex;align-items:center;padding:0 14px;
+    font-size:10px;letter-spacing:.2em;color:var(--ink3);
+    border-right:1px solid var(--line);
+  }
+  .tk{
+    flex:0 0 auto;display:flex;align-items:center;gap:7px;
+    padding:0 14px;font-size:12px;letter-spacing:.1em;color:var(--ink2);
+    border-right:1px solid rgba(23,22,20,.07);
+    transition:background-color .2s,color .2s;
+  }
+  .tk:hover{background:rgba(156,43,34,.07);color:var(--zhu);}
+  .tk.on{color:var(--zhu);}
+  .tk.on .tkdot{background:var(--zhu);}
+  .tkdot{width:4px;height:4px;border-radius:50%;background:rgba(23,22,20,.3);}
+
+  /* 目录抽屉 */
+  .drawer{
+    position:fixed;top:0;bottom:0;right:var(--spineW);z-index:40;
+    width:min(340px, calc(100vw - var(--spineW) - 16px));
+    background:var(--paper-hi);border-left:1px solid rgba(23,22,20,.24);
+    transform:translateX(calc(100% + 64px));transition:transform .32s cubic-bezier(.2,.8,.2,1),visibility .32s;
+    display:flex;flex-direction:column;overflow-y:auto;visibility:hidden;
+  }
+  .drawer.open{visibility:visible;}
+  .drawer.open{transform:translateX(0);}
+  .drawer .dh{
+    display:flex;align-items:center;justify-content:space-between;
+    padding:18px 18px 14px;border-bottom:1px solid var(--line);
+    font-size:12px;letter-spacing:.16em;color:var(--ink3);
+  }
+  .drawer .dg{margin-top:8px;}
+  .drawer .dnote{
+    padding:10px 18px 12px;font-size:11px;letter-spacing:.08em;color:var(--ink3);
+    border-bottom:1px solid var(--line);
+  }
+  .drawer .dtitle{
+    padding:14px 18px 8px;font-size:11px;letter-spacing:.2em;color:var(--zhu);
+  }
+  .drawer .ditem{
+    display:flex;align-items:baseline;gap:10px;
+    padding:11px 18px;font-size:14px;border-bottom:1px solid rgba(23,22,20,.06);
+  }
+  .drawer .ditem:hover{background:rgba(23,22,20,.04);}
+  .drawer .ditem .n{font-size:11px;color:var(--ink3);min-width:52px;letter-spacing:.1em;}
+  .drawer .ditem.on{color:var(--zhu);}
+
+  /* 人物卡 */
+  .pcard{
+    position:fixed;left:0;bottom:0;width:min(360px,86vw);z-index:50;
+    background:var(--paper-hi);border-top:1px solid rgba(23,22,20,.3);
+    border-right:1px solid rgba(23,22,20,.3);
+    padding:18px 20px 20px;
+    transform:translateY(101%);transition:transform .3s cubic-bezier(.2,.8,.2,1);
+  }
+  .pcard.open{transform:translateY(0);}
+  .pcard .pn2{font-family:var(--kai);font-size:26px;letter-spacing:.2em;}
+  .pcard .pmeta{margin-top:10px;font-size:12px;line-height:1.9;color:var(--ink2);}
+  .pcard .pmeta b{color:var(--zhu);font-weight:400;}
+  .pcard .pact{margin-top:14px;display:flex;gap:14px;font-size:12px;letter-spacing:.1em;}
+  .pcard .pact a{border-bottom:1px solid var(--ink);padding-bottom:2px;}
+  .pcard .pact a:hover{color:var(--zhu);border-color:var(--zhu);}
+  .pcard .close{position:absolute;top:12px;right:14px;font-size:11px;color:var(--ink3);letter-spacing:.1em;}
+
+  /* ================= 人物索引 / 检索 ================= */
+  .gridp{display:flex;flex-wrap:wrap;gap:10px 0;margin-top:8px;}
+  .pitem{
+    display:flex;align-items:baseline;gap:8px;
+    padding:10px 16px;border:1px solid var(--line);margin-right:-1px;
+    transition:background-color .2s,color .2s;
+  }
+  .pitem:hover{background:var(--ink);color:var(--paper);}
+  .pitem .c{font-size:11px;color:var(--zhu);}
+  .pitem:hover .c{color:var(--paper);}
+
+  .sres{border-top:1px solid var(--line);margin-top:26px;}
+  .srow{display:block;padding:16px 4px;border-bottom:1px solid var(--line);}
+  .srow:hover{background:rgba(23,22,20,.035);}
+  .srow .sc{font-size:11px;letter-spacing:.14em;color:var(--zhu);margin-bottom:6px;}
+  .srow .st{font-size:15px;line-height:1.95;color:var(--ink2);}
+  .srow .st mark{background:rgba(156,43,34,.14);box-shadow:none;color:var(--ink);}
+
+  .empty{padding:60px 0;font-size:13px;color:var(--ink3);letter-spacing:.1em;}
+
+  .about h2{font-size:15px;letter-spacing:.2em;font-weight:400;margin:0 0 14px;}
+  .about p{font-size:13.5px;line-height:2.1;color:var(--ink2);max-width:44em;letter-spacing:.03em;}
+
+  /* 卷首牌记 */
+  .paiji{
+    display:inline-block;
+    vertical-align:top;
+    border:1px solid rgba(23,22,20,.5);
+    outline:1px solid rgba(23,22,20,.18);
+    outline-offset:3px;
+    padding:12px 9px;
+    margin-left:22px;
+    font-family:var(--kai);
+  }
+  .paiji span{display:block;font-size:12px;letter-spacing:.22em;color:var(--ink2);margin-bottom:4px;}
+  .paiji .pj-t{font-size:21px;letter-spacing:.26em;color:var(--ink);margin-bottom:10px;}
+  .paiji .pj-s{color:var(--zhu);}
+
+  /* 卷与卷之间的接续 */
+  .jlink{
+    display:inline-block;vertical-align:top;
+    margin:0 30px;padding:16px 13px;
+    border:1px solid rgba(156,43,34,.42);
+    font-family:var(--kai);font-size:15px;letter-spacing:.18em;color:var(--zhu);
+    transition:background-color .2s,border-color .2s;
+  }
+  .jlink span{display:block;font-size:11px;letter-spacing:.22em;color:var(--ink3);margin-bottom:9px;}
+  .jlink:hover{background:rgba(156,43,34,.07);border-color:var(--zhu);}
+  .leaf.flat .jlink{margin:22px 0 0;}
+
+  /* 横排时的卷内纪年侧栏 */
+  .side{display:none;}
+  .side-h{
+    padding:16px 16px 12px;font-size:11px;letter-spacing:.2em;color:var(--ink3);
+    border-bottom:1px solid var(--line);
+  }
+  .side-list{flex:1 1 auto;overflow-y:auto;padding:6px 0;}
+  .side-item{
+    display:block;width:100%;text-align:left;
+    padding:9px 16px;font-size:13px;letter-spacing:.1em;color:var(--ink2);
+    border-left:2px solid transparent;
+  }
+  .side-item:hover{background:rgba(23,22,20,.045);color:var(--ink);}
+  .side-item.on{border-left-color:var(--zhu);color:var(--zhu);}
+  .side-item .n{font-size:10px;color:var(--ink3);margin-right:8px;letter-spacing:.06em;}
+  .side-item.on .n{color:var(--zhu);}
+  .side-f{
+    display:flex;justify-content:space-between;
+    padding:12px 16px;border-top:1px solid var(--line);
+    font-size:11px;letter-spacing:.1em;color:var(--ink3);
+  }
+
+  @media (min-width:1040px){
+    body.flatmode .side{
+      display:flex;flex-direction:column;
+      position:fixed;right:var(--spineW);top:46px;bottom:40px;width:236px;z-index:26;
+      background:var(--paper-hi);border-left:1px solid var(--line);
+    }
+    body.flatmode #reader{right:calc(var(--spineW) + 236px);}
+    body.flatmode .timeline{display:none;}
+    body.flatmode .drawer{right:calc(var(--spineW) + 236px);}
+  }
+
+  /* ================= 圈点 · 批注 · 书签 ================= */
+  .ann{
+    -webkit-text-emphasis:filled dot var(--zhu);
+    text-emphasis:filled dot var(--zhu);
+    text-emphasis-position:over right;
+    cursor:pointer;
+    transition:background-color .18s;
+  }
+  .ann.has-note{background:rgba(156,43,34,.07);}
+  .ann:hover{background:rgba(156,43,34,.16);}
+  .bkm{
+    background:rgba(172,134,58,.19);
+    box-decoration-break:clone;
+    -webkit-box-decoration-break:clone;
+    cursor:pointer;
+    transition:background-color .18s;
+  }
+  .bkm:hover{background:rgba(172,134,58,.34);}
+
+  .bub{
+    position:fixed;z-index:60;display:none;
+    background:var(--ink);padding:3px;
+    box-shadow:0 8px 22px rgba(0,0,0,.3);
+  }
+  .bub.on{display:flex;}
+  .bub button{color:var(--paper);font-size:12px;letter-spacing:.12em;padding:8px 13px;}
+  .bub button:hover{background:var(--zhu);color:#fff;}
+
+  .composer{
+    position:fixed;z-index:75;left:50%;transform:translateX(-50%);bottom:18px;
+    width:min(440px,94vw);
+    background:var(--paper-hi);border:1px solid rgba(23,22,20,.34);
+    box-shadow:0 18px 48px rgba(0,0,0,.24);
+    padding:16px 16px 12px;display:none;
+  }
+  .composer.on{display:block;}
+  .composer .cq{
+    font-family:var(--kai);font-size:12px;line-height:1.85;color:var(--ink3);
+    border-left:2px solid var(--zhu);padding-left:10px;margin-bottom:12px;
+    max-height:74px;overflow:hidden;letter-spacing:.03em;
+  }
+  .composer textarea{
+    width:100%;height:94px;resize:vertical;background:transparent;
+    border:1px solid var(--line);padding:10px;outline:none;
+    font-family:var(--kai);font-size:15px;line-height:1.9;color:var(--ink);
+  }
+  .composer textarea:focus{border-color:var(--zhu);}
+  .composer textarea::placeholder{color:rgba(23,22,20,.28);}
+  .composer .cr{display:flex;gap:16px;margin-top:12px;font-size:12px;letter-spacing:.14em;}
+  .composer .cr button{padding:6px 0;border-bottom:1px solid var(--ink2);color:var(--ink2);}
+  .composer .cr button:hover{color:var(--ink);}
+  .composer .cr button.pri{color:var(--zhu);border-color:var(--zhu);}
+  .composer .cr .sp{margin-left:auto;}
+
+  .mouth .bmbtn{
+    writing-mode:vertical-rl;text-orientation:upright;
+    font-size:11px;letter-spacing:.22em;color:var(--zhu);
+    border:1px solid rgba(156,43,34,.42);padding:8px 4px;margin-top:10px;
+    transition:background-color .2s,color .2s;
+  }
+  .mouth .bmbtn:hover{background:var(--zhu);color:var(--paper);}
+  .mouth .bmtabs{position:absolute;left:1px;right:1px;top:70px;bottom:70px;}
+  .mouth .bmtab{
+    position:absolute;left:0;right:0;height:22px;
+    display:flex;align-items:center;justify-content:flex-end;
+    padding-right:5px;cursor:pointer;border-radius:2px;
+    transform:translateY(-50%);
+    transition:background-color .15s;
+  }
+  .mouth .bmtab::after{
+    content:"";display:block;width:13px;height:11px;
+    background:var(--zhu);border-radius:1px;opacity:.9;
+    transition:width .15s,height .15s,opacity .15s;
+  }
+  .mouth .bmtab:hover{background:rgba(156,43,34,.16);}
+  .mouth .bmtab:hover::after{width:21px;height:14px;opacity:1;}
+
+  /* 批注簿 */
+  .nlist{margin-top:12px;border-top:1px solid var(--line);}
+  .nitem{padding:18px 4px;border-bottom:1px solid var(--line);}
+  .nitem .nq{font-family:var(--kai);font-size:14px;line-height:1.95;color:var(--ink);letter-spacing:.02em;}
+  .nitem .nq em{font-style:normal;color:var(--ink3);}
+  .nitem .nn{font-family:var(--kai);font-size:15px;line-height:1.95;color:var(--ink2);margin-top:9px;}
+  .nitem .nm{display:flex;align-items:center;gap:16px;margin-top:11px;font-size:11px;letter-spacing:.1em;color:var(--ink3);}
+  .nitem .nm a{color:var(--zhu);border-bottom:1px solid rgba(156,43,34,.4);padding-bottom:1px;}
+  .nitem .nm button{color:var(--ink3);border-bottom:1px solid var(--line);}
+  .nitem .nm button:hover{color:var(--zhu);}
+  .nitem .nm .sp{margin-left:auto;}
+  .grouphd{
+    margin-top:36px;padding-bottom:9px;border-bottom:1px solid var(--ink);
+    font-size:12px;letter-spacing:.18em;color:var(--ink2);
+  }
+
+  /* 小屏 */
+  @media (max-width:768px){
+    :root{--spineW:34px;--col:28px;}
+    .top{padding:12px 14px;gap:14px;flex-wrap:wrap;}
+    .brand{font-size:13px;letter-spacing:.26em;}
+    .nav{font-size:12px;gap:14px;}
+    .qbox{width:100%;margin-left:0;}
+    .qbox input{width:100%;}
+    .hero{padding:28px 14px 0;}
+    .hero p{font-size:12px;}
+    .case-tab{flex:0 0 38px;}
+    .case-body{padding:14px 14px 18px;}
+    .b3{--w:86px;--h:120px;}
+    .grid{grid-template-columns:repeat(auto-fill,106px);gap:22px 4px;perspective:1000px;perspective-origin:50% 18%;}
+    .b3 .label{left:20%;right:20%;top:19px;bottom:26px;}
+    .b3 .label i{font-size:15px;}
+    .entries{padding:20px 14px 0;gap:10px 18px;font-size:12px;}
+    .lib{padding:24px 14px 0;}
+    .foot{margin:26px 14px 0;}
+    .page{padding:26px 14px 60px;}
+    .booktitle{font-size:26px;min-height:130px;}
+    .juanrow .jp{width:86px;gap:7px;margin-left:10px;}
+    .juanrow .jbar{width:36px;}
+    .juanrow .jpt{min-width:28px;font-size:10px;}
+    .juanrow .jt{font-size:15px;}
+    .juanrow .jn{min-width:50px;}
+    .hd{height:44px;padding:0 12px;gap:8px;font-size:11px;}
+    .hd .jn2{display:none;}
+    #reader{top:44px;bottom:40px;}
+    .leaf{font-size:17px;padding:18px 0 18px 10px;letter-spacing:2px;}
+    .leaf.flat{padding:24px 16px 36px;}
+    .mouth .mnum{display:none;}
+    .tk{padding:0 11px;font-size:11px;}
+    .timeline .tl-lab{padding:0 10px;font-size:9px;}
+  }
+/* ================= 首页重构：朝代轴 + 函目 + 3D 书墙 ================= */
+  .hero{display:flex;align-items:flex-end;justify-content:space-between;gap:40px;
+        padding:40px 26px 0;max-width:1320px;margin:0 auto;}
+  .heroL{min-width:0;flex:1 1 auto;max-width:780px;}
+  .heroR{flex:0 0 auto;display:flex;flex-direction:column;align-items:flex-end;gap:14px;
+         font-size:12px;letter-spacing:.06em;padding-bottom:4px;}
+  .heroS{display:grid;grid-template-columns:auto auto;gap:2px 26px;text-align:right;}
+  .heroS div{display:flex;align-items:baseline;justify-content:flex-end;gap:6px;}
+  .heroS b{font-family:"Kaiti SC","KaiTi",serif;font-weight:400;font-size:21px;
+           color:rgba(231,223,208,.9);letter-spacing:.02em;font-variant-numeric:tabular-nums;}
+  .heroS span{font-size:9.5px;letter-spacing:.16em;color:rgba(231,223,208,.34);}
+  .heroLk{display:flex;flex-wrap:wrap;justify-content:flex-end;gap:8px 18px;}
+  .heroR a{color:rgba(231,223,208,.62);border-bottom:1px solid rgba(231,223,208,.14);
+           padding-bottom:2px;transition:color .2s,border-color .2s;white-space:nowrap;}
+  .heroR a:hover{color:var(--paper);border-bottom-color:var(--zhu);}
+  .heroR b{font-weight:400;font-family:"Kaiti SC","KaiTi",serif;color:var(--zhu);
+           letter-spacing:.1em;margin-right:6px;opacity:.92;}
+
+  .navwrap{max-width:1320px;margin:0 auto;padding:30px 26px 0;}
+
+  /* 朝代轴：一条线，26 个刻度，点一个朝代就只剩那时的书 */
+  .axis{border-top:1px solid rgba(231,223,208,.3);position:relative;
+        display:flex;align-items:flex-start;gap:0;}
+  .axis-hd{flex:0 0 auto;writing-mode:vertical-rl;font-size:9.5px;letter-spacing:.28em;
+           color:rgba(231,223,208,.34);padding:14px 10px 0 0;transform:translateY(-8px);}
+  .axis-in{display:flex;overflow-x:auto;overflow-y:hidden;padding-bottom:2px;flex:1 1 auto;
+           scrollbar-width:none;-ms-overflow-style:none;}
+  .axis-in::-webkit-scrollbar{display:none;}
+  .ax{flex:1 1 0;min-width:48px;position:relative;display:flex;flex-direction:column;
+      align-items:center;gap:10px;padding:30px 2px 0;border:0;background:none;cursor:pointer;
+      color:rgba(231,223,208,.6);font-family:inherit;transition:color .22s;}
+  .ax:before{content:"";position:absolute;top:-1px;left:50%;width:1px;height:10px;
+             background:rgba(231,223,208,.34);transition:background .22s,height .22s;}
+  .ax b{font-size:9.5px;font-weight:400;letter-spacing:0;color:rgba(231,223,208,.3);
+        font-variant-numeric:tabular-nums;margin-top:-4px;}
+  .ax span{font-size:13px;letter-spacing:.08em;white-space:nowrap;
+           font-family:"Kaiti SC","KaiTi",serif;}
+  .ax:hover{color:var(--paper);}
+  .ax:hover:before{background:var(--zhu);height:14px;}
+  .ax.on{color:var(--paper-hi);}
+  .ax.on:before{background:var(--zhu);height:16px;width:2px;margin-left:-.5px;}
+  .ax.on b{color:var(--zhu);}
+  .ax.on span:after{content:"";display:block;height:1px;margin-top:5px;background:rgba(156,43,34,.7);}
+  .ax.zero{opacity:.36;}
+
+  .fchip{align-self:flex-start;margin:16px 0 0;padding:6px 12px;cursor:pointer;
+         background:rgba(156,43,34,.18);border:1px solid rgba(156,43,34,.55);
+         color:var(--paper-hi);font-family:inherit;font-size:11px;letter-spacing:.12em;
+         border-radius:1px;transition:background .2s;}
+  .fchip:hover{background:rgba(156,43,34,.32);}
+  .fchip i{font-style:normal;margin-left:8px;opacity:.8;}
+
+  .catnav{display:flex;flex-wrap:wrap;gap:7px;margin-top:18px;}
+  .catnav button{display:inline-flex;align-items:baseline;gap:7px;padding:6px 12px;
+    background:rgba(231,223,208,.045);border:1px solid rgba(231,223,208,.14);cursor:pointer;
+    color:rgba(231,223,208,.72);font-family:inherit;font-size:11.5px;letter-spacing:.1em;
+    transition:background .2s,color .2s,border-color .2s;}
+  .catnav button:hover{background:rgba(231,223,208,.1);color:var(--paper);border-color:rgba(231,223,208,.26);}
+  .catnav button i{font-style:normal;font-size:9.5px;color:var(--zhu);opacity:.75;letter-spacing:0;}
+  .catnav button em{font-style:normal;font-size:9.5px;color:rgba(231,223,208,.34);
+    font-variant-numeric:tabular-nums;letter-spacing:0;}
+
+  .case-hd b .cnt{font-size:11px;letter-spacing:.06em;color:rgba(231,223,208,.38);
+                  margin-left:9px;font-family:inherit;}
+  .case.focus{box-shadow:0 0 0 1px rgba(156,43,34,.5) inset;}
+  .lib.filtering .case.dim{opacity:.2;}
+  .lib.filtering .b3:not(.hit){opacity:.13;filter:grayscale(.9);pointer-events:none;}
+  .b3{transition:transform .42s cubic-bezier(.2,.75,.25,1),opacity .3s,filter .3s;}
+
+  /* 存目：无全文的近现代史著，用冷灰纸区分 */
+  .b3.ref .cv{background:linear-gradient(180deg,#CDD3D2 0%,#BFC7C7 58%,#AFB8B8 100%);}
+  .b3.ref .bk2{background:#AEB8B6;}
+  .b3.ref .sp{background:linear-gradient(90deg,#8E9A97 0%,#ACB6B3 40%,#B8C2BE 62%,#95A19E 100%);}
+  .b3.ref .label i{color:#2C3A3C;}
+  .b3.ref .n,.b3.ref .dyn{color:#5A6A6A;}
+  .b3 .mark.refmark{color:#37474A;letter-spacing:.16em;opacity:.9;}
+
+  @media (max-width:900px){
+    .hero{flex-direction:column;align-items:flex-start;gap:22px;}
+    .heroR{flex-direction:row;flex-wrap:wrap;align-items:center;gap:8px 18px;}
+    .navwrap{padding:22px 14px 0;}
+    .ax{min-width:40px;}
+  }
+</style>
+</head>
+<body data-tone="indigo">
+<div id="app"></div>
+
+<script>
+/* =========================================================
+   数据层：二十四史书目（卷数、作者、成书朝代）
+   仅《史记》《宋史》已录入正文，其余标为未入库
+   ========================================================= */
+var BOOKS = [
+  {id:"shiji",    t:"史记",     a:"司马迁",     e:"西汉",  n:130, on:1},
+  {id:"hanshu",   t:"汉书",     a:"班固",       e:"东汉",  n:100, on:0},
+  {id:"houhan",   t:"后汉书",   a:"范晔",       e:"南朝宋",n:120, on:0},
+  {id:"sanguo",   t:"三国志",   a:"陈寿",       e:"西晋",  n:65,  on:0},
+  {id:"jinshu",   t:"晋书",     a:"房玄龄等",   e:"唐",    n:130, on:0},
+  {id:"songshu",  t:"宋书",     a:"沈约",       e:"南朝梁",n:100, on:0},
+  {id:"nanqi",    t:"南齐书",   a:"萧子显",     e:"南朝梁",n:59,  on:0},
+  {id:"liangshu", t:"梁书",     a:"姚思廉",     e:"唐",    n:56,  on:0},
+  {id:"chenshu",  t:"陈书",     a:"姚思廉",     e:"唐",    n:36,  on:0},
+  {id:"weishu",   t:"魏书",     a:"魏收",       e:"北齐",  n:114, on:0},
+  {id:"beiqi",    t:"北齐书",   a:"李百药",     e:"唐",    n:50,  on:0},
+  {id:"zhoushu",  t:"周书",     a:"令狐德棻等", e:"唐",    n:50,  on:0},
+  {id:"suishu",   t:"隋书",     a:"魏征等",     e:"唐",    n:85,  on:0},
+  {id:"nanshi",   t:"南史",     a:"李延寿",     e:"唐",    n:80,  on:0},
+  {id:"beishi",   t:"北史",     a:"李延寿",     e:"唐",    n:100, on:0},
+  {id:"jiutang",  t:"旧唐书",   a:"刘昫等",     e:"后晋",  n:200, on:0},
+  {id:"xintang",  t:"新唐书",   a:"欧阳修等",   e:"北宋",  n:225, on:0},
+  {id:"jiuwudai", t:"旧五代史", a:"薛居正等",   e:"北宋",  n:150, on:0},
+  {id:"xinwudai", t:"新五代史", a:"欧阳修",     e:"北宋",  n:74,  on:0},
+  {id:"songshi",  t:"宋史",     a:"脱脱等",     e:"元",    n:496, on:1},
+  {id:"liaoshi",  t:"辽史",     a:"脱脱等",     e:"元",    n:116, on:0},
+  {id:"jinshi",   t:"金史",     a:"脱脱等",     e:"元",    n:135, on:0},
+  {id:"yuanshi",  t:"元史",     a:"宋濂等",     e:"明",    n:210, on:0},
+  {id:"mingshi",  t:"明史",     a:"张廷玉等",   e:"清",    n:332, on:0}
+];
+
+/* 正文：卷键 = 书id + "-" + 卷序。节选卷在末尾标注 */
+var TEXTS = {
+  "songshi-1":{
+    book:"songshi", juan:1, label:"卷第一", name:"太祖一", full:1,
+    paras:[
+      "太祖启运立极英武睿文神德圣功至明大孝皇帝讳匡胤，姓赵氏，涿郡人也。高祖朓，是为僖祖，仕唐历永清、文安、幽都令。朓生珽，是为顺祖，历藩镇从事，累官兼御史中丞。珽生敬，是为翼祖，历营、蓟、涿三州刺史。敬生弘殷，是为宣祖。周显德中，宣祖贵，赠敬左骁骑卫上将军。宣祖少骁勇，善骑射，事赵王王镕，为镕将五百骑援唐庄宗于河上，有功。庄宗爱其勇，留典禁军。汉乾祐中，讨王景于凤翔，会蜀兵来援，战于陈仓。始合，矢集左目，气弥盛，奋击大败之，以功迁护圣都指挥使。周广顺末，改铁骑第一军都指挥使，转右厢都指挥，领岳州防御使。从征淮南，前军却，吴人来乘，宣祖邀击，败之。显德三年，督军平扬州，与世宗会寿春。寿春卖饼家饼薄小，世宗怒，执十余辈将诛之，宣祖固谏得释。累官检校司徒、天水县男。与太祖分典禁兵，一时荣之。卒，赠武清军节度使、太尉。",
+      "太祖，宣祖仲子也，母杜氏。后唐天成二年，生于洛阳夹马营，赤光绕室，异香经宿不散。体有金色，三日不变。既长，容貌雄伟，器度豁如，识者知其非常人。学骑射，辄出人上。尝试恶马，不施衔勒，马逸上城斜道，额触门楣坠地，人以为首必碎，太祖徐起，更追马腾上，一无所伤。又尝与韩令坤博土室中，雀斗户外，因竞起掩雀，而室随坏。汉初，漫游无所遇，舍襄阳僧寺。有老僧善术数，顾曰：“吾厚赆汝，北往则有遇矣。”会周祖以枢密使征李守真，应募居帐下。广顺初，补东西班行首，拜滑州副指挥。世宗尹京，转开封府马直军使。世宗即位，复典禁兵。北汉来寇，世宗率师御之，战于高平。将合，指挥樊爱能等先遁，军危。太祖麾同列驰马冲其锋，汉兵大溃。乘胜攻河东城，焚其门。左臂中流矢，世宗止之。还，拜殿前都虞候，领严州刺史。",
+      "三年春，从征淮南，首败万众于涡口，斩兵马都监何延锡等。南唐节度皇甫晖、姚凤众号十五万，塞清流关，击走之。追至城下，晖曰：“人各为其主，愿成列以决胜负。”太祖笑而许之。晖整阵出，太祖拥马项直入，手刃晖中脑，并姚凤禽之。宣祖率兵夜半至城下，传呼开门，太祖曰：“父子固亲，启闭，王事也。”诘旦，乃得入。韩令坤平扬州，南唐来援，令坤议退，世宗命太祖率兵二千趋六合。太祖下令曰：“扬州兵敢有过六合者，断其足！”令坤始固守。太祖寻败齐王景达于六合东，斩首万余级。还，拜殿前都指挥使，寻拜定国军节度使。",
+      "四年春，从征寿春，拔连珠砦，遂下寿州。还，拜义成军节度、检校太保，仍殿前都指挥使。冬，从征濠、泗，为前锋。时南唐砦于十八里滩，世宗方议以橐驼济师，而太祖独跃马截流先渡，麾下骑随之，遂破其砦。因其战舰乘胜攻泗州，下之。南唐屯清口，太祖从世宗翼淮东下，夜追至山阳，俘唐节度使陈承诏以献，遂拔楚州。进破唐人于氵銮江口，直抵南岸，焚其营栅，又破之于瓜步，淮南平。唐主畏太祖威名，用间于世宗，遣使遗太祖书，馈白金三千两，太祖悉输之内府，间乃不行。五年，改忠武军节度使。",
+      "六年，世宗北征，为水陆都部署。及莫州，先至瓦桥关，降其守将姚内斌，战却数千骑，关南平。世宗在道，阅四方文书，得韦囊，中有木三尺余，题云“点检作天子”，异之。时张德为点检，世宗不豫，还京师，拜太祖检校太傅、殿前都点检，以代永德。恭帝即位，改归德军节度、检校太尉。",
+      "七年春，北汉结契丹入寇，命出师御之。次陈桥驿，军中知星者苗训引门吏楚昭辅视日下复有一日，黑光摩荡者久之。夜五鼓，军士集驿门，宣言策点检为天子，或止之，众不听。迟明，逼寝所，太宗入白，太祖起。诸校露刃列于庭，曰：“诸军无主，愿策太尉为天子。”未及对，有以黄衣加太祖身，众皆罗拜，呼万岁，即掖太祖乘马。太祖揽辔谓诸将曰：“我有号令，尔能从乎？”皆下马曰：“唯命。”太祖曰：“太后、主上，吾皆北面事之，汝辈不得惊犯；大臣皆我比肩，不得侵凌；朝廷府库、士庶之家，不得侵掠。用令有重赏，违即孥戮汝。”诸将皆载拜，肃队以入。副都指挥使韩通谋御之，王彦升遽杀通于其第。太祖进登明德门，令甲士归营，乃退居公署。有顷，诸将拥宰相范质等至，太祖见之，呜咽流涕曰：“违负天地，今至于此！”质等未及对，列校罗彦环按剑厉声谓质等曰：“我辈无主，今日须得天子。”质等相顾，计无从出，乃降阶列拜。召文武百僚，至晡，班定。翰林承旨陶谷出周恭帝禅位制书于袖中，宣徽使引太祖就庭，北面拜受已，乃掖太祖升崇元殿，服衮冕，即皇帝位。迁恭帝及符后于西宫，易其帝号曰郑王，而尊符后为周太后。",
+      "建隆元年春正月乙巳，大赦，改元，定有天下之号曰宋。赐内外百官军士爵赏，贬降者叙复，流配者释放，父母该恩者封赠。遣使遍告郡国。丙午，诏谕诸镇将帅。戊申，赐书南唐。赠韩通中书令，命以礼收葬。己酉，遣官告祭天地社稷。复安州、华州、兖州为节度。辛亥，论翊戴功，以周义成军节度使、殿前都指挥使石守信为归德军节度使、侍卫亲军马步军副都指挥使，江宁军节度使、侍卫亲军马军都指挥使高怀德为义成军节度使、殿前副都点检，武信军节度使、侍卫亲军步军都指挥使张令铎为镇安军节度使、侍卫亲军马步军都虞候，殿前都虞候王审琦为泰宁军节度使、殿前都指挥使，虎捷右厢都虞候张光翰为江宁军节度使、侍卫亲军马军都指挥使，龙捷右厢都指挥使赵彦徽为武信军节度使，余领军者并进爵。甲子，赐皇弟殿前都虞候匡义名光义。己巳，立太庙。二月乙亥，尊母南阳郡夫人杜氏为皇太后。以周宰相范质依前守司徒、兼侍中，王溥守司空、兼门下侍郎、同中书门下平章事，魏仁浦为尚书右仆射、兼中书侍郎、同中书门下平章事，枢密使吴廷祚同中书门下二品。三月乙巳，改天下郡县之犯御名、庙讳者。壬戌，定国运以火德王，色尚赤，腊用戌。夏四月癸酉，窦俨上二舞十二乐曲名、乐章。癸巳，昭义军节度使李筠叛，遣归德军节度使石守信讨之。五月己亥朔，日有食之。癸卯，石守信败李筠于长平。丁巳，诏亲征，以枢密使吴廷祚留守上都，都虞候光义为大内都点检，命天平军节度使韩令坤屯兵河阳。己未，发京师。丁卯，石守信、高怀德破筠众于泽州，禽伪节度范守图，杀北汉援兵之降者数千人，筠遁入泽州。六月辛未，拔泽州，筠赴火死，命埋胔骼。释河东相卫融，禁剽掠。辛卯，大赦，减死罪，免附潞三十里今年租。秋七月戊申，上至自潞。乙丑，南唐进白金，贺平泽、潞。八月甲申，立琅琊郡夫人王氏为皇后。九月己酉，幸宜春苑。己未，淮南节度李重进以扬州叛，遣石守信等讨之。冬十月丁亥，诏亲征扬州，以都虞候光义为大内都部署，枢密使吴廷祚权上都留守。庚寅，发京师。十一月丁未，师傅扬州城，拔之，重进尽室自焚。戊申，诛重进党，扬州平。十二月己巳，驾还。辛卯，泉州节度使留从效称藩。",
+      "二年春正月丙申朔，上诣太后宫门称庆。庚子，占城国王遣使来朝。壬寅，幸造船务观习水战。戊申，以扬州行宫为建隆寺。谓宰臣曰：“比命使度田，多邀功弊民，当慎其选，以见朕意。”二月丙寅，幸飞山营，阅炮车。癸酉，有司奏进士合格者十一人。己卯，赐天雄军节度符彦卿粟。禁春夏捕鱼射鸟。己丑，定窃盗律。三月丙申，内酒坊火，酒工死者三十余人，乘火为盗者五十人。闰月己巳，幸玉津园。谓侍臣曰：“沉湎非令仪，朕宴偶醉，恒悔之。”癸未，幸迎春苑宴射。夏四月癸巳朔，日有食之。壬寅，诏郡国置前代帝王、贤臣陵冢户。己未，商河县令李瑶坐赃杖死，左赞善大夫申文纬坐失觉察除籍。五月癸亥朔，以皇太后疾，赦杂犯死罪已下。庚寅，供奉官李继昭坐盗卖官船弃市。六月甲午，皇太后崩于滋德殿。己亥，群臣请听政，从之。秋七月壬戌，以皇太后殡，不受朝。壬申，以光义为开封府尹，光美行兴元尹。八月甲辰，南唐主李景死，子煜嗣，遣使请追尊帝号，从之。九月甲子，契丹解利来降。冬十月丙申，遣枢密承旨王仁赡赐南唐礼物。丙午，葬明宪皇太后于安陵。十一月己巳，幸相国寺，遂幸国子监。十二月壬申，回鹘可汗景琼遣使献方物。乙未，李继勋败北汉军，俘辽州刺史傅廷彦、弟勋来献。庚戌，畋于近郊。",
+      "三年春正月庚申朔，以丧不受朝贺。己巳，淮南饥，振之。甲戌，广皇城。诏郡国长吏劝民播种。庚辰，女直国遣使只骨来献。乙未，滑州节度使张建丰坐失火免官。壬午，上谓侍臣曰：“朕欲武臣尽读书以通治道，何如？”左右不知所对。甲寅，北汉寇潞、晋，守将击走之。三月戊午朔，厌次霣霜杀桑。癸亥，祷雨。己巳，大雨。诏申律文谕郡国，犯大辟者刑部审覆。夏四月乙未，延州大雨雪，赵、卫二州旱。壬寅，丹州雪二尺。乙巳，赠兄光济为邕王，弟光赞为夔王，追册夫人贺氏为皇后。五月甲子，幸相国寺祷雨。癸未，命使检诸州旱。甲申，诏均户役，敢蔽占者有罪。乙酉，广大内。六月辛卯，振宿州饥。壬寅，京师雨。秋七月壬戌，放南唐降卒弱者数千人归国。己卯，北汉捉生指挥使路贵等来降。癸未，兖、济、德、磁、洺五州蝝。八月癸巳，蔡河务纲官王训等四人坐以糠土杂军粮，磔于市。九月庚午，吐蕃尚波于等归伏羌县地。壬申，修武成王庙。冬十月辛丑，以枢密副使赵普为枢密使。辛亥，畋近郊。十一月癸亥，禁奉使请托。县令考课以户口增减为黜陟。己卯，畋于近郊。十二月丙戌，诏县置尉一员，理盗讼。戊戌，蒲、晋、慈、隰、相、卫六州饥，振之。甲辰，衡州刺史张文表叛。是岁，周郑王出居房州。",
+      "乾德元年春正月甲寅朔，不御殿。乙卯，发关西乡兵赴庆州。庚申，遣山南东道节度使慕容延钊率十州兵以讨张文表。甲戌，诏荆南发水卒三千应延钊于潭。二月壬辰，周保权将杨师璠枭文表于朗陵市。甲午，慕容延钊入荆南，高继冲请归朝，得州三、县十七。乙未，克潭州。辛亥，澶、滑、卫、魏、晋、绛、蒲、孟八州饥，命发廪振之。三月辛未，幸金凤园习射，七发皆中。壬申，高继冲籍其钱帛刍粟来上。癸酉，班新定律。戊寅，慕容延钊破三江口，下岳州，克复朗州，湖南平。得州十四、监一、县六十六。夏四月，旱。甲申，遍祷京城祠庙，夕雨。庚寅，出内钱募诸军子弟凿习战池。乙巳，幸玉津园，阅诸军骑射。五月壬子朔，祷雨京城。庚午，给荆南管内符印。六月己亥，澶、濮、曹、绛蝗，命以牢祭。庚子，百官三上表请举乐，从之。秋七月甲寅，以湖湘殁王事靳彦朗男承勋等三十人补殿直。丁巳，安国军节度使王全斌等率兵入太原境，以俘来献。癸亥，湖南疫，赐行营将校药。八月壬午，殿前都虞候张琼以陵侮军校史珪、石汉卿等，为所诬谮，下吏，琼自杀。丁亥，王全斌攻北汉乐平县，降之。辛卯，以乐平县为平晋军，降卒千八百人为效顺军人，赐钱帛。癸卯，宰相质率百官上尊号，不允。九月丙寅，宴广政殿，始用乐。戊辰，女直国遣使献海东青名鹰。冬十月甲子，有事南郊，大赦，改元乾德。十一月乙卯，荆南节度使高继冲进郊祀银万两。丁卯，赐近臣袭衣、金带、器币、鞍马有差。十二月辛巳，开封府尹光义、兴元尹光美各益食邑，赐功臣号；宰相质、溥、仁浦并特进，易封，益食邑；枢密使普加光禄大夫，易功臣号。甲申，皇后王氏崩。辛卯，罢登州都督。己亥，泉州陈洪进遣使贡白金千两，乳香、茶药皆万计。闰月己酉朔，校医官，黜其艺不精者二十二人。辛未，卜安陵于巩县。",
+      "二年春正月辛巳，谕郡国长吏劝农耕作。癸未，幸迎春苑宴射。甲申，诏著四时听选式。戊子，质以太子太傅、溥以太子太保、仁浦仍尚书左仆射罢。庚寅，以赵普为门下侍郎、同中书门下平章事，李崇矩枢密使。壬辰，诏亲试制举三科，不限官庶，许直诣阁门进状。二月戊申朔，北汉辽州刺史杜延韬以城来降。癸丑，遣使振陕州饥。丁巳，治安陵，隧坏，役兵压死者二百人，命有司瘗恤。庚午，府州俘北汉卫州刺史杨璘来献。浚汴河。三月辛巳，幸教船池，赐水军将士衣有差。乙未，北汉耀州团练使周审玉等来降。辛丑，遣摄太尉光义奉册宝上明宪皇太后谥曰昭宪，皇后贺氏谥曰孝惠，王氏谥曰孝明。夏四月丁未朔，策贤良方正直言极谏科，博州判官颖贽中第。戊申，振河中饥。乙卯，葬昭宪皇太后、孝明皇后于安陵。乙丑，始置参知政事，以兵部侍郎薛居正、吕余庆为之。五月己巳，徙永州诸县民之畜蛊者三百二十六家于县之僻处。六月己酉，以光义为中书令，光美同中书门下平章事，子德昭贵州防御使。辛未，河南、北及秦诸州蝗，惟赵州不食稼。秋七月辛巳，幸玉津园。还，幸新池，观习水战。九月甲戌朔，《周易》博士奚屿责乾州司户，库部员外王贻孙责左赞善大夫，并坐试任子不公。辛丑，太子太傅质薨。壬寅，潘美等克郴州。冬十月戊申，周纪王熙谨薨。十一月甲戌，命忠武军节度使王全斌为西川行营前军兵马都部署，武信军节度崔彦进副之，将步骑三万出凤州道；江宁军节度使刘光义为西川行营前军兵马副都部署，枢密承旨曹彬副之，将步骑二万出归州道以伐蜀。乙亥，宴西川行营将校于崇德殿，示川峡地图，授攻取方略。十二月戊申，刘光义拔夔州，蜀节度高彦俦自焚。辛酉，王全斌克万仞、燕子二砦，下兴州，连拔石圌等二十余砦。甲子，光义拔巫山等砦，斩蜀将南光海等八千级。全斌先锋史进德败蜀人于三泉砦，禽其节度使韩保正、李进等。庚午，诏招复山林聚匿。辛未，畋北郊。"
+    ]
+  },
+
+  "songshi-2":{
+    book:"songshi", juan:2, label:"卷第二", name:"太祖二", full:0,
+    paras:[
+      "三年春正月癸酉朔，以出师，不御殿。甲戌，王全斌克剑门，斩首万余级，禽蜀枢密使王昭远、泽州节度赵崇韬。乙亥，诏瘗征蜀战死士卒，被伤者给缯帛。壬午，全斌取利州。乙酉，蜀主孟昶降。得州四十五、县一百九十八、户五十三万四千三十有九。高丽国王遣使来朝献。戊子，吏部郎中邓守中坐试吏不当，责本曹员外郎。癸巳，刘光义取万、施、开、忠四州，遂州守臣陈愈降。乙未，诏抚西川将吏百姓。丙申，赦蜀，归俘获，除管内逋赋，免夏税及沿征物色之半。二月癸卯，南唐、吴越进长春节御衣、金银器、锦绮以千计。甲辰，遣皇城使窦思俨迎劳孟昶。丁未，全州大水。庚申，王全斌杀蜀降兵二万七千人于成都。三月癸酉，诏置义仓。是月，两川贼群起，先锋都指挥使高彦晖死之，诏所在攻讨。夏四月乙巳，回鹘遣使献方物。癸丑，职方员外郎李岳坐赃弃市。南唐进贺收蜀银绢以万计。戊午，遣中使给蜀臣鞍马、车乘于江陵。癸亥，募诸军子弟导五丈河，通皇城为池。五月辛未朔，幸迎春苑宴射。乙亥，遣开封尹光义劳孟昶于玉津园。丙戌，见孟昶于崇元殿，宴昶等于大明殿。丁亥，赐将士衣服钱帛。戊子，大赦，减死罪一等。壬辰，宴孟昶及其子弟于大明殿。六月甲辰，以孟昶为中书令、秦国公，昶子弟诸臣锡爵有差。庚戌，孟昶薨。秋七月，珍州刺史田景迁内附。壬辰，追封孟昶为楚王。八月戊戌朔，诏籍郡国骁勇兵送阙下。癸卯，河决阳武县。庚戌，诏王全斌等廪蜀亡命兵士家。乙卯，河溢河阳，坏民居。戊午，殿直成德钧坐赃弃市。己未，郓州河水溢，没田。辛酉，寿星见。九月己巳，阅诸道兵，以骑军为骁雄，步军为雄武，并隶亲军。壬申，诏蜀诸郡各置克宁军五百人。辛巳，河决澶州。十月丁酉朔，大雾。己未，太子中舍王治坐受赃杀人，弃市。丙寅，济水溢邹平。十一月丙子，甘州回鹘可汗遣僧献佛牙、宝器。乙未，剑州刺史张仁谦坐杀降，贬宋州教练。十二月丁酉朔，诏妇为舅姑丧者齐、斩。己亥，诏西川管内监军、巡检毋预州县事。戊午，甘州回鹘可汗、于阗国王等遣使来朝，进马千匹、橐驼五百头、玉五百围、琥珀五百斤。",
+      "四年春正月丙子，遣使分诣江陵、凤翔，赐蜀群臣家钱帛。丁亥，命丁德裕等率兵巡抚西川。己丑，幸迎春苑宴射。二月癸卯，视皇城役。丙辰，于阗国王遣其子德从来献。安国军节度使罗彦瑰等败北汉于静阳，擒其将鹿英。辛酉，试下第举人。甲子，免西川今年夏税及诸征之半，田不得耕者尽除之。岳州火。三月癸酉，罢义仓。甲戌，占城国遣使来献。癸未，僧行勤等一百五十七人各赐钱三万，游西域。夏四月丁酉，占城遣使来献。丙午，潭州火。壬子，罢光州贡鹰鹞。丁巳，契丹天德军节度使于延超与其子来降。庚申，幸燕国长公主第视疾。五月甲戌，光禄少卿郭玘坐赃弃市。乙亥，阅蜀法物、图书。丁丑，诏蜀郡敢有不省父母疾者罪之。辛巳，潭州火。壬午，澶州进麦两歧至六歧者百六十五本。六月甲午，东阿河溢。甲辰，河决观城。丙午，澧州刺史白全绍坐纵纪纲规财部内免官。诏人臣家不得私养宦者，内侍年三十以上方许养一子，士庶敢有阉童男者不赦。己酉，果州贡禾，一茎十三穗。秋七月丙寅，诏蜀官将吏及姻属疾者，所在给医药、钱帛。戊辰，西南夷首领董暠等内附。癸酉，赐西川行营将士钱帛有差。庚辰，罢剑南蜀米麦征。华州旱，免今年租。八月丁酉，诏除蜀倍息。庚子，水坏高苑县城。壬寅，诏宪臣及吏、刑部官三周岁满日，即转授加恩。庚戌，枢密直学士冯瓒、绫锦副使李美、殿中侍御史李檝为宰相赵普陷，以赃论死，会赦，流沙门岛，逢恩不还。辛亥，幸玉津园宴射。乙卯，录囚。丙辰，河决滑州，坏灵河大堤。庚申，衡州火。闰月乙丑，河溢入南华县。己巳，衡州火。乙亥，诏：民能树艺、开垦者不加征，令、佐能劝来者受赏。九月壬辰朔，水。虎捷指挥使孙进、龙卫指挥使吴瑰等二十七人，坐党吕翰乱伏诛，夷进族。庚子，占城献驯象。乙巳，幸教船池，遂幸玉津园观卫士骑射。丙午，诏吴越立禹庙于会稽。冬十月辛酉朔，命太常复二舞。癸亥，诏诸郡立古帝王陵庙，置户有差。己巳，禁吏卒以巡察扰民。十二月庚辰，妖人张龙儿等二十四人伏诛，夷龙儿、李土、杨密、聂赟族。",
+      "五年春正月戊戌，治河堤。丁未，合州汉初县上青樛木中有文曰“大连宋”。甲寅，王全斌等坐伐蜀黩货杀降，全斌责崇义军节度使，崔彦进责昭化军节度使，王仁赡责右卫大将军。丙辰，诏伐蜀将校有受蜀人钱物者，并即还主。丁巳，赏伐蜀功，曹彬、刘光义等进爵有差。二月庚申朔，幸造船务，遂幸城西观卫士骑射。甲子，薛居正、吕余庆并为吏部侍郎、依前参知政事。己丑，幸教船池。三月乙巳，诏诸道举部内官吏才德优异者。丙午，以普为尚书左仆射兼门下侍郎、同中书门下平章事，崇矩检校太傅。丙辰，北汉石盆砦招收指挥使阎章以砦来降。五星聚奎。夏五月乙巳，赐京城贫民衣。北汉鸿唐砦招收指挥使樊晖以砦来降。甲寅，王溥为太子太傅。六月戊午朔，日有食之。辛巳，幸建隆观，遂幸飞龙院。丁亥，牂牁顺化王子等来献方物。七月丁酉，禁毁铜佛像。己酉，免水旱灾户今年租。八月甲申，河溢入卫州城，民溺死者数百。九月壬辰，仓部员外郎陈郾坐赃弃市。甲午，西南蕃顺化王子部才等遣使献方物。己酉，畋近郊。十一月乙酉朔，工部侍郎毋守素坐居丧娶妾免。供奉武仁海坐枉杀人弃市。十二月丙辰，禁新小铁镴等钱、疏恶布帛入粉药者。癸酉，升麟州为建宁军节度。赵普以母忧去位，丙子，起复。",
+      "开宝元年春正月甲午，增治京城。陕之集津、绛之垣曲、怀之武陟饥，振之。己亥，北汉偏城砦招收指挥使任恩等来降。三月庚寅，班县令、尉捕盗令。癸巳，幸玉津园。乙巳，有驯象自至京师。夏四月乙卯，幸节度使赵彦徽第视疾。五月丁未，赐南唐米麦十万斛。六月癸丑朔，诏民田为霖雨、河水坏者，免今年夏税及沿征物。癸亥，诏荆蜀民祖父母、父母在者，子孙不得别财异居。丁丑，太白昼见。戊寅，复见。辛巳，龙出单父民家井中，大风雨，漂民舍四百区，死者数十人。秋七月丙申，幸铁骑营，赐军钱羊酒有差。北汉颖州砦主胡遇等来降。戊申，坊州刺史李怀节坐强市部民物，责左卫率府率。北汉主刘钧卒，养子继恩立。八月乙卯，按鹘于近郊，还，幸相国寺。丙寅，遣客省使卢怀忠等二十二人率禁军会潞州。戊辰，命昭义军节度使李继勋等征北汉。九月辛巳朔，禁钱出塞。庚子，李继勋败北汉於铜温河。己酉，北汉供奉官侯霸荣弑其主继恩，继元立。冬十月己未，畋近郊，还，幸飞龙院。丙子，吴越王遣其子惟浚来朝贡。十一月癸卯，日南至，有事南郊，改元开宝。大赦，十恶、杀人、官吏受赃者不原。宰相普等奉玉册宝，上尊号曰应天广运大圣神武明道至德仁孝皇帝。十二月甲子，行庆，自开封兴元尹、宰相、枢密使及诸道蕃侯，并加勋爵有差。乙丑，大食国遣使献方物。"
+    ]
+  },
+
+  "shiji-1":{
+    book:"shiji", juan:1, label:"卷一", name:"五帝本纪第一", full:1,
+    paras:[
+      "黄帝者，少典之子，姓公孙，名曰轩辕。生而神灵，弱而能言，幼而徇齐，长而敦敏，成而聪明。轩辕之时，神农氏世衰。诸侯相侵伐，暴虐百姓，而神农氏弗能征。於是轩辕乃习用干戈，以征不享，诸侯咸来宾从。而蚩尤最为暴，莫能伐。炎帝欲侵陵诸侯，诸侯咸归轩辕。轩辕乃修德振兵，治五气，蓺五种，抚万民，度四方，教熊罴貔貅貙虎，以与炎帝战於阪泉之野。三战，然後得其志。蚩尤作乱，不用帝命。於是黄帝乃徵师诸侯，与蚩尤战於涿鹿之野，遂禽杀蚩尤。而诸侯咸尊轩辕为天子，代神农氏，是为黄帝。天下有不顺者，黄帝从而征之，平者去之，披山通道，未尝宁居。",
+      "东至于海，登丸山，及岱宗。西至于空桐，登鸡头。南至于江，登熊、湘。北逐荤粥，合符釜山，而邑于涿鹿之阿。迁徙往来无常处，以师兵为营卫。官名皆以云命，为云师。置左右大监，监于万国。万国和，而鬼神山川封禅与为多焉。获宝鼎，迎日推筴。举风后、力牧、常先、大鸿以治民。顺天地之纪，幽明之占，死生之说，存亡之难。时播百穀草木，淳化鸟兽虫蛾，旁罗日月星辰水波土石金玉，劳勤心力耳目，节用水火材物。有土德之瑞，故号黄帝。",
+      "黄帝二十五子，其得姓者十四人。",
+      "黄帝居轩辕之丘，而娶於西陵之女，是为嫘祖。嫘祖为黄帝正妃，生二子，其後皆有天下：其一曰玄嚣，是为青阳，青阳降居江水；其二曰昌意，降居若水。昌意娶蜀山氏女，曰昌仆，生高阳，高阳有圣德焉。黄帝崩，葬桥山。其孙昌意之子高阳立，是为帝颛顼也。",
+      "帝颛顼高阳者，黄帝之孙而昌意之子也。静渊以有谋，疏通而知事；养材以任地，载时以象天，依鬼神以制义，治气以教化，絜诚以祭祀。北至于幽陵，南至于交阯，西至于流沙，东至于蟠木。动静之物，大小之神，日月所照，莫不砥属。",
+      "帝颛顼生子曰穷蝉。颛顼崩，而玄嚣之孙高辛立，是为帝喾。",
+      "帝喾高辛者，黄帝之曾孙也。高辛父曰蟜极，蟜极父曰玄嚣，玄嚣父曰黄帝。自玄嚣与蟜极皆不得在位，至高辛即帝位。高辛於颛顼为族子。",
+      "高辛生而神灵，自言其名。普施利物，不於其身。聪以知远，明以察微。顺天之义，知民之急。仁而威，惠而信，脩身而天下服。取地之材而节用之，抚教万民而利诲之，历日月而迎送之，明鬼神而敬事之。其色郁郁，其德嶷嶷。其动也时，其服也士。帝喾溉执中而遍天下，日月所照，风雨所至，莫不从服。",
+      "帝喾娶陈锋氏女，生放勋。娶娵訾氏女，生挚。帝喾崩，而挚代立。帝挚立，不善，而弟放勋立，是为帝尧。",
+      "帝尧者，放勋。其仁如天，其知如神。就之如日，望之如云。富而不骄，贵而不舒。黄收纯衣，彤车乘白马。能明驯德，以亲九族。九族既睦，便章百姓。百姓昭明，合和万国。",
+      "乃命羲、和，敬顺昊天，数法日月星辰，敬授民时。分命羲仲，居郁夷，曰旸谷。敬道日出，便程东作。日中，星鸟，以殷中春。其民析，鸟兽字微。申命羲叔，居南交。便程南为，敬致。日永，星火，以正中夏。其民因，鸟兽希革。申命和仲，居西土，曰昧谷。敬道日入，便程西成。夜中，星虚，以正中秋。其民夷易，鸟兽毛毨。申命和叔；居北方，曰幽都。便在伏物。日短，星昴，以正中冬。其民燠，鸟兽氄毛。岁三百六十六日，以闰月正四时。信饬百官，众功皆兴。",
+      "尧曰：“谁可顺此事？”放齐曰：“嗣子丹朱开明。”尧曰：“吁！顽凶，不用。”尧又曰：“谁可者？”讙兜曰：“共工旁聚布功，可用。”尧曰：“共工善言，其用僻，似恭漫天，不可。”尧又曰：“嗟，四嶽，汤汤洪水滔天，浩浩怀山襄陵，下民其忧，有能使治者？”皆曰鲧可。尧曰：“鲧负命毁族，不可。”嶽曰：“异哉，试不可用而已。”尧於是听嶽用鲧。九岁，功用不成。",
+      "尧曰：“嗟！四嶽：朕在位七十载，汝能庸命，践朕位？”嶽应曰：“鄙德忝帝位。”尧曰：“悉举贵戚及疏远隐匿者。”众皆言於尧曰：“有矜在民间，曰虞舜。”尧曰：“然，朕闻之。其何如？”嶽曰：“盲者子。父顽，母嚚，弟傲，能和以孝，烝烝治，不至奸。”尧曰：“吾其试哉。”於是尧妻之二女，观其德於二女。舜饬下二女於妫汭，如妇礼。尧善之，乃使舜慎和五典，五典能从。乃遍入百官，百官时序。宾於四门，四门穆穆，诸侯远方宾客皆敬。尧使舜入山林川泽，暴风雷雨，舜行不迷。尧以为圣，召舜曰：“女谋事至而言可绩，三年矣。女登帝位。”舜让於德不怿。正月上日，舜受终於文祖。文祖者，尧大祖也。",
+      "於是帝尧老，命舜摄行天子之政，以观天命。舜乃在璿玑玉衡，以齐七政。遂类于上帝，禋于六宗，望于山川，辩于群神。揖五瑞，择吉月日，见四嶽诸牧，班瑞。岁二月，东巡狩，至於岱宗，望秩於山川。遂见东方君长，合时月正日，同律度量衡，脩五礼五玉三帛二生一死为挚，如五器，卒乃复。五月，南巡狩；八月，西巡狩；十一月，北巡狩：皆如初。归，至于祖祢庙，用特牛礼。五岁一巡狩，群后四朝。遍告以言，明试以功，车服以庸。肇十有二州，决川。象以典刑，流宥五刑，鞭作官刑，扑作教刑，金作赎刑。眚灾过，赦；怙终贼，刑。钦哉，钦哉，惟刑之静哉！",
+      "讙兜进言共工，尧曰不可而试之工师，共工果淫辟。四嶽举鲧治鸿水，尧以为不可，嶽彊请试之，试之而无功，故百姓不便。三苗在江淮、荆州数为乱。於是舜归而言於帝，请流共工於幽陵，以变北狄；放兜於崇山，以变南蛮；迁三苗於三危，以变西戎；殛鲧於羽山，以变东夷：四罪而天下咸服。",
+      "尧立七十年得舜，二十年而老，令舜摄行天子之政，荐之於天。尧辟位凡二十八年而崩。百姓悲哀，如丧父母。三年，四方莫举乐，以思尧。尧知子丹朱之不肖，不足授天下，於是乃权授舜。授舜，则天下得其利而丹朱病；授丹朱，则天下病而丹朱得其利。尧曰“终不以天下之病而利一人”，而卒授舜以天下。尧崩，三年之丧毕，舜让辟丹朱於南河之南。诸侯朝觐者不之丹朱而之舜，狱讼者不之丹朱而之舜，讴歌者不讴歌丹朱而讴歌舜。舜曰“天也夫”，而後之中国践天子位焉，是为帝舜。",
+      "虞舜者，名曰重华。重华父曰瞽叟，瞽叟父曰桥牛，桥牛父曰句望，句望父曰敬康，敬康父曰穷蝉，穷蝉父曰帝颛顼，颛顼父曰昌意：以至舜七世矣。自从穷蝉以至帝舜，皆微为庶人。",
+      "舜父瞽叟盲，而舜母死，瞽叟更娶妻而生象，象傲。瞽叟爱後妻子，常欲杀舜，舜避逃；及有小过，则受罪。顺事父及後母与弟，日以笃谨，匪有解。",
+      "舜，冀州之人也。舜耕历山，渔雷泽，陶河滨，作什器於寿丘，就时於负夏。舜父瞽叟顽，母嚚，弟象傲，皆欲杀舜。舜顺適不失子道，兄弟孝慈。欲杀，不可得；即求，尝在侧。",
+      "舜年二十以孝闻。三十而帝尧问可用者，四嶽咸荐虞舜，曰可。於是尧乃以二女妻舜以观其内，使九男与处以观其外。舜居妫汭，内行弥谨。尧二女不敢以贵骄事舜亲戚，甚有妇道。尧九男皆益笃。舜耕历山，历山之人皆让畔；渔雷泽，雷泽上人皆让居；陶河滨，河滨器皆不苦窳。一年而所居成聚，二年成邑，三年成都。尧乃赐舜絺衣，与琴，为筑仓廪，予牛羊。瞽叟尚复欲杀之，使舜上涂廪，瞽叟从下纵火焚廪。舜乃以两笠自扞而下，去，得不死。後瞽叟又使舜穿井，舜穿井为匿空旁出。舜既入深，瞽叟与象共下土实井，舜从匿空出，去。瞽叟、象喜，以舜为已死。象曰“本谋者象。”象与其父母分，於是曰：“舜妻尧二女，与琴，象取之。牛羊仓廪予父母。”象乃止舜宫居，鼓其琴。舜往见之。象鄂不怿，曰：“我思舜正郁陶。”舜曰：“然，尔其庶矣。”舜复事瞽叟爱弟弥谨。於是尧乃试舜五典百官，皆治。",
+      "昔高阳氏有才子八人，世得其利，谓之“八恺”。高辛氏有才子八人，世谓之“八元”。此十六族者，世济其美，不陨其名。至於尧，尧未能举。舜举八恺，使主后土，以揆百事，莫不时序。举八元，使布五教于四方，父义，母慈，兄友，弟恭，子孝，内平外成。",
+      "昔帝鸿氏有不才子，掩义隐贼，好行凶慝，天下谓之浑沌。少皞氏有不才子，毁信恶忠，崇饰恶言，天下谓之穷奇。颛顼氏有不才子，不可教训，不知话言，天下谓之梼杌。此三族世忧之。至于尧，尧未能去。缙云氏有不才子，贪于饮食，冒于货贿，天下谓之饕餮。天下恶之，比之三凶。舜宾於四门，乃流四凶族，迁于四裔，以御螭魅，於是四门辟，言毋凶人也。",
+      "舜入于大麓，烈风雷雨不迷，尧乃知舜之足授天下。尧老，使舜摄行天子政，巡狩。舜得举用事二十年，而尧使摄政。摄政八年而尧崩。三年丧毕，让丹朱，天下归舜。而禹、皋陶、契、后稷、伯夷、夔、龙、倕、益、彭祖自尧时而皆举用，未有分职。於是舜乃至於文祖，谋于四嶽，辟四门，明通四方耳目，命十二牧论帝德，行厚德，远佞人，则蛮夷率服。",
+      "此二十二人咸成厥功：皋陶为大理，平，民各伏得其实；伯夷主礼，上下咸让；垂主工师，百工致功；益主虞，山泽辟；弃主稷，百穀时茂；契主司徒，百姓亲和；龙主宾客，远人至；十二牧行而九州莫敢辟违；唯禹之功为大，披九山，通九泽，决九河，定九州，各以其职来贡，不失厥宜。方五千里，至于荒服。南抚交阯、北发，西戎、析枝、渠廋、氐、羌，北山戎、发、息慎，东长、鸟夷，四海之内咸戴帝舜之功。於是禹乃兴九招之乐，致异物，凤皇来翔。天下明德皆自虞帝始。",
+      "舜年二十以孝闻，年三十尧举之，年五十摄行天子事，年五十八尧崩，年六十一代尧践帝位。践帝位三十九年，南巡狩，崩於苍梧之野。葬於江南九疑，是为零陵。舜之践帝位，载天子旗，往朝父瞽叟，夔夔唯谨，如子道。封弟象为诸侯。舜子商均亦不肖，舜乃豫荐禹於天。十七年而崩。三年丧毕，禹亦乃让舜子，如舜让尧子。诸侯归之，然後禹践天子位。尧子丹朱，舜子商均，皆有疆土，以奉先祀。服其服，礼乐如之。以客见天子，天子弗臣，示不敢专也。",
+      "自黄帝至舜、禹，皆同姓而异其国号，以彰明德。故黄帝为有熊，帝颛顼为高阳，帝喾为高辛，帝尧为陶唐，帝舜为有虞。帝禹为夏后而别氏，姓姒氏。契为商，姓子氏。弃为周，姓姬氏。",
+      "太史公曰：学者多称五帝，尚矣。然尚书独载尧以来；而百家言黄帝，其文不雅驯，荐绅先生难言之。孔子所传宰予问五帝德及帝系姓，儒者或不传。余尝西至空桐，北过涿鹿，东渐於海，南浮江淮矣，至长老皆各往往称黄帝、尧、舜之处，风教固殊焉，总之不离古文者近是。予观春秋、国语，其发明五帝德、帝系姓章矣，顾弟弗深考，其所表见皆不虚。书缺有间矣，其轶乃时时见於他说。非好学深思，心知其意，固难为浅见寡闻道也。余并论次，择其言尤雅者，故著为本纪书首。"
+    ]
+  }
+};
+
+/* 人名表（用于正文互链与统计），仅收本篇实际出现者 */
+var NAMES = {
+  songshi:[
+    "赵匡胤","匡胤","太祖","光义","光美","德昭","赵普","石守信","高怀德","张令铎",
+    "王审琦","赵彦徽","韩通","王彦升","范质","王溥","魏仁浦","吴廷祚","陶谷","李筠",
+    "李重进","慕容延钊","王全斌","崔彦进","刘光义","曹彬","潘美","孟昶","刘鋹","李煜",
+    "李景","刘钧","继恩","继元","留从效","高继冲","李继勋","薛居正","吕余庆","沈义伦",
+    "张琼","丁德裕","姚恕","折德扆","钱俶","陈洪进","赵玭"
+  ],
+  shiji:[
+    "黄帝","轩辕","炎帝","蚩尤","嫘祖","昌意","颛顼","帝喾","尧","舜","禹","丹朱",
+    "鲧","共工","讙兜","皋陶","后稷","伯夷","瞽叟","重华","放勋","穷蝉","帝挚","羲和"
+  ]
+};
+
+/* 别名归并：同一个人在不同卷里的不同称呼 */
+var ALIAS = {
+  "匡胤":"赵匡胤","太祖":"赵匡胤",
+  "光义":"赵光义",
+  "轩辕":"黄帝","重华":"舜","放勋":"尧",
+  "继恩":"刘继恩","继元":"刘继元"
+};
+
+/* 帝王年号（用于纪年轴） */
+var ERAS = ["建隆","乾德","开宝","太平兴国","雍熙","端拱","淳化","至道","咸平","景德",
+  "大中祥符","天禧","乾兴","天圣","明道","景祐","宝元","康定","庆历","皇祐","至和","嘉祐",
+  "治平","熙宁","元丰","元祐","绍圣","元符","建中靖国","崇宁","大观","政和","重和","宣和",
+  "靖康","建炎","绍兴","隆兴","乾道","淳熙","绍熙","庆元","嘉泰","开禧","嘉定","宝庆",
+  "绍定","端平","嘉熙","淳祐","宝祐","开庆","景定","咸淳","德祐","景炎","祥兴"];
+
+/* =========================================================
+   远程层：全部内容经自建后端 /api 取用（第三方源只由后端访问）
+   直接双击 index.html（file://）时自动退化为内嵌三卷，保证仍可阅读
+   ========================================================= */
+var API = { on:false };
+var BOOKJ = {};   // slug -> [{no,title,has,chars}]
+
+function apiGet(path){
+  return fetch(path, {headers:{"Accept":"application/json"}}).then(function(r){
+    if(!r.ok) throw new Error("HTTP " + r.status);
+    return r.json();
+  });
+}
+
+var CN_DIGIT = ["零","一","二","三","四","五","六","七","八","九"];
+function cnNum(n){
+  n = parseInt(n,10) || 0;
+  if(n < 10) return CN_DIGIT[n];
+  if(n < 100){
+    var t = Math.floor(n/10), u = n % 10;
+    return (t === 1 ? "" : CN_DIGIT[t]) + "十" + (u ? CN_DIGIT[u] : "");
+  }
+  if(n < 1000){
+    var h = Math.floor(n/100), r = n % 100;
+    return CN_DIGIT[h] + "百" + (r === 0 ? "" : (r < 10 ? "零" + CN_DIGIT[r] : (r < 20 ? "一" + cnNum(r) : cnNum(r))));
+  }
+  return String(n);
+}
+function juanLabel(n){ return "卷" + cnNum(n); }
+
+/* 卷目类目：本纪 / 志 / 表 / 列传 / 载记 */
+function kindOf(title){
+  var t = (title || "").replace(/\s+/g, "");
+  if(/^第[一二三四五六七八九十百千零〇\d]+回/.test(t)) return "回";
+  if(/^第[一二三四五六七八九十百千零〇\d]+则/.test(t)) return "则";
+  if(/^本纪/.test(t)) return "本纪";
+  if(/^志/.test(t)) return "志";
+  if(/^表/.test(t)) return "表";
+  if(/^列传|^传/.test(t)) return "列传";
+  if(/^载记/.test(t)) return "载记";
+  if(/^卷/.test(t)) return "卷";
+  return "其他";
+}
+
+/* 卷题：已载正文 > 后端卷目 > 占位 */
+function juanMeta(bookId, no){
+  var k = bookId + "-" + no;
+  if(TEXTS[k]) return TEXTS[k];
+  var list = BOOKJ[bookId] || [];
+  for(var i=0;i<list.length;i++){
+    if(list[i].no === no){
+      /* 源站卷题常自带「卷第一」前缀，与左侧卷次重复，去掉 */
+      var nm = (list[i].title || "").replace(/^卷[第一二三四五六七八九十百千零〇\d]+\s*/, "")
+                                     .replace(/^第[一二三四五六七八九十百千零〇\d]+[卷回则]\s*/, "")
+                                     .trim();
+      return {book:bookId, juan:no, label:juanLabel(no), name:nm || list[i].title || "", full:1};
+    }
+  }
+  return {book:bookId, juan:no, label:juanLabel(no), name:"", full:1};
+}
+
+function loadingBox(msg, sub, tone){
+  var dark = (tone === "indigo");
+  document.body.setAttribute("data-tone", dark ? "indigo" : "paper");
+  var c1 = dark ? "rgba(231,223,208,.72)" : "var(--ink2)";
+  var c2 = dark ? "rgba(231,223,208,.34)" : "var(--ink3)";
+  app.innerHTML = '<div style="min-height:62vh;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:14px">'
+    + '<div style="width:36px;height:36px;border:1px solid var(--zhu);color:var(--zhu);display:flex;'
+    + 'align-items:center;justify-content:center;font-family:\'Kaiti SC\',\'KaiTi\',serif;font-size:16px">史</div>'
+    + '<div style="font-family:\'Kaiti SC\',\'KaiTi\',serif;font-size:14px;letter-spacing:.18em;color:'+c1+'">'+(msg||"正在展卷")+'</div>'
+    + (sub ? '<div style="font-size:11px;letter-spacing:.08em;color:'+c2+'">'+sub+'</div>' : '')
+    + '</div>';
+}
+
+/* =========================================================
+   工具
+   ========================================================= */
+function bookOf(id){
+  for(var i=0;i<BOOKS.length;i++){ if(BOOKS[i].id===id) return BOOKS[i]; }
+  return null;
+}
+function esc(s){
+  return String(s).replace(/[&<>"]/g,function(c){
+    return {"&":"&amp;","<":"&lt;",">":"&gt;","\"":"&quot;"}[c];
+  });
+}
+function keysOfBook(id){
+  if(API.on && BOOKJ[id]){
+    return BOOKJ[id].map(function(x){ return id + "-" + x.no; });
+  }
+  var out=[];
+  for(var k in TEXTS){ if(TEXTS[k].book===id) out.push(k); }
+  out.sort(function(a,b){ return TEXTS[a].juan - TEXTS[b].juan; });
+  return out;
+}
+
+/* 正文人名互链 */
+function wrapNames(text, bookId){
+  var list = NAMES[bookId];
+  if(!list) return esc(text);
+  var sorted = list.slice().sort(function(a,b){ return b.length-a.length; });
+  var re = new RegExp(sorted.join("|"),"g");
+  return esc(text).replace(re, function(m){
+    var canon = ALIAS[m] || m;
+    return '<span class="pn" role="button" tabindex="0" data-p="'+canon+'" data-raw="'+m+'">'+m+'</span>';
+  });
+}
+
+/* 人物索引：统计每个名字出现在哪些卷、第几段 */
+var INDEX = {};
+(function buildIndex(){
+  for(var k in TEXTS){
+    var t = TEXTS[k], list = NAMES[t.book] || [];
+    var sorted = list.slice().sort(function(a,b){ return b.length-a.length; });
+    if(!sorted.length) continue;
+    var re = new RegExp(sorted.join("|"),"g");
+    for(var i=0;i<t.paras.length;i++){
+      var p = t.paras[i], m;
+      re.lastIndex = 0;
+      while((m = re.exec(p)) !== null){
+        var canon = ALIAS[m[0]] || m[0];
+        if(!INDEX[canon]) INDEX[canon] = {name:canon, raw:{}, hits:[]};
+        INDEX[canon].raw[m[0]] = true;
+        INDEX[canon].hits.push({key:k, para:i, at:m.index});
+      }
+    }
+  }
+})();
+
+function personList(){
+  var arr = [];
+  for(var n in INDEX) arr.push(INDEX[n]);
+  arr.sort(function(a,b){ return b.hits.length - a.hits.length; });
+  return arr;
+}
+
+/* =========================================================
+   批注 / 书签：存 localStorage，不可用时退化为内存
+   结构 {v, anns:[{id,key,book,juan,para,start,end,quote,note,ts}], bms:[...], last}
+   ========================================================= */
+var DB = {
+  keyName: "ershisi.v1",
+  data: {v:1, anns:[], bms:[], last:null, pos:{}, prefs:{layout:"v"}},
+  ok: true,
+  load: function(){
+    try{
+      var s = localStorage.getItem(this.keyName);
+      if(s){
+        var o = JSON.parse(s);
+        if(o && typeof o === "object") this.data = o;
+      }
+    }catch(e){ this.ok = false; }
+    if(!Array.isArray(this.data.anns)) this.data.anns = [];
+    if(!Array.isArray(this.data.bms)) this.data.bms = [];
+    if(!this.data.pos || typeof this.data.pos !== "object") this.data.pos = {};
+    if(!this.data.prefs || typeof this.data.prefs !== "object") this.data.prefs = {layout:"v"};
+    if(this.data.prefs.layout !== "h" && this.data.prefs.layout !== "v") this.data.prefs.layout = "v";
+  },
+  save: function(){
+    try{
+      localStorage.setItem(this.keyName, JSON.stringify(this.data));
+      this.ok = true;
+    }catch(e){ this.ok = false; }
+  },
+  uid: function(){ return Date.now().toString(36) + Math.random().toString(36).slice(2, 6); },
+  annsOf: function(key){
+    return this.data.anns.filter(function(a){ return a.key === key; });
+  },
+  addAnn: function(o){
+    o.id = this.uid();
+    o.ts = Date.now();
+    this.data.anns.push(o);
+    this.save();
+    return o;
+  },
+  delAnn: function(id){
+    this.data.anns = this.data.anns.filter(function(a){ return a.id !== id; });
+    this.save();
+  },
+  bmsOf: function(key){
+    return this.data.bms.filter(function(b){ return b.key === key; });
+  },
+  findBm: function(key, para){
+    var r = null;
+    this.data.bms.forEach(function(b){ if(b.key===key && b.para===para) r = b; });
+    return r;
+  },
+  addBm: function(o){
+    if(this.findBm(o.key, o.para)) return null;
+    o.id = this.uid();
+    o.ts = Date.now();
+    this.data.bms.push(o);
+    this.save();
+    return o;
+  },
+  delBm: function(id){
+    this.data.bms = this.data.bms.filter(function(b){ return b.id !== id; });
+    this.save();
+  },
+  posOf: function(key){
+    if(!this.data.pos) return null;
+    return this.data.pos[key] || null;
+  },
+  setPos: function(key, prog, para){
+    if(!this.data.pos) this.data.pos = {};
+    this.data.pos[key] = {
+      prog: Math.max(0, Math.min(1, prog)),
+      para: para,
+      ts: Date.now()
+    };
+    this.save();
+  },
+  note: function(){
+    if(!this.ok) return "本机禁用了本地存储，本次批注只在当前窗口内有效。";
+    return "";
+  }
+};
+DB.load();
+
+/* 窗口尺寸变化时重算书签在书口上的位置 */
+var activePaint = null;
+var activeSave = null;
+window.addEventListener("resize", function(){
+  if(activePaint){
+    try{ activePaint(); }catch(e){}
+  }
+  clearTimeout(window.__fitT);
+  window.__fitT = setTimeout(function(){
+    if(document.querySelector(".b3")) fitLabels();
+  }, 120);
+});
+
+/* 题签自适应：字号按题签实际高宽收放，长名折成字数均衡的两栏，绝不裁字 */
+function fitLabels(){
+  var host = document.getElementById("app") || document.body;
+  host.querySelectorAll(".b3 .label").forEach(function(lb){
+    var t = lb.querySelector("i");
+    if(!t) return;
+    var raw = t.getAttribute("data-t");
+    if(raw === null){ raw = t.textContent || ""; t.setAttribute("data-t", raw); }
+    var n = raw.length;
+    if(!n) return;
+    t.textContent = raw;
+    var W = lb.clientWidth - 6;
+    var H = lb.clientHeight - 6;
+    if(W <= 6 || H <= 6) return;
+    var maxCols = n >= 4 ? 2 : 1;
+    var pick = null;
+    for(var cols = 1; cols <= maxCols; cols++){
+      var cpc = Math.ceil(n / cols);
+      for(var fs = 17; fs >= 11; fs -= 0.5){
+        if(cpc * fs * 1.24 > H) continue;
+        if(cols * fs * 1.14 > W) continue;
+        var score = fs - (cols - 1) * 2.5;
+        if(!pick || score > pick.score) pick = {fs:fs, cols:cols, cpc:cpc, score:score};
+        break;
+      }
+    }
+    if(!pick) pick = {fs:11, cols:1, cpc:n};
+    t.style.fontSize = pick.fs + "px";
+    if(pick.cols > 1){
+      var parts = [];
+      for(var i = 0; i < pick.cols; i++){
+        var seg = raw.slice(i * pick.cpc, (i + 1) * pick.cpc);
+        if(seg) parts.push(seg);
+      }
+      t.innerHTML = parts.join("<br>");
+    }
+  });
+}
+
+/* 纪年轴：优先取年号纪年，退化为人物段首 */
+function buildTimeline(t){
+  var marks = [], cur = "";
+  var eraRe = new RegExp("("+ERAS.join("|")+")(元|[一二三四五六七八九十]+)年");
+  for(var i=0;i<t.paras.length;i++){
+    var p = t.paras[i];
+    var m = p.match(eraRe);
+    if(m){
+      cur = m[1];
+      marks.push({label:m[1]+m[2]+"年", para:i});
+      continue;
+    }
+    var head = p.slice(0,3);
+    var y = head.match(/^(元|[一二三四五六七八九十]+)年[春夏秋冬]/);
+    if(y && cur){
+      marks.push({label:cur+y[1]+"年", para:i});
+    }
+  }
+  if(marks.length < 2){
+    marks = [];
+    var list = NAMES[t.book] || [];
+    for(var j=0;j<t.paras.length;j++){
+      var hit = null;
+      for(var n=0;n<list.length;n++){
+        var at = list[n].length>=2 ? t.paras[j].indexOf(list[n]) : -1;
+        if(at === 0 || at === 1){ hit = ALIAS[list[n]]||list[n]; break; }
+      }
+      if(hit && (!marks.length || marks[marks.length-1].label !== hit)){
+        marks.push({label:hit, para:j});
+      }
+    }
+  }
+  return marks;
+}
+
+/* =========================================================
+   路由
+   ========================================================= */
+var app = document.getElementById("app");
+var CUR = {book:null, juan:null};
+
+function go(hash){ location.hash = hash; }
+
+function parseHash(){
+  var raw = (location.hash || "#/").replace(/^#/,"");
+  var qi = raw.indexOf("?");
+  var query = "";
+  if(qi > -1){ query = raw.slice(qi+1); raw = raw.slice(0,qi); }
+  var parts = raw.split("/").filter(function(s){ return s.length>0; });
+  return {parts:parts, query:query, raw:raw};
+}
+
+function qmap(query){
+  var o = {};
+  query.split("&").forEach(function(kv){
+    if(!kv) return;
+    var a = kv.split("=");
+    o[decodeURIComponent(a[0])] = decodeURIComponent(a[1]||"");
+  });
+  return o;
+}
+
+function render(){
+  document.onkeydown = null;
+  if(activeSave){
+    try{ activeSave(); }catch(e){}
+    activeSave = null;
+  }
+  activePaint = null;
+  document.body.classList.remove("flatmode");
+  var r = parseHash();
+  var p = r.parts;
+  var q = qmap(r.query);
+
+  if(p.length===0){ return viewShelf(); }
+  if(p[0]==="book" && p[1]){ return viewBook(p[1]); }
+  if(p[0]==="read" && p[1] && p[2]){ return viewRead(p[1], parseInt(p[2],10), q); }
+  if(p[0]==="persons"){ return viewPersons(); }
+  if(p[0]==="notes"){ return viewNotes(); }
+  if(p[0]==="person" && p[1]){ return viewPerson(decodeURIComponent(p[1])); }
+  if(p[0]==="search"){ return viewSearch(q.q || ""); }
+  if(p[0]==="about"){ return viewAbout(); }
+  return viewShelf();
+}
+
+/* =========================================================
+   视图：书架
+   ========================================================= */
+/* 书墙视差：光标移动时消失点偏移，整函书轻微转头（CSS 过渡负责缓动） */
+var parallaxOn = false;
+function bindParallax(){
+  if(parallaxOn) return;
+  parallaxOn = true;
+  var raf = 0, tx = 0.5, ty = 0.4;
+  function apply(){
+    raf = 0;
+    var gs = document.querySelectorAll(".grid");
+    if(!gs.length) return;
+    var px = (42 + tx * 16).toFixed(2) + "%";
+    var py = (12 + ty * 18).toFixed(2) + "%";
+    for(var i = 0; i < gs.length; i++){
+      gs[i].style.perspectiveOrigin = px + " " + py;
+      gs[i].style.transition = "perspective-origin .5s cubic-bezier(.2,.7,.3,1)";
+    }
+  }
+  window.addEventListener("mousemove", function(e){
+    tx = Math.min(1, Math.max(0, e.clientX / (window.innerWidth || 1)));
+    ty = Math.min(1, Math.max(0, e.clientY / (window.innerHeight || 1)));
+    if(!raf) raf = requestAnimationFrame(apply);
+  }, {passive:true});
+}
+
+/* =========================================================
+   首页：朝代轴 + 函目 + 3D 书墙
+   ========================================================= */
+var DYNAXIS = [
+  ["上古",0,0],["夏",1,1],["商",2,2],["西周",3,3],["春秋",4,4],["战国",5,5],
+  ["秦",6,6],["西汉",7,7],["东汉",8,8],["三国",9,9],["两晋",10,11],["南北朝",12,12],
+  ["隋",13,13],["唐",14,14],["五代",15,15],["十国",16,16],["北宋",17,17],["南宋",18,18],
+  ["辽",19,19],["金",20,20],["西夏",21,21],["元",22,22],["明",23,23],["清",24,24],
+  ["民国",25,25]
+];
+/* 每个朝代标签对应的时间跨度，跨代书按区间命中多个节点 */
+var DYSPAN = {
+  "上古":[0,0],"夏":[1,1],"夏商":[1,2],"商周":[2,3],"西周":[3,3],"春秋":[4,4],
+  "春秋战国":[4,5],"战国":[5,5],"战国-五代":[5,15],"秦汉":[6,8],"秦":[6,6],
+  "西汉":[7,7],"两汉":[7,8],"东汉":[8,8],"东汉末":[8,8],"汉末三国":[8,9],"三国":[9,9],
+  "西晋":[10,10],"东晋":[11,11],"两晋":[10,11],"南北朝":[12,12],"隋":[13,13],
+  "隋唐":[13,14],"唐":[14,14],"五代":[15,15],"十国":[16,16],"北宋":[17,17],"南宋":[18,18],
+  "两宋":[17,18],"辽":[19,19],"金":[20,20],"西夏":[21,21],"宋辽金元":[17,22],"元":[22,22],
+  "明":[23,23],"明清":[23,24],"清":[24,24],"清末民国":[24,25],"民国":[25,25],
+  "通代":[0,25],
+  "上古-汉":[0,8],"上古-唐":[0,14],"上古-五代":[0,15],"上古-隋":[0,13],"上古-南宋":[0,18],
+  "专题":null
+};
+
+function spanOf(d){
+  var s = DYSPAN[d];
+  if(s === null) return null;
+  if(s) return s;
+  /* 兜底：形如「A-B」且两端都在表内 */
+  var p = String(d||"").split(/[-－—]/);
+  if(p.length === 2 && DYSPAN[p[0]] && DYSPAN[p[1]]){
+    var a = DYSPAN[p[0]], b = DYSPAN[p[1]];
+    return [Math.min(a[0],b[0]), Math.max(a[1],b[1])];
+  }
+  return null;
+}
+
+var CATMETA = {
+  "正史":    {n:"一", s:"纪传体官修国史 · 二十四部为骨"},
+  "补史":    {n:"二", s:"清史稿 · 新元史，续正史之尾"},
+  "编年":    {n:"三", s:"以年为经，以事为纬"},
+  "纪事本末":{n:"四", s:"一事一篇，首尾完具"},
+  "别史":    {n:"五", s:"国别 · 载记 · 辑佚，正史之外"},
+  "政书":    {n:"六", s:"典章制度 · 律令官箴"},
+  "地理":    {n:"七", s:"水道 · 伽蓝 · 行记 · 方志"},
+  "史评":    {n:"八", s:"裁断是非，商榷体例"},
+  "目录":    {n:"九", s:"辨章学术，考镜源流"},
+  "传记":    {n:"十", s:"碑传 · 谱录 · 人物"},
+  "杂史":    {n:"十一", s:"野记 · 见闻 · 私史"},
+  "演义":    {n:"十二", s:"以史为骨，敷演成篇"},
+  "小说":    {n:"十三", s:"章回 · 话本 · 公案"},
+  "笔记":    {n:"十四", s:"志怪 · 博物 · 传闻"},
+  "民国":    {n:"十五", s:"民国 · 近现代史著"}
+};
+var CATORDER = ["正史","补史","编年","纪事本末","别史","政书","地理","史评","目录","传记","杂史","演义","小说","笔记","民国"];
+
+var SHELF = { dyn:"" };   /* 朝代筛选状态（空＝全部） */
+
+function viewShelf(){
+  document.title = "全史库 · 二十四史";
+  document.body.setAttribute("data-tone","indigo");
+
+  var sorted = BOOKS.slice().sort(function(a,b){
+    var ca = CATORDER.indexOf(a.c), cb = CATORDER.indexOf(b.c);
+    if(ca !== cb) return (ca < 0 ? 99 : ca) - (cb < 0 ? 99 : cb);
+    var ra = a.mode === "ref", rb = b.mode === "ref";
+    if(ra !== rb) return ra ? 1 : -1;
+    var sa = spanOf(a.d), sb = spanOf(b.d);
+    var ka = sa ? sa[0] + (a.d === "明清" ? 0.5 : 0) : 99;
+    var kb = sb ? sb[0] + (b.d === "明清" ? 0.5 : 0) : 99;
+    if(ka !== kb) return ka - kb;
+    return (a.ord||99) - (b.ord||99);
+  });
+  var lastId = DB.data.last ? DB.data.last.book : null;
+  var total = 0, liveJuan = 0, refCount = 0;
+  sorted.forEach(function(b){ total += b.n; liveJuan += (b.done||0); if(b.mode === "ref") refCount++; });
+
+  function marksOf(id){
+    var n = 0;
+    DB.data.anns.forEach(function(a){ if((a.key||"").indexOf(id+"-") === 0) n++; });
+    DB.data.bms.forEach(function(a){ if((a.key||"").indexOf(id+"-") === 0) n++; });
+    return n;
+  }
+
+  function cleanName(t){ return String(t || "").replace(/[《》〈〉（）()「」]/g, ""); }
+
+  /* 竖排题签可用高度约 110px，按字数收字号，宁可略小也不折成两列 */
+  function lblFS(t){
+    var L = cleanName(t).length || 1;
+    if(L <= 5) return 17;
+    if(L <= 7) return 15.5;
+    if(L <= 9) return 13.5;
+    return 12;
+  }
+
+  /* 卷数 -> 书厚：14~36px 对数映射 */
+  function thick(n){
+    if(!n) return 16;
+    var t = 14 + 22 * Math.log(n + 1) / Math.log(521);
+    return Math.max(14, Math.min(38, Math.round(t)));
+  }
+
+  function hit(b){
+    if(!SHELF.dyn) return true;
+    var sp = spanOf(b.d), idx = -1;
+    for(var i=0;i<DYNAXIS.length;i++){ if(DYNAXIS[i][0] === SHELF.dyn){ idx = DYNAXIS[i][1]; break; } }
+    if(idx < 0 || !sp) return false;
+    return idx >= sp[0] && idx <= sp[1];
+  }
+
+  function card(b, i){
+    var mk = marksOf(b.id);
+    var tag = (b.id === lastId) ? "续读" : (mk ? "批 " + mk : "");
+    var isRef = b.mode === "ref";
+    var href = "#/book/" + b.id;
+    var r = (((i * 37) % 5) - 2) * 0.34;
+    var y = (i * 53) % 4;
+    var ry = ((i % 3) - 1) * 1.5;
+    var st = "--t:" + thick(b.n) + "px;--r:" + r.toFixed(2) + "deg;--y:" + y + "px;--ry:" + ry + "deg";
+    return '<a class="b3 t' + (CATORDER.indexOf(b.c) % 4) + (isRef ? ' ref' : '') + (hit(b) ? ' hit' : '')
+      + '" href="' + href + '" data-book="' + b.id + '"'
+      + ' title="' + (b.d ? b.d + " · " : "") + b.t + " · " + (b.a || "佚名") + (isRef ? " · 存目" : " · " + b.n + " 卷") + '"'
+      + ' style="' + st + '">'
+      + '<span class="fa cv">'
+        + '<span class="dyn">' + (b.d || "") + '</span>'
+        + (isRef ? '<span class="mark refmark">存目</span>' : (tag ? '<span class="mark">' + tag + '</span>' : ''))
+        + '<span class="label"><i style="font-size:' + lblFS(b.t) + 'px">' + cleanName(b.t) + '</i></span>'
+        + '<span class="n">' + (isRef ? "未录" : b.n + " 卷") + '</span>'
+      + '</span>'
+      + '<span class="fa bk2"></span>'
+      + '<span class="fa sp"></span>'
+      + '<span class="fa ed"></span>'
+      + '<span class="fa tp"></span>'
+      + '<span class="fa bt"></span>'
+      + '<span class="fa sh"></span>'
+      + '</a>';
+  }
+
+  /* ---------- 朝代轴 ---------- */
+  function axisCount(idx, lo, hi){
+    var n = 0;
+    for(var i=0;i<sorted.length;i++){
+      var sp = spanOf(sorted[i].d);
+      if(sp && idx >= sp[0] && idx <= sp[1]) n++;
+    }
+    return n;
+  }
+
+  var axis = '<div class="axis" id="axis">'
+    
+    + '<div class="axis-in">'
+      + DYNAXIS.map(function(d){
+          var n = axisCount(d[1], d[1], d[1]);
+          var on = (SHELF.dyn === d[0]);
+          return '<button class="ax' + (on ? " on" : "") + (n ? "" : " zero") + '" data-dyn="' + d[0] + '">'
+            + '<span>' + d[0] + '</span>'
+            + '<b>' + (n || "—") + '</b>'
+            + '</button>';
+        }).join("")
+    + '</div>'
+  + '</div>';
+
+  /* ---------- 函目录 ---------- */
+  var catnav = '<div class="catnav">'
+    + CATORDER.map(function(k){
+        var c = sorted.filter(function(b){ return (b.c || "正史") === k; }).length;
+        if(!c) return "";
+        return '<button data-go="' + k + '"><i>' + (CATMETA[k] ? CATMETA[k].n : "") + '</i>' + k
+          + '<em>' + c + '</em></button>';
+      }).join("")
+  + '</div>';
+
+  /* ---------- 书墙 ---------- */
+  var sum = function(a){ var s = 0; a.forEach(function(b){ s += b.n; }); return s; };
+  var cases = CATORDER.map(function(k){
+    var list = sorted.filter(function(b){ return (b.c || "正史") === k; });
+    if(!list.length) return "";
+    var meta = CATMETA[k] || {n:"", s:""};
+    var hits = list.filter(hit).length;
+    return '<section class="case' + (hits ? "" : " dim") + '" id="case-' + k + '">'
+      + '<div class="case-tab"><span class="ct">' + k + '</span><span class="cn">' + meta.n + '</span></div>'
+      + '<div class="case-body">'
+        + '<div class="case-hd"><b>' + k + '<span class="cnt">' + list.length + ' 部</span></b>'
+          + '<span>' + sum(list) + ' 卷　' + meta.s + '</span></div>'
+        + '<div class="grid">' + list.map(card).join("") + '</div>'
+      + '</div>'
+    + '</section>';
+  }).join("");
+
+  var filterChip = SHELF.dyn
+    ? '<button class="fchip" id="clearDyn">朝代筛选 · ' + SHELF.dyn + ' <i>×</i></button>'
+    : "";
+
+  app.innerHTML =
+    topbar("")
+    + '<div class="hero">'
+      + '<div class="heroL">'
+        + '<h1>全史库<span class="h1sub">' + BOOKS.length + ' 部 · ' + total.toLocaleString("en-US") + ' 卷</span></h1>'
+        + '<p>正史二十四部为骨，编年、本末、别史、政书、地理、史评、传记、杂史为肉；'
+        + '蔡东藩历代演义与章回、志怪附其末。按朝代轴取一时，按函目取一体。</p>'
+        + '<div class="hint">已入库 ' + liveJuan + ' 卷 · 未读之卷首次打开时由后端向源站取回并写进本地库'
+        + (refCount ? ' · 另 ' + refCount + ' 部近现代史著仅列存目' : '') + '</div>'
+      + '</div>'
+      + '<div class="heroR">'
+        + '<div class="heroS">'
+          + '<div><b>' + BOOKS.length + '</b><span>部</span></div>'
+          + '<div><b>' + total.toLocaleString("en-US") + '</b><span>卷</span></div>'
+          + '<div><b>' + CATORDER.filter(function(k){ return sorted.some(function(x){ return x.c === k; }); }).length + '</b><span>函</span></div>'
+          + '<div><b>' + liveJuan.toLocaleString("en-US") + '</b><span>已入库</span></div>'
+        + '</div>'
+        + '<div class="heroLk">'
+        + (function(){
+            if(!(DB.data.last && bookOf(DB.data.last.book))) return "";
+            var lp = DB.posOf(DB.data.last.key);
+            var pc = (lp && lp.prog > 0.005) ? " " + Math.round(lp.prog * 100) + "%" : "";
+            return '<a href="#/read/'+DB.data.last.book+'/'+DB.data.last.juan+'"><b>续读</b>'
+              + bookOf(DB.data.last.book).t + juanMeta(DB.data.last.book, DB.data.last.juan).label + pc + '</a>';
+          })()
+        + '<a href="#/persons"><b>人物</b>索引</a>'
+        + '<a href="#/notes"><b>批注</b>' + (DB.data.anns.length + DB.data.bms.length || "簿") + '</a>'
+        + '<a href="#/search"><b>检索</b>全文</a>'
+        + '<a href="#/about"><b>数据</b>与授权</a>'
+        + '</div>'
+      + '</div>'
+    + '</div>'
+    + '<div class="navwrap">' + axis + filterChip + catnav + '</div>'
+    + '<div class="lib' + (SHELF.dyn ? " filtering" : "") + '">' + cases + '</div>'
+    + '<div class="foot">'
+      + '全书 <b>' + total + ' 卷</b> · ' + BOOKS.length + ' 部 · 已入库 <b>' + liveJuan + ' 卷</b> · '
+      + (API.on ? '书目与正文均由本地后端 /api/books 提供' : '后端未连接')
+      + '<br>正文为公有领域古籍；标点分段取自公开转录本，仅供个人研读'
+    + '</div>';
+
+  bindTop();
+  fitLabels();
+  bindParallax();
+
+  /* 朝代轴：点选 / 取消 */
+  app.querySelectorAll(".ax").forEach(function(btn){
+    btn.addEventListener("click", function(){
+      var d = btn.getAttribute("data-dyn");
+      SHELF.dyn = (SHELF.dyn === d) ? "" : d;
+      render();
+      var y = document.querySelector(".navwrap");
+      if(y) window.scrollTo(0, y.getBoundingClientRect().top + window.pageYOffset - 8);
+    });
+  });
+  var clr = document.getElementById("clearDyn");
+  if(clr) clr.addEventListener("click", function(){ SHELF.dyn = ""; render(); });
+
+  /* 函目录：滚动定位 */
+  app.querySelectorAll("[data-go]").forEach(function(btn){
+    btn.addEventListener("click", function(){
+      var k = btn.getAttribute("data-go");
+      var el = document.getElementById("case-" + k);
+      if(!el) return;
+      window.scrollTo(0, el.getBoundingClientRect().top + window.pageYOffset - 6);
+      el.classList.add("focus");
+      setTimeout(function(){ el.classList.remove("focus"); }, 1200);
+    });
+  });
+}
+function flash(msg){
+  var d = document.createElement("div");
+  d.textContent = msg;
+  d.style.cssText = "position:fixed;left:50%;bottom:56px;transform:translateX(-50%);"
+    + "background:#171614;color:#E7DFD0;font-size:12px;letter-spacing:.12em;"
+    + "padding:10px 18px;border-radius:2px;z-index:99;opacity:0;transition:opacity .25s";
+  document.body.appendChild(d);
+  requestAnimationFrame(function(){ d.style.opacity = "1"; });
+  setTimeout(function(){
+    d.style.opacity = "0";
+    setTimeout(function(){ d.remove(); }, 300);
+  }, 1500);
+}
+
+/* =========================================================
+   视图：卷目
+   ========================================================= */
+function viewBook(id){
+  var b = bookOf(id);
+  if(!b) return viewShelf();
+  document.title = b.t + " · 二十四史";
+
+  /* 存目书：只给版本与著作权说明，不提供正文 */
+  if(b.mode === "ref"){
+    document.body.setAttribute("data-tone","paper");
+    app.innerHTML = topbar(b.t)
+      + '<div class="page">'
+        + '<div class="crumb"><a href="#/">书架</a> / '+b.t+'</div>'
+        + '<div class="bookhead">'
+          + '<div class="booktitle">'+b.t+'</div>'
+          + '<div class="bookmeta">'
+            + '<dl>'
+              + '<div><dt>撰者</dt><dd>'+(b.a||"佚名")+'</dd></div>'
+              + '<div><dt>成书</dt><dd>'+(b.e||"—")+'</dd></div>'
+              + '<div><dt>所记</dt><dd>'+(b.d||"—")+'</dd></div>'
+              + '<div><dt>状态</dt><dd>存目</dd></div>'
+            + '</dl>'
+            + '<div class="note">'+esc(b.note||"仅列书目，正文暂未录入。")+'</div>'
+            + '<div class="note" style="margin-top:10px">收录原则：<b>作者逝世逾五十年</b>（公有领域）且能找到稳定公开全文的，才接入正文；'
+            + '著作权仍在保护期内的近现代史著，只在架上留名，不录全文。</div>'
+          + '</div>'
+        + '</div>'
+        + '<div style="margin-top:24px"><a class="btn" href="#/">← 回书架</a></div>'
+      + '</div>';
+    bindTop();
+    return;
+  }
+
+  // 首次进入：向后端要卷目（后端若无，自行向源站取一次索引并落库）
+  if(API.on && !BOOKJ[id]){
+    loadingBox("正在调取"+b.t+"卷目", "源站索引 → 本地库");
+    apiGet("/api/books/" + id).then(function(d){
+      BOOKJ[id] = d.juan || [];
+      viewBook(id);
+    }).catch(function(e){
+      loadingBox("卷目调取失败", esc(e.message));
+    });
+    return;
+  }
+
+  document.body.setAttribute("data-tone","paper");
+
+  var keys = keysOfBook(id);
+  var kinds = [];
+  var rows = keys.map(function(k){
+    var no = parseInt(k.slice(k.lastIndexOf("-")+1), 10);
+    var m = juanMeta(id, no);
+    var kd = kindOf(m.name);
+    if(kinds.indexOf(kd) < 0) kinds.push(kd);
+    var p = DB.posOf(k);
+    var prog = (p && typeof p.prog === "number") ? p.prog : 0;
+    var ptxt = prog > 0.005 ? (prog >= 0.995 ? "读毕" : Math.round(prog * 100) + "%") : "未读";
+    return '<a class="juanrow" data-k="'+kd+'" href="#/read/'+id+'/'+no+'">'
+      + '<span class="jn">'+m.label+'</span>'
+      + '<span class="jt">'+(m.name || "—")+'</span>'
+      + '<span class="jc">'+(TEXTS[k] ? "已取" : "")+'</span>'
+      + '<span class="jp">'
+        + '<span class="jbar"><i style="width:'+Math.round(prog*100)+'%"></i></span>'
+        + '<span class="jpt'+(prog > 0.005 ? " on" : "")+'">'+ptxt+'</span>'
+      + '</span>'
+      + '</a>';
+  }).join("");
+
+  var order = ["本纪","志","表","列传","载记","卷","回","则","其他"];
+  var kinds = kinds.filter(function(k){ return !!k; });
+  var chips = ['<button class="jf on" data-f="*">全部 '+keys.length+'</button>']
+    .concat(kinds.sort(function(a,b){ return order.indexOf(a) - order.indexOf(b); }).map(function(kd){
+      var c = keys.filter(function(k){
+        var no = parseInt(k.slice(k.lastIndexOf("-")+1), 10);
+        return kindOf(juanMeta(id, no).name) === kd;
+      }).length;
+      return '<button class="jf" data-f="'+kd+'">'+kd+' '+c+'</button>';
+    })).join("");
+  if(kinds.length === 0) chips = "";
+
+  app.innerHTML =
+    topbar(b.t)
+    + '<div class="page">'
+      + '<div class="crumb"><a href="#/">书架</a> / '+b.t+'</div>'
+      + '<div class="bookhead">'
+        + '<div class="booktitle">'+b.t+'</div>'
+        + '<div class="bookmeta">'
+          + '<dl>'
+            + '<div><dt>撰者</dt><dd>'+b.a+'</dd></div>'
+            + '<div><dt>成书</dt><dd>'+b.e+'</dd></div>'
+            + '<div><dt>总卷</dt><dd>'+b.n+'</dd></div>'
+            + '<div><dt>已入库</dt><dd>'+(b.done||0)+' 卷</dd></div>'
+          + '</dl>'
+          + '<div class="note">'
+            + (API.on
+                ? '卷目取自源站索引，共 '+keys.length+' 条。点开任一卷，后端即时取回正文并写入本地库；已取过的卷此后离线可读。'
+                : '未连接后端，仅显示内嵌的卷。运行 node server.mjs，改用 http://127.0.0.1:8787 打开即可读全书。')
+          + '</div>'
+        + '</div>'
+      + '</div>'
+      + (chips ? '<div class="jfilter">'+chips+'</div>' : '')
+      + '<div class="juanlist">'+rows+'</div>'
+    + '</div>';
+
+  bindTop();
+
+  app.querySelectorAll(".jf").forEach(function(btn){
+    btn.addEventListener("click", function(){
+      var f = btn.getAttribute("data-f");
+      app.querySelectorAll(".jf").forEach(function(x){ x.classList.remove("on"); });
+      btn.classList.add("on");
+      app.querySelectorAll(".juanrow").forEach(function(r){
+        r.style.display = (f === "*" || r.getAttribute("data-k") === f) ? "" : "none";
+      });
+    });
+  });
+}
+
+/* =========================================================
+   视图：阅读器（竖排版框 + 书口 + 纪年轴）
+   ========================================================= */
+function viewRead(bookId, juan, q){
+  var b = bookOf(bookId);
+  var key = bookId + "-" + juan;
+  var t = TEXTS[key];
+  if(!b) return viewShelf();
+
+  // 未载之卷：向后端取（后端会先查库，无则向源站取回并写库）
+  if(!t && API.on){
+    loadingBox("正在取卷", b.t + "　" + juanLabel(juan));
+    apiGet("/api/juan/" + bookId + "/" + juan).then(function(d){
+      TEXTS[key] = {book:bookId, juan:juan, label:juanLabel(juan), name:d.title, full:1, paras:d.paras};
+      viewRead(bookId, juan, q);
+    }).catch(function(e){
+      loadingBox("此卷暂不可得", esc(e.message) + " · 可稍后再试，或先运行 node crawl.mjs");
+    });
+    return;
+  }
+  if(!t) return viewShelf();
+
+  document.title = b.t + t.label + " · " + t.name;
+  document.body.setAttribute("data-tone","paper");
+
+  DB.data.last = {key:key, book:bookId, juan:juan, ts:Date.now()};
+  DB.save();
+
+  var jkeys = keysOfBook(bookId);
+  var jidx = jkeys.indexOf(key);
+  var prevKey = jidx > 0 ? jkeys[jidx - 1] : null;
+  var nextKey = (jidx > -1 && jidx < jkeys.length - 1) ? jkeys[jidx + 1] : null;
+  var savedPos = DB.posOf(key);
+  var startFlat = !!(DB.data.prefs && DB.data.prefs.layout === "h");
+
+  var tl = buildTimeline(t);
+  var isEra = tl.length ? new RegExp("^("+ERAS.join("|")+")").test(tl[0].label) : false;
+  var tlHtml = tl.length
+    ? '<div class="tl-lab">'+(isEra ? "纪年" : "卷内")+'</div>'
+      + tl.map(function(m, i){
+          return '<button class="tk" data-para="'+m.para+'" data-i="'+i+'">'
+            + '<span class="tkdot"></span>'+m.label+'</button>';
+        }).join("")
+    : '<div class="tl-lab">卷内</div><button class="tk on" data-para="0"><span class="tkdot"></span>卷首</button>';
+
+  var drawerJ = keysOfBook(bookId).map(function(x){
+    var no = parseInt(x.slice(x.lastIndexOf("-")+1), 10);
+    var y = TEXTS[x] || juanMeta(bookId, no);
+    return '<a class="ditem'+(no===juan?" on":"")+'" href="#/read/'+bookId+'/'+no+'">'
+      + '<span class="n">'+y.label+'</span><span>'+y.name+'</span></a>';
+  }).join("");
+
+  app.innerHTML =
+    '<div class="hd">'
+      + '<a class="back" href="#/book/'+bookId+'">'
+        + '<svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6"><path d="M15 5l-7 7 7 7"/></svg>'
+        + '卷目</a>'
+      + '<span class="sep">/</span>'
+      + '<span class="bk">'+b.t+'</span>'
+      + '<span class="jn2">'+t.label+' · '+t.name+'</span>'
+      + '<div class="right">'
+        + '<button id="toggleDir">横排</button>'
+        + '<a href="#/search"><button>检索</button></a>'
+      + '</div>'
+    + '</div>'
+
+    + '<div id="reader"><div class="leaf" id="leaf"></div></div>'
+
+    + '<div class="mouth">'
+      + '<svg class="fish" viewBox="0 0 26 18" fill="currentColor" aria-hidden="true">'
+        + '<path d="M1 1c7 3 11 6 12 13 1-7 5-10 12-13-6 1-10 2-12 5-2-3-6-4-12-5z"/>'
+      + '</svg>'
+      + '<div class="mtext">'+t.name+'</div>'
+      + '<button class="tocbtn" id="tocBtn">目</button>'
+      + '<button class="bmbtn" id="bmBtn" title="在当前位置夹一枚书签">签</button>'
+      + '<div class="mnum" id="mmark">'+t.label+'</div>'
+      + '<div class="track"><div class="knob" id="knob"></div></div>'
+      + '<div class="bmtabs" id="bmtabs"></div>'
+    + '</div>'
+
+    + '<div class="timeline" id="timeline">'+tlHtml+'</div>'
+
+    + '<aside class="side" id="side">'
+      + '<div class="side-h">卷内纪年 · 点即定位</div>'
+      + '<div class="side-list">'
+        + tl.map(function(m, i){
+            return '<button class="side-item'+(i===0?" on":"")+'" data-para="'+m.para+'">'
+              + '<span class="n">'+(i+1)+'</span>'+m.label+'</button>';
+          }).join("")
+      + '</div>'
+      + '<div class="side-f"><span>'+t.label+' · 共 '+t.paras.length+' 段</span><span id="pctTxt">0%</span></div>'
+    + '</aside>'
+
+    + '<div class="drawer" id="drawer">'
+      + '<div class="dh"><span>'+b.t+' · 已入库</span><button id="drawerClose">收起</button></div>'
+      + '<div class="dnote">已入库 '+keysOfBook(bookId).length+' 卷 / 全书 '+b.n+' 卷</div>'
+      + '<div class="dg">'+drawerJ+'</div>'
+      + '<div class="dh" style="margin-top:auto;border-top:1px solid var(--line);border-bottom:none;">'
+        + '<a href="#/book/'+bookId+'">全部卷目</a></div>'
+    + '</div>'
+
+    + '<div class="pcard" id="pcard">'
+      + '<button class="close" id="pcClose">收起</button>'
+      + '<div class="pn2" id="pcName"></div>'
+      + '<div class="pmeta" id="pcMeta"></div>'
+      + '<div class="pact"><a href="#" id="pcMore">看此人全部记载</a></div>'
+    + '</div>'
+
+    + '<div class="bub" id="bub">'
+      + '<button data-act="dot">圈点</button>'
+      + '<button data-act="note">批注</button>'
+      + '<button data-act="bm">书签</button>'
+    + '</div>'
+
+    + '<div class="composer" id="composer">'
+      + '<div class="cq" id="cq"></div>'
+      + '<textarea id="cn" placeholder="圈点之外，再写点什么：异文、疑问、联想…"></textarea>'
+      + '<div class="cr">'
+        + '<button class="pri" id="cSave">存下</button>'
+        + '<button id="cDel">删去</button>'
+        + '<button id="cCancel" class="sp">弃</button>'
+      + '</div>'
+    + '</div>';
+
+  var reader = document.getElementById("reader");
+  var leaf = document.getElementById("leaf");
+  var knob = document.getElementById("knob");
+  var bub = document.getElementById("bub");
+  var composer = document.getElementById("composer");
+  var cqEl = document.getElementById("cq");
+  var cnEl = document.getElementById("cn");
+  var flat = false;
+  var searchTerm = (q && q.q) ? q.q : "";
+  var pend = null, editAnn = null;
+
+  function jlink(k, kind){
+    var tt = TEXTS[k] || juanMeta(bookId, parseInt(k.slice(k.lastIndexOf("-")+1),10));
+    var href = "#/read/" + tt.book + "/" + tt.juan;
+    var lab = tt.label + "　" + tt.name;
+    if(kind === "prev"){
+      return '<a class="jlink" href="'+href+'"><span>承上卷</span>'+lab+'</a>';
+    }
+    return '<a class="jlink" href="'+href+'"><span>卷终 · 接读</span>'+lab+'</a>';
+  }
+
+  /* ---------- 版面构建 ---------- */
+  function leafInner(){
+    var ps = t.paras.map(function(p, i){
+      return '<p data-para="'+i+'">'+wrapNames(p, bookId)+'</p>';
+    }).join("");
+    return (prevKey ? jlink(prevKey, "prev") : "")
+      + '<div class="paiji">'
+        + '<span class="pj-t">'+b.t+'</span>'
+        + '<span class="pj-s">'+t.label+'</span>'
+        + '<span>'+b.a+' 撰</span>'
+        + '<span class="pj-s">'+(t.full?"全卷":"节选")+'</span>'
+      + '</div>'
+      + '<p class="jn3">'+b.t+t.label+'　'+t.name+'　'+(b.a)+'撰</p>'
+      + ps
+      + '<p class="tail">'+(t.full ? "— 卷终 —" : "— 节选至此 —")+'</p>'
+      + (nextKey ? jlink(nextKey, "next") : "");
+  }
+
+  function textNodes(p){
+    var w = document.createTreeWalker(p, NodeFilter.SHOW_TEXT, null, false);
+    var out = [], n;
+    while((n = w.nextNode())) out.push(n);
+    return out;
+  }
+
+  /* 把 [start,end) 这段字按文本节点切开，各自包一层 */
+  function wrapRange(p, start, end, cls, attr, val){
+    var nodes = textNodes(p);
+    var acc = 0, cuts = [];
+    nodes.forEach(function(node){
+      var len = node.nodeValue.length;
+      var s = Math.max(start, acc), e = Math.min(end, acc + len);
+      if(e > s) cuts.push({node:node, s:s - acc, e:e - acc});
+      acc += len;
+    });
+    cuts.forEach(function(c){
+      var n = c.node;
+      if(c.s > 0){ n = n.splitText(c.s); }
+      if(c.e - c.s < n.nodeValue.length){ n.splitText(c.e - c.s); }
+      var span = document.createElement("span");
+      span.className = cls;
+      if(attr) span.setAttribute(attr, val);
+      n.parentNode.insertBefore(span, n);
+      span.appendChild(n);
+    });
+  }
+
+  function decorate(){
+    // 先铺书签底色（宽一层），再叠圈点，互不遮挡
+    DB.bmsOf(key).forEach(function(bm){
+      var p = leaf.querySelector('p[data-para="'+bm.para+'"]');
+      if(!p) return;
+      var n = Math.min(p.textContent.length, 24);
+      if(n > 0) wrapRange(p, 0, n, "bkm", "data-bm", bm.id);
+    });
+    var byPara = {};
+    DB.annsOf(key).forEach(function(a){
+      if(!byPara[a.para]) byPara[a.para] = [];
+      byPara[a.para].push(a);
+    });
+    Object.keys(byPara).forEach(function(pi){
+      var p = leaf.querySelector('p[data-para="'+pi+'"]');
+      if(!p) return;
+      byPara[pi].forEach(function(a){
+        wrapRange(p, a.start, a.end, "ann" + (a.note ? " has-note" : ""), "data-ann", a.id);
+      });
+    });
+  }
+
+  function paint(keep){
+    var sl = reader.scrollLeft, st = reader.scrollTop;
+    leaf.innerHTML = leafInner();
+    decorate();
+    if(searchTerm) highlightQuery(searchTerm, false);
+    if(keep){ reader.scrollLeft = sl; reader.scrollTop = st; }
+    paintMarks();
+  }
+
+  /* ---------- 书签标记 / 计数 ---------- */
+  function paintMarks(){
+    var wrap = document.getElementById("bmtabs");
+    var bs = DB.bmsOf(key);
+    wrap.innerHTML = bs.map(function(bm){
+      return '<div class="bmtab" data-para="'+bm.para+'" style="top:0" '
+        + 'title="书签 · 第'+(bm.para+1)+'段"></div>';
+    }).join("");
+    // 书签位置按真实排版换算：段落在滚动轴上的实际落点
+    var box = reader.getBoundingClientRect();
+    var max = flat
+      ? Math.max(0, reader.scrollHeight - reader.clientHeight)
+      : Math.max(0, reader.scrollWidth - reader.clientWidth);
+    wrap.querySelectorAll(".bmtab").forEach(function(el){
+      var p = leaf.querySelector('p[data-para="'+el.getAttribute("data-para")+'"]');
+      if(!p){ el.style.display = "none"; return; }
+      var r = p.getBoundingClientRect();
+      var pos = flat
+        ? reader.scrollTop + (r.top - box.top) - 60
+        : reader.scrollLeft + (r.right - box.right) + 36;
+      pos = Math.max(0, Math.min(max, pos));
+      var pct = max > 0 ? (1 - pos / max) * 100 : 0;
+      el.style.top = pct.toFixed(2) + "%";
+      el.addEventListener("click", function(){
+        focusPara(parseInt(el.getAttribute("data-para"),10));
+      });
+    });
+    var na = DB.annsOf(key).length, nb = bs.length;
+    document.getElementById("mmark").textContent =
+      t.label + (na || nb ? " · " + (na ? "批" + na : "") + (na && nb ? " " : "") + (nb ? "签" + nb : "") : "");
+  }
+
+  activePaint = paintMarks;
+
+  /* ---------- 滚动同步 ---------- */
+  function maxScroll(){ return Math.max(0, reader.scrollWidth - reader.clientWidth); }
+  function sync(){
+    var pct;
+    if(flat){
+      var m2 = Math.max(0, reader.scrollHeight - reader.clientHeight);
+      pct = m2 > 0 ? (1 - reader.scrollTop / m2) : 1;
+    }else{
+      var m = maxScroll();
+      pct = m > 0 ? (1 - reader.scrollLeft / m) : 1;
+    }
+    knob.style.top = (pct * 100).toFixed(2) + "%";
+    var pt = document.getElementById("pctTxt");
+    if(pt) pt.textContent = Math.round(pct * 100) + "%";
+  }
+  function currentProg(){
+    var max = flat
+      ? Math.max(0, reader.scrollHeight - reader.clientHeight)
+      : maxScroll();
+    var cur = flat ? reader.scrollTop : reader.scrollLeft;
+    if(max <= 0) return 1;
+    return flat ? cur / max : 1 - cur / max;
+  }
+
+  function gotoProg(p){
+    p = Math.max(0, Math.min(1, p));
+    if(flat){
+      var m = Math.max(0, reader.scrollHeight - reader.clientHeight);
+      reader.scrollTop = Math.round(p * m);
+    }else{
+      reader.scrollLeft = Math.round((1 - p) * maxScroll());
+    }
+  }
+
+  reader.addEventListener("scroll", sync, {passive:true});
+  reader.addEventListener("scroll", hideBub, {passive:true});
+
+  // 逐卷记录读到哪儿（滚动停稳 600ms 后落盘）
+  var posTimer = null;
+  function saveReadingPos(){
+    var prog = currentProg();
+    if(prog < 0.002) prog = 0;
+    DB.setPos(key, prog, currentPara());
+  }
+  reader.addEventListener("scroll", function(){
+    if(posTimer) clearTimeout(posTimer);
+    posTimer = setTimeout(saveReadingPos, 600);
+  }, {passive:true});
+  activeSave = saveReadingPos;
+
+  function focusPara(idx){
+    var el = leaf.querySelector('p[data-para="'+idx+'"]');
+    if(!el) return;
+    var r = el.getBoundingClientRect();
+    var box = reader.getBoundingClientRect();
+    if(flat){
+      reader.scrollTop = Math.max(0, reader.scrollTop + (r.top - box.top) - 60);
+    }else{
+      reader.scrollLeft = reader.scrollLeft + (r.right - box.right) + 36;
+    }
+    sync();
+    el.style.transition = "background-color .6s";
+    el.style.backgroundColor = "rgba(156,43,34,.06)";
+    setTimeout(function(){ el.style.backgroundColor = "transparent"; }, 1400);
+  }
+
+  function highlightQuery(term, jump){
+    if(!term) return;
+    var safe = term.replace(/[.*+?^${}()|[\]\\]/g,"\\$&");
+    var re = new RegExp(safe,"g");
+    var ps2 = leaf.querySelectorAll("p[data-para]");
+    var first = null;
+    ps2.forEach(function(p){
+      var nodes = textNodes(p);
+      nodes.forEach(function(node){
+        if(re.test(node.nodeValue)){
+          var span = document.createElement("span");
+          span.innerHTML = node.nodeValue.replace(re, function(m){ return "<mark>"+m+"</mark>"; });
+          node.parentNode.replaceChild(span, node);
+          if(!first) first = p;
+        }
+        re.lastIndex = 0;
+      });
+    });
+    if(first && jump !== false){
+      var r = first.getBoundingClientRect();
+      var box = reader.getBoundingClientRect();
+      if(flat){ reader.scrollTop += (r.top - box.top) - 60; }
+      else{ reader.scrollLeft += (r.right - box.right) + 36; }
+      sync();
+    }
+  }
+
+  /* ---------- 选区 → 圈点 / 批注 / 书签 ---------- */
+  function textOffset(root, node, off){
+    var w = document.createTreeWalker(root, NodeFilter.SHOW_TEXT, null, false);
+    var n, acc = 0;
+    while((n = w.nextNode())){
+      if(n === node) return acc + off;
+      acc += n.nodeValue.length;
+    }
+    return acc;
+  }
+
+  function selInfo(){
+    var sel = window.getSelection();
+    if(!sel || sel.isCollapsed || !sel.rangeCount) return null;
+    var r = sel.getRangeAt(0);
+    var host = r.startContainer;
+    if(host.nodeType !== 1) host = host.parentNode;
+    var p = host && host.closest ? host.closest("p[data-para]") : null;
+    if(!p || !leaf.contains(p)) return null;
+    var idx = parseInt(p.getAttribute("data-para"),10);
+    var full = p.textContent;
+    var s = textOffset(p, r.startContainer, r.startOffset);
+    var e = textOffset(p, r.endContainer, r.endOffset);
+    if(e < s){ var tmp = s; s = e; e = tmp; }
+    if(e - s < 1) return null;
+    var quote = full.slice(s, e);
+    if(!quote.trim()) return null;
+    return {para:idx, start:s, end:e, quote:quote};
+  }
+
+  function checkSel(){
+    if(composer.classList.contains("on")) return;
+    var info = selInfo();
+    if(!info){ hideBub(); return; }
+    pend = info;
+    var sel = window.getSelection();
+    var r = sel.getRangeAt(0).getBoundingClientRect();
+    if(!r || (!r.width && !r.height)) return;
+    var bw = 208, bh = 44;
+    var x = r.left + r.width / 2 - bw / 2;
+    var y = r.top - bh - 10;
+    if(y < 52) y = r.bottom + 10;
+    x = Math.max(8, Math.min(window.innerWidth - bw - 8, x));
+    y = Math.max(48, Math.min(window.innerHeight - bh - 56, y));
+    bub.style.left = x + "px";
+    bub.style.top = y + "px";
+    bub.classList.add("on");
+  }
+
+  function hideBub(){
+    bub.classList.remove("on");
+    if(!composer.classList.contains("on")) pend = null;
+  }
+
+  leaf.addEventListener("mouseup", function(){ setTimeout(checkSel, 30); });
+  leaf.addEventListener("touchend", function(){ setTimeout(checkSel, 80); });
+  leaf.addEventListener("mousedown", hideBub);
+  bub.addEventListener("mousedown", function(e){ e.preventDefault(); });
+
+  function clearSel(){
+    try{ window.getSelection().removeAllRanges(); }catch(e){}
+  }
+
+  bub.addEventListener("click", function(e){
+    var btn = e.target.closest ? e.target.closest("button") : null;
+    if(!btn || !pend) return;
+    var act = btn.getAttribute("data-act");
+    if(act === "dot"){
+      DB.addAnn({key:key, book:bookId, juan:juan, para:pend.para,
+        start:pend.start, end:pend.end, quote:pend.quote, note:"", kind:"dot"});
+      hideBub(); clearSel(); paint(true);
+      flash("已圈点");
+    }else if(act === "note"){
+      openComposer(null, pend);
+      hideBub();
+    }else if(act === "bm"){
+      addBookmark(pend.para, pend.quote);
+      hideBub(); clearSel();
+    }
+  });
+
+  /* ---------- 批注输入 ---------- */
+  function openComposer(ann, info){
+    editAnn = ann || null;
+    var quote = ann ? ann.quote : (info ? info.quote : "");
+    cqEl.textContent = "「" + (quote.length > 90 ? quote.slice(0,90) + "…" : quote) + "」";
+    cnEl.value = ann ? ann.note : "";
+    document.getElementById("cSave").textContent = ann ? "改定" : "存下";
+    document.getElementById("cDel").style.display = ann ? "" : "none";
+    composer.classList.add("on");
+    setTimeout(function(){ cnEl.focus(); }, 40);
+  }
+
+  function closeComposer(){
+    composer.classList.remove("on");
+    editAnn = null;
+    pend = null;
+    clearSel();
+  }
+
+  document.getElementById("cSave").addEventListener("click", function(){
+    var note = cnEl.value.replace(/\s+$/,"");
+    if(editAnn){
+      if(!note){
+        DB.delAnn(editAnn.id);
+        flash("批注已删");
+      }else{
+        editAnn.note = note;
+        DB.save();
+        flash("批注已改");
+      }
+    }else if(pend){
+      DB.addAnn({key:key, book:bookId, juan:juan, para:pend.para,
+        start:pend.start, end:pend.end, quote:pend.quote, note:note,
+        kind: note ? "note" : "dot"});
+      flash(note ? "批注已存" : "已圈点");
+    }
+    closeComposer();
+    paint(true);
+  });
+
+  document.getElementById("cDel").addEventListener("click", function(){
+    if(editAnn){ DB.delAnn(editAnn.id); flash("批注已删"); }
+    closeComposer();
+    paint(true);
+  });
+
+  document.getElementById("cCancel").addEventListener("click", closeComposer);
+
+  /* ---------- 书签 ---------- */
+  function addBookmark(para, label){
+    var ex = DB.findBm(key, para);
+    if(ex){
+      DB.delBm(ex.id);
+      flash("已取下这枚书签");
+    }else{
+      DB.addBm({key:key, book:bookId, juan:juan, para:para, label:(label||"").slice(0,18)});
+      flash("书签已夹在第 " + (para+1) + " 段");
+    }
+    paint(true);
+  }
+
+  function currentPara(){
+    var box = reader.getBoundingClientRect();
+    var best = 0, bestD = 1e9;
+    leaf.querySelectorAll("p[data-para]").forEach(function(p){
+      var r = p.getBoundingClientRect();
+      var d = flat ? Math.abs(r.top - box.top) : Math.abs(r.right - box.right);
+      if(d < bestD){ bestD = d; best = parseInt(p.getAttribute("data-para"),10); }
+    });
+    return best;
+  }
+
+  document.getElementById("bmBtn").addEventListener("click", function(){
+    var para = currentPara();
+    var p = leaf.querySelector('p[data-para="'+para+'"]');
+    addBookmark(para, p ? p.textContent.slice(0, 18) : "");
+  });
+
+  /* ---------- 点已圈点处 → 打开批注 ---------- */
+  leaf.addEventListener("click", function(e){
+    var tgt = e.target;
+    var annEl = tgt.closest ? tgt.closest(".ann") : null;
+    if(annEl){
+      var id = annEl.getAttribute("data-ann");
+      var found = null;
+      DB.data.anns.forEach(function(a){ if(a.id === id) found = a; });
+      if(found){
+        openComposer(found, null);
+        return;
+      }
+    }
+    var pn = tgt.closest ? tgt.closest(".pn") : null;
+    if(pn) openPerson(pn.getAttribute("data-p"));
+  });
+  leaf.addEventListener("keydown", function(e){
+    if((e.key==="Enter"||e.key===" ") && e.target.classList.contains("pn")){
+      openPerson(e.target.getAttribute("data-p"));
+      e.preventDefault();
+    }
+  });
+
+  // 滚轮：竖排转横向，横排交还浏览器
+  reader.addEventListener("wheel", function(e){
+    if(flat) return;
+    if(Math.abs(e.deltaY) > Math.abs(e.deltaX)){
+      reader.scrollLeft -= e.deltaY;
+      e.preventDefault();
+    }
+  }, {passive:false});
+
+  function goJ(k){
+    var i = k.lastIndexOf("-");
+    location.hash = "#/read/" + k.slice(0, i) + "/" + k.slice(i + 1);
+  }
+
+  document.onkeydown = function(e){
+    if(e.key === "Escape"){ closeAll(); closeComposer(); hideBub(); return; }
+    if(composer.classList.contains("on")) return;
+    if(flat) return;
+    if(e.key === "ArrowLeft"){
+      if(reader.scrollLeft <= 2 && nextKey){ goJ(nextKey); return; }
+      reader.scrollLeft -= 160;
+    }else if(e.key === "ArrowRight"){
+      if(reader.scrollLeft >= maxScroll() - 2 && prevKey){ goJ(prevKey); return; }
+      reader.scrollLeft += 160;
+    }else return;
+    e.preventDefault();
+  };
+
+  // 纪年轴
+  app.querySelectorAll(".timeline .tk").forEach(function(btn){
+    btn.addEventListener("click", function(){
+      app.querySelectorAll(".timeline .tk").forEach(function(x){ x.classList.remove("on"); });
+      btn.classList.add("on");
+      focusPara(parseInt(btn.getAttribute("data-para"),10));
+    });
+  });
+
+  // 书口目录
+  var drawer = document.getElementById("drawer");
+  document.getElementById("tocBtn").addEventListener("click", function(){ drawer.classList.add("open"); });
+  document.getElementById("drawerClose").addEventListener("click", function(){ drawer.classList.remove("open"); });
+
+  // 竖排 / 横排（版式偏好写进本地，翻卷沿用）
+  var toggleBtn = document.getElementById("toggleDir");
+
+  function applyMode(v){
+    flat = !v;
+    if(v){
+      leaf.style.writingMode = "vertical-rl";
+      leaf.style.textOrientation = "upright";
+      leaf.classList.remove("flat");
+      reader.style.overflowY = "hidden";
+      document.body.classList.remove("flatmode");
+      toggleBtn.textContent = "横排";
+    }else{
+      leaf.style.writingMode = "horizontal-tb";
+      leaf.style.textOrientation = "";
+      leaf.classList.add("flat");
+      reader.style.overflowY = "auto";
+      document.body.classList.add("flatmode");
+      toggleBtn.textContent = "竖排";
+    }
+  }
+
+  toggleBtn.addEventListener("click", function(){
+    var keep = currentProg();
+    applyMode(flat);                       // 当前横排则切回竖排，反之亦然
+    DB.data.prefs.layout = flat ? "h" : "v";
+    DB.save();
+    requestAnimationFrame(function(){
+      gotoProg(keep);                      // 换版式不丢位置
+      sync();
+      paintMarks();
+    });
+  });
+
+  // 侧栏 · 卷内纪年
+  app.querySelectorAll(".side-item").forEach(function(btn){
+    btn.addEventListener("click", function(){
+      app.querySelectorAll(".side-item").forEach(function(x){ x.classList.remove("on"); });
+      btn.classList.add("on");
+      focusPara(parseInt(btn.getAttribute("data-para"),10));
+    });
+  });
+
+  /* ---------- 人物卡 ---------- */
+  var pcard = document.getElementById("pcard");
+  function openPerson(name){
+    var d = INDEX[name];
+    document.getElementById("pcName").textContent = name;
+    if(!d){
+      document.getElementById("pcMeta").textContent = "本篇未见此名。";
+      document.getElementById("pcMore").style.display = "none";
+    }else{
+      var alias = Object.keys(d.raw).filter(function(x){ return x !== name; });
+      var firstKey = d.hits[0].key;
+      var firstText = TEXTS[firstKey];
+      var fb = bookOf(firstText.book);
+      document.getElementById("pcMeta").innerHTML =
+        "已载卷中出现 <b>"+d.hits.length+"</b> 处"
+        + (alias.length ? "　异称：" + alias.join("、") : "")
+        + "<br>首见：" + fb.t + firstText.label + " · " + firstText.name;
+      document.getElementById("pcMore").style.display = "";
+      document.getElementById("pcMore").setAttribute("href","#/person/"+encodeURIComponent(name));
+    }
+    pcard.classList.add("open");
+  }
+  document.getElementById("pcClose").addEventListener("click", function(){
+    pcard.classList.remove("open");
+  });
+
+  function closeAll(){
+    pcard.classList.remove("open");
+    drawer.classList.remove("open");
+  }
+
+  /* ---------- 首屏 ---------- */
+  applyMode(!startFlat);   // 沿用上次的版式
+  paint(false);
+  requestAnimationFrame(function(){
+    var hasJump = (q && q.p !== undefined) || searchTerm;
+    if(!hasJump && savedPos && typeof savedPos.prog === "number" && savedPos.prog > 0){
+      gotoProg(savedPos.prog);
+    }else if(!flat){
+      reader.scrollLeft = maxScroll();
+    }
+    sync();
+    if(q && q.p !== undefined){
+      focusPara(parseInt(q.p,10));
+    }else if(searchTerm){
+      highlightQuery(searchTerm, true);
+    }
+  });
+}
+
+/* =========================================================
+   视图：人物索引 / 人物页
+   ========================================================= */
+function viewPersons(){
+  document.title = "人物索引 · 二十四史";
+  document.body.setAttribute("data-tone","indigo");
+
+  var list = personList();
+  var items = list.map(function(d){
+    return '<a class="pitem" href="#/person/'+encodeURIComponent(d.name)+'">'
+      + '<span>'+d.name+'</span><span class="c">'+d.hits.length+'</span></a>';
+  }).join("");
+
+  app.innerHTML =
+    topbar("人物索引")
+    + '<div class="hero" style="padding-bottom:0">'
+      + '<h1 style="font-size:clamp(24px,3.6vw,36px)">人物索引</h1>'
+      + '<p>目前仅统计本次已载入的卷（人物表为离线索引，随读随长）。数目为此名（含异称）在各卷中出现的次数——纪传体里，一个人往往散落在本纪与列传之间。</p>'
+    + '</div>'
+    + '<div class="page" style="padding-top:26px">'
+      + '<div class="gridp">'+items+'</div>'
+    + '</div>';
+
+  bindTop();
+}
+
+function viewPerson(name){
+  document.title = name + " · 人物";
+  document.body.setAttribute("data-tone","paper");
+
+  var d = INDEX[name];
+  app.innerHTML = topbar("人物") ;
+
+  if(!d){
+    app.innerHTML += '<div class="page"><div class="crumb"><a href="#/persons">人物索引</a></div>'
+      + '<div class="empty">没有找到「'+esc(name)+'」的记载。</div></div>';
+    bindTop();
+    return;
+  }
+
+  var groups = {};
+  d.hits.forEach(function(h){
+    if(!groups[h.key]) groups[h.key] = [];
+    groups[h.key].push(h);
+  });
+
+  var blocks = Object.keys(groups).map(function(k){
+    var t = TEXTS[k], b = bookOf(t.book);
+    var rows = groups[k].map(function(h){
+      var p = t.paras[h.para];
+      var s = Math.max(0, h.at - 14), e = Math.min(p.length, h.at + 18);
+      var frag = (s>0?"…":"") + p.slice(s,e) + (e<p.length?"…":"");
+      return '<a class="srow" href="#/read/'+t.book+'/'+t.juan+'?p='+h.para+'">'
+        + '<div class="sc">'+t.label+' · 第 '+(h.para+1)+' 段</div>'
+        + '<div class="st">'+esc(frag)+'</div></a>';
+    }).join("");
+    return '<div style="margin-top:34px">'
+      + '<div style="font-size:12px;letter-spacing:.16em;color:var(--ink3);padding-bottom:8px">'
+      + b.t + t.label + " · " + t.name + "（" + groups[k].length + " 处）</div>"
+      + rows + '</div>';
+  }).join("");
+
+  var alias = Object.keys(d.raw);
+
+  app.innerHTML +=
+    '<div class="page">'
+      + '<div class="crumb"><a href="#/persons">人物索引</a> / '+name+'</div>'
+      + '<div class="bookhead" style="align-items:flex-start">'
+        + '<div class="booktitle" style="font-family:var(--kai);letter-spacing:.3em">'+name+'</div>'
+        + '<div class="bookmeta">'
+          + '<dl>'
+            + '<div><dt>全书出现</dt><dd>'+d.hits.length+' 处</dd></div>'
+            + '<div><dt>异称</dt><dd style="font-size:14px">'+alias.join("、")+'</dd></div>'
+            + '<div><dt>涉及</dt><dd style="font-size:14px">'+Object.keys(groups).length+' 卷</dd></div>'
+          + '</dl>'
+          + '<div class="note">此处把同一人在各卷中的记载并列，是按时间还是按卷次读，由你决定。正式版会在此基础上做实体对齐与事件聚合。</div>'
+        + '</div>'
+      + '</div>'
+      + blocks
+    + '</div>';
+
+  bindTop();
+}
+
+/* =========================================================
+   视图：批注簿
+   ========================================================= */
+function fmtTime(ts){
+  var d = new Date(ts);
+  function pad(n){ return n < 10 ? "0" + n : "" + n; }
+  return d.getFullYear() + "-" + pad(d.getMonth()+1) + "-" + pad(d.getDate())
+    + " " + pad(d.getHours()) + ":" + pad(d.getMinutes());
+}
+
+function viewNotes(){
+  document.title = "批注簿 · 二十四史";
+  document.body.setAttribute("data-tone","paper");
+
+  var anns = DB.data.anns.slice().sort(function(a,b){ return b.ts - a.ts; });
+  var bms = DB.data.bms.slice().sort(function(a,b){ return b.ts - a.ts; });
+
+  function where(o){
+    var tt = TEXTS[o.key], bb = bookOf(o.book);
+    return (bb ? bb.t : o.book) + (tt ? tt.label + " · " + tt.name : "");
+  }
+
+  var annHtml = anns.map(function(a){
+    var q = a.quote.length > 44 ? a.quote.slice(0,44) + "…" : a.quote;
+    return '<div class="nitem">'
+      + '<div class="nq">「' + esc(q) + '」</div>'
+      + '<div class="nn">' + (a.note ? esc(a.note) : '<em>只圈了朱点，没有落字</em>') + '</div>'
+      + '<div class="nm">'
+        + '<span>' + where(a) + ' · 第 ' + (a.para + 1) + ' 段 · ' + fmtTime(a.ts) + '</span>'
+        + '<span class="sp"></span>'
+        + '<a href="#/read/' + a.book + '/' + a.juan + '?p=' + a.para + '">回到原文</a>'
+        + '<button data-del-ann="' + a.id + '">删去</button>'
+      + '</div>'
+    + '</div>';
+  }).join("");
+
+  var bmHtml = bms.map(function(m){
+    var lab = (m.label || "").replace(/\s+/g," ").slice(0, 44);
+    return '<div class="nitem">'
+      + '<div class="nq">' + (lab ? '「' + esc(lab) + '…」' : '<em>卷中一处</em>') + '</div>'
+      + '<div class="nm">'
+        + '<span>' + where(m) + ' · 第 ' + (m.para + 1) + ' 段 · ' + fmtTime(m.ts) + '</span>'
+        + '<span class="sp"></span>'
+        + '<a href="#/read/' + m.book + '/' + m.juan + '?p=' + m.para + '">翻到此处</a>'
+        + '<button data-del-bm="' + m.id + '">取下</button>'
+      + '</div>'
+    + '</div>';
+  }).join("");
+
+  var empty = !anns.length && !bms.length;
+
+  app.innerHTML =
+    topbar("批注簿")
+    + '<div class="hero" style="padding-bottom:0">'
+      + '<h1 style="font-size:clamp(24px,3.6vw,36px)">批注簿</h1>'
+      + '<p>圈点、批语与书签都存在这台机器上，不上传。这里是汇总：一条批注一条账，可回到原文，也可删去。</p>'
+      + (DB.ok ? '' : '<p style="color:#9C2B22">本机禁用了本地存储，本次记录只在当前窗口内有效。</p>')
+    + '</div>'
+    + '<div class="page" style="padding-top:30px">'
+      + (empty
+          ? '<div class="empty">还没有批注。翻开任意一卷，选中一句，然后圈点、批注，或在书口夹一枚牙签。</div>'
+          : '<div class="grouphd">圈点与批注 · ' + anns.length + ' 条</div>'
+            + (annHtml || '<div class="empty" style="padding:28px 0">尚无批注。</div>')
+            + '<div class="grouphd">书签 · ' + bms.length + ' 枚</div>'
+            + (bmHtml || '<div class="empty" style="padding:28px 0">尚无书签。</div>'))
+      + (empty ? '' :
+          '<div style="margin-top:34px;display:flex;gap:22px;font-size:12px;letter-spacing:.12em">'
+          + '<button id="expBtn" style="color:var(--zhu);border-bottom:1px solid var(--zhu);padding-bottom:3px">导出为 JSON</button>'
+          + '<button id="clrBtn" style="color:var(--ink3);border-bottom:1px solid var(--line);padding-bottom:3px">全部清空</button>'
+          + '</div>')
+    + '</div>';
+
+  bindTop();
+
+  app.querySelectorAll("[data-del-ann]").forEach(function(bt){
+    bt.addEventListener("click", function(){
+      DB.delAnn(bt.getAttribute("data-del-ann"));
+      viewNotes();
+    });
+  });
+  app.querySelectorAll("[data-del-bm]").forEach(function(bt){
+    bt.addEventListener("click", function(){
+      DB.delBm(bt.getAttribute("data-del-bm"));
+      viewNotes();
+    });
+  });
+
+  var expBtn = document.getElementById("expBtn");
+  if(expBtn){
+    expBtn.addEventListener("click", function(){
+      try{
+        var blob = new Blob([JSON.stringify(DB.data, null, 2)], {type:"application/json"});
+        var url = URL.createObjectURL(blob);
+        var a = document.createElement("a");
+        a.href = url;
+        a.download = "ershisi-notes.json";
+        document.body.appendChild(a);
+        a.click();
+        setTimeout(function(){ URL.revokeObjectURL(url); a.remove(); }, 800);
+        flash("已导出");
+      }catch(e){ flash("这个环境不允许下载"); }
+    });
+  }
+
+  var clrBtn = document.getElementById("clrBtn");
+  if(clrBtn){
+    clrBtn.addEventListener("click", function(){
+      DB.data.anns = [];
+      DB.data.bms = [];
+      DB.save();
+      viewNotes();
+      flash("已清空");
+    });
+  }
+}
+
+/* =========================================================
+   视图：全文检索
+   ========================================================= */
+function viewSearch(q){
+  document.title = "检索 · 二十四史";
+  document.body.setAttribute("data-tone","paper");
+
+  // 联网模式：检索交给后端（跨全书已入库的卷），前端只渲染结果
+  if(API.on && q && q.length){
+    loadingBox("正在检索", "「"+q+"」");
+    apiGet("/api/search?q=" + encodeURIComponent(q) + "&limit=60").then(function(d){
+      searchResults(q, d.hits || []);
+    }).catch(function(){
+      searchResults(q, []);
+    });
+    return;
+  }
+
+  var results = [];
+  if(q && q.length){
+    for(var k in TEXTS){
+      var t = TEXTS[k];
+      for(var i=0;i<t.paras.length;i++){
+        var p = t.paras[i];
+        var idx = p.indexOf(q);
+        while(idx > -1){
+          results.push({key:k, para:i, at:idx});
+          idx = p.indexOf(q, idx + q.length);
+        }
+      }
+    }
+  }
+
+  var html = results.slice(0,60).map(function(r){
+    var t = TEXTS[r.key], b = bookOf(t.book);
+    var p = t.paras[r.para];
+    var s = Math.max(0, r.at - 18), e = Math.min(p.length, r.at + q.length + 24);
+    var frag = (s>0?"…":"") + esc(p.slice(s,r.at)) + "<mark>" + esc(q) + "</mark>"
+      + esc(p.slice(r.at + q.length, e)) + (e<p.length?"…":"");
+    return '<a class="srow" href="#/read/'+t.book+'/'+t.juan+'?q='+encodeURIComponent(q)+'&p='+r.para+'">'
+      + '<div class="sc">'+b.t+' · '+t.label+' · '+t.name+'</div>'
+      + '<div class="st">'+frag+'</div></a>';
+  }).join("");
+
+  app.innerHTML =
+    topbar("检索")
+    + '<div class="page">'
+      + '<div class="crumb"><a href="#/">书架</a> / 全文检索</div>'
+      + '<div style="display:flex;align-items:center;gap:12px;border-bottom:1px solid var(--line);padding-bottom:14px">'
+        + '<input id="sq" value="'+esc(q)+'" placeholder="输入词句，如 陈桥、乾德、孟昶" '
+        + 'style="flex:1;background:transparent;border:none;outline:none;font-size:20px;letter-spacing:.08em;color:var(--ink)">'
+        + '<button id="sgo" style="font-size:12px;letter-spacing:.16em;color:var(--zhu);border-bottom:1px solid var(--zhu);padding-bottom:2px">检索</button>'
+      + '</div>'
+      + (q ? '<div style="margin-top:18px;font-size:12px;letter-spacing:.1em;color:var(--ink3)">'
+          + '「'+esc(q)+'」共 <b style="font-weight:400;color:var(--zhu)">'+results.length+'</b> 处'
+          + (results.length>60 ? " · 仅显示前 60 处" : "") + '</div>' : '')
+      + (results.length ? '<div class="sres">'+html+'</div>'
+          : (q ? '<div class="empty">未找到。当前仅收录三卷，试试「太祖」「黄帝」「乾德」。</div>'
+               : '<div class="empty">输入一个词开始。检索会在竖排版面上高亮并定位到该处。</div>'))
+    + '</div>';
+
+  bindTop();
+  var sq = document.getElementById("sq");
+  var sgo = document.getElementById("sgo");
+  function submit(){
+    var v = sq.value.trim();
+    location.hash = "#/search?q=" + encodeURIComponent(v);
+  }
+  sgo.addEventListener("click", submit);
+  sq.addEventListener("keydown", function(e){ if(e.key==="Enter") submit(); });
+  if(!q) sq.focus();
+}
+
+/* 后端检索结果的渲染 */
+function searchResults(q, hits){
+  var html = hits.map(function(r){
+    var b = bookOf(r.book);
+    var frag = esc(r.snippet || "");
+    var qi = frag.indexOf(q);
+    if(qi > -1) frag = frag.slice(0, qi) + "<mark>" + q + "</mark>" + frag.slice(qi + q.length);
+    return '<a class="srow" href="#/read/'+r.book+'/'+r.juan+'?q='+encodeURIComponent(q)+'&p='+r.para+'">'
+      + '<div class="sc">'+(b ? b.t : (r.bookname||r.book))+' · '+juanLabel(r.juan)+(r.title ? ' · '+r.title : '')+'</div>'
+      + '<div class="st">'+frag+'</div></a>';
+  }).join("");
+
+  app.innerHTML =
+    topbar("检索")
+    + '<div class="page">'
+      + '<div class="crumb"><a href="#/">书架</a> / 全文检索</div>'
+      + '<div style="display:flex;align-items:center;gap:12px;border-bottom:1px solid var(--line);padding-bottom:14px">'
+        + '<input id="sq" value="'+esc(q)+'" placeholder="输入词句，如 陈桥、乾德、孟昶" '
+        + 'style="flex:1;background:transparent;border:none;outline:none;font-size:20px;letter-spacing:.08em;color:var(--ink)">'
+        + '<button id="sgo" style="font-size:12px;letter-spacing:.16em;color:var(--zhu);border-bottom:1px solid var(--zhu);padding-bottom:2px">检索</button>'
+      + '</div>'
+      + '<div style="margin-top:18px;font-size:12px;letter-spacing:.1em;color:var(--ink3)">'
+        + '「'+esc(q)+'」命中 <b style="font-weight:400;color:var(--zhu)">'+hits.length+'</b> 处'
+        + (hits.length >= 60 ? ' · 仅显示前 60 处' : '')
+      + '</div>'
+      + (hits.length ? '<div class="sres">'+html+'</div>'
+          : '<div class="empty">未找到。检索范围是本地库已入库的卷——先在卷目里点开几卷，或跑一次 crawl.mjs 批量入库。</div>')
+    + '</div>';
+
+  bindTop();
+  var sq = document.getElementById("sq"), sgo = document.getElementById("sgo");
+  function submit(){ location.hash = "#/search?q=" + encodeURIComponent(sq.value.trim()); }
+  sgo.addEventListener("click", submit);
+  sq.addEventListener("keydown", function(e){ if(e.key === "Enter") submit(); });
+}
+
+/* =========================================================
+   视图：关于
+   ========================================================= */
+function viewAbout(){
+  document.title = "数据与授权 · 二十四史";
+  document.body.setAttribute("data-tone","paper");
+
+  app.innerHTML =
+    topbar("关于")
+    + '<div class="page about">'
+      + '<div class="crumb"><a href="#/">书架</a> / 数据与授权</div>'
+
+      + '<h2>收了什么</h2>'
+      + '<p>现共 <b style="font-weight:400;color:var(--zhu)">158 部</b>，分作十五函：正史、补史、编年、纪事本末、别史、政书、地理、史评、目录、传记、杂史、演义、小说、笔记、民国。函序即史学的读法——先立本纪，再补编年，旁及制度、山川、书目、人物，终以小说笔记见风俗，以民国一层接到今天。</p>'
+      + '<p><b style="font-weight:400;color:var(--zhu)">正史</b>：二十四史，从《史记》到《明史》。'
+      + '<br><b style="font-weight:400;color:var(--zhu)">补史</b>：《清史稿》《新元史》。'
+      + '<br><b style="font-weight:400;color:var(--zhu)">编年</b>：《资治通鉴》《续资治通鉴》《续资治通鉴长编》《国榷》及历代起居注、实录、纪年辑证，共十一种。'
+      + '<br><b style="font-weight:400;color:var(--zhu)">纪事本末</b>：《通鉴纪事本末》《宋史纪事本末》《明史纪事本末》《清史纪事本末》《皇宋通鉴长编纪事本末》。'
+      + '<br><b style="font-weight:400;color:var(--zhu)">别史 · 杂史</b>：《华阳国志》《契丹国志》《大金国志》《石匮书后集》《永历实录》《扬州十日记》之类，多存一方一时之实录。'
+      + '<br><b style="font-weight:400;color:var(--zhu)">政书 · 地理 · 史评 · 目录 · 传记</b>：《通典》《文献通考》《唐会要》《唐律疏议》；《水经注》《洛阳伽蓝记》《大唐西域记》；《史通》《文史通义》《读通鉴论》《廿二史劄记》；《郡斋读书志》《书目答问》；《列女传》《唐才子传》《十七史百将传》。'
+      + '<br><b style="font-weight:400;color:var(--zhu)">演义</b>：蔡东藩《中国历代通俗演义》全十一种，自前汉至民国，外附《封神演义》《东周列国志》《三国演义》《隋唐演义》《说唐全传》《杨家将》《说岳全传》。'
+      + '<br><b style="font-weight:400;color:var(--zhu)">小说 · 笔记</b>：《水浒传》《西游记》《红楼梦》《儒林外史》《镜花缘》与三言二拍、公案诸体；《世说新语》《搜神记》《太平广记》《梦溪笔谈》《聊斋志异》《阅微草堂笔记》。'
+      + '<br><b style="font-weight:400;color:var(--zhu)">民国</b>：《中华民国史事日志》《台湾通史》《我的前半生》《清史列传》等，另将吕思勉、梁启超、夏曾佑、孟森、邓之诚、钱穆六家的通史著作列为<b style="font-weight:400">存目</b>。</p>'
+      + '<p style="font-size:13px;line-height:2;color:var(--ink2)">存目的意思：书确在架上，卷数、撰者、成书、所记都如实标出，但不接正文。'
+      + '原则只有一条——<b style="font-weight:400;color:var(--zhu)">作者逝世逾五十年（公有领域）且能找到稳定公开全文本的，才接正文</b>；'
+      + '著作权仍在保护期内的近现代史著，只留书目，不录全文。</p>'
+
+      + '<h2 style="margin-top:32px">数据怎么走</h2>'
+      + '<p>正文来自三个公开站点，全部由<b style="font-weight:400">后端</b>取回、按源解析，写入本地 SQLite；'
+      + '前端只调用自己的 <code>/api/*</code>，页面本身不直连任何外部站点。换源只需改一个字段，前端无感。</p>'
+      + '<p style="font-size:13px;line-height:2;color:var(--ink2)">'
+      + '<b style="font-weight:400">中国古典文学网</b>（zggdwx）——二十四史与古典小说，静态页，UTF-8<br>'
+      + '<b style="font-weight:400">汉典古籍</b>（gj.zdic.net）——史部编年、政书、地理、史评，按 pid 取卷<br>'
+      + '<b style="font-weight:400">虚阁网</b>（xuges.com）——纪事本末、历代通俗演义、明清杂史，GBK，一回常跨多页需合并</p>'
+      + '<p style="font-size:13px;line-height:2;color:var(--ink2)">'
+      + '源站索引 → <code>catalog</code> 表（全书卷目与卷题）<br>'
+      + '卷页正文 → <code>juan</code> 表（卷题、字数、来源）<br>'
+      + '分段文本 → <code>block</code> 表（按段落，供阅读与检索）<br>'
+      + '未读之卷：首次打开时后端按需取回并落库，此后离线可读</p>'
+
+      + '<h2 style="margin-top:32px">这个站在试什么</h2>'
+      + '<p>一、<b style="font-weight:400;color:var(--zhu)">书脊即卷数</b>：脊高编码卷数，一眼看出《宋史》496 卷、《清史稿》529 卷的分量。'
+      + '<br>二、<b style="font-weight:400;color:var(--zhu)">刻本版面</b>：竖排、界行、版框、书口鱼尾，把纸书的阅读节奏搬到屏幕上。'
+      + '<br>三、<b style="font-weight:400;color:var(--zhu)">纪年轴</b>：本纪本是编年，却按卷切碎；底部按年号抽出刻度，点一下就到那一年。'
+      + '<br>四、<b style="font-weight:400;color:var(--zhu)">人物互见</b>：正文人名可点，串起此人在各卷的记载——纪传体天生的图结构。'
+      + '<br>五、<b style="font-weight:400;color:var(--zhu)">读到哪里算哪里</b>：圈点、批注、牙签书签、逐卷进度、横竖版式偏好，都存在本地。</p>'
+
+      + '<h2 style="margin-top:32px">技术上</h2>'
+      + '<p>前端单文件原生 HTML / CSS / JS，无框架、无外部字体或脚本依赖；竖排靠 CSS <code>writing-mode</code>，'
+      + '界行由重复线性渐变对齐行高生成。后端为 Node 内置 <code>http</code> 与 <code>node:sqlite</code>，零 npm 依赖，'
+      + 'WAL 模式允许「读着一边抓」。抓取器按卷断点续爬，失败指数退避。</p>'
+      + '<p style="font-size:13px;color:var(--ink2)">人物索引目前只统计本次已载入的卷，随读随长；全书级人物库需先批量入库再离线precomputed。</p>'
+
+      + '<h2 style="margin-top:32px">授权与出处</h2>'
+      + '<p>各书原文均属公有领域。但<b style="font-weight:400">标点、分段、数字化文本</b>多来自公开转录本的整理成果，'
+      + '在部分法域可能涉及整理者权利，且与中华书局点校本并非同一版本。'
+      + '自用研读无碍；若要对外发布或商用，请更换为明确授权的底本并标注出处。</p>'
+    + '</div>';
+
+  bindTop();
+}
+
+/* =========================================================
+   顶栏
+   ========================================================= */
+function topbar(active){
+  return '<div class="top">'
+    + '<a class="brand" href="#/"><span class="seal">史</span>二十四史</a>'
+    + '<nav class="nav">'
+      + '<a href="#/"'+(active===""?" class=\"on\"":"")+'>书架</a>'
+      + '<a href="#/persons"'+(active==="人物索引"?" class=\"on\"":"")+'>人物索引</a>'
+      + '<a href="#/notes"'+(active==="批注簿"?" class=\"on\"":"")+'>批注簿</a>'
+      + '<a href="#/about"'+(active==="关于"?" class=\"on\"":"")+'>关于</a>'
+    + '</nav>'
+    + '<div class="qbox"><input id="gq" placeholder="检索全文" aria-label="检索全文"></div>'
+    + '</div>';
+}
+
+function bindTop(){
+  var gq = document.getElementById("gq");
+  if(!gq) return;
+  gq.addEventListener("keydown", function(e){
+    if(e.key === "Enter"){
+      var v = gq.value.trim();
+      if(v) location.hash = "#/search?q=" + encodeURIComponent(v);
+    }
+  });
+}
+
+/* =========================================================
+   启动
+   ========================================================= */
+function start(){
+  window.addEventListener("hashchange", function(){
+    window.scrollTo(0,0);
+    render();
+  });
+  render();
+}
+
+/* 全量书目只来自自建后端：拿不到就明确提示，绝不退回内嵌骨架冒充书架 */
+function gate(title, lines, retry){
+  document.body.setAttribute("data-tone","indigo");
+  app.innerHTML = '<div style="min-height:78vh;display:flex;align-items:center;justify-content:center;padding:40px 22px">'
+    + '<div style="max-width:560px">'
+      + '<div style="font-family:\'Kaiti SC\',\'KaiTi\',serif;font-size:15px;letter-spacing:.24em;color:var(--zhu);margin-bottom:14px">后端未接通</div>'
+      + '<h2 style="margin:0 0 16px;font-family:\'Kaiti SC\',\'KaiTi\',serif;font-weight:400;font-size:30px;letter-spacing:.14em;color:var(--paper-hi)">' + title + '</h2>'
+      + lines.map(function(t){
+          return '<p style="margin:0 0 10px;font-size:13px;line-height:2.1;color:rgba(231,223,208,.66)">' + t + '</p>';
+        }).join("")
+      + (retry ? '<button id="gateRetry" style="margin-top:20px;padding:9px 20px;background:rgba(156,43,34,.18);'
+          + 'border:1px solid rgba(156,43,34,.6);color:var(--paper-hi);font-family:inherit;font-size:12px;'
+          + 'letter-spacing:.14em;cursor:pointer">重新连接</button>' : '')
+    + '</div></div>';
+  if(retry){
+    var btn = document.getElementById("gateRetry");
+    if(btn) btn.addEventListener("click", function(){ boot(); });
+  }
+}
+
+function boot(){
+  if(location.protocol === "file:"){
+    gate("请用本地服务打开", [
+      "现在是 <code>file://</code> 直接打开的单文件，读不到书目库。",
+      "在项目目录执行 <code>node server.mjs</code>，然后访问 <code>http://127.0.0.1:8787</code>。",
+      "157 部书目与全部正文都经由自建后端 <code>/api/*</code> 取回，前端不内置书籍清单。"
+    ], false);
+    return;
+  }
+  loadingBox("正在展卷", "书目取自本地后端", "indigo");
+  apiGet("/api/books").then(function(list){
+    if(!Array.isArray(list) || !list.length){ netGate("后端没有返回书目", list); return; }
+    API.on = true;
+    BOOKS = list.map(function(x){
+      return {id:x.slug, t:x.name, a:x.author||"", e:x.era||"", n:x.juanTotal||0,
+              done:x.done||0, on:1, ord:x.ord||99, d:x.dyn||"", c:x.cat||"正史",
+              mode:x.mode||"full", note:x.note||"", src:x.src||"zgg"};
+    });
+    BOOKS.sort(function(a,b){ return (a.ord||99) - (b.ord||99); });
+    start();
+  }).catch(function(e){
+    netGate(e && e.message ? e.message : "请求失败", null);
+  });
+}
+
+function netGate(msg, list){
+  gate("书目没能取回来", [
+    "接口 <code>/api/books</code> 返回异常：" + String(msg || "未知错误"),
+    "确认后端在跑：项目目录执行 <code>node server.mjs</code>，默认监听 <code>127.0.0.1:8787</code>。",
+    "若服务器部署，检查 nginx 反代与 <code>HOST</code>/<code>PORT</code> 环境变量。"
+  ], true);
+}
+
+boot();
+</script>
+</body>
+</html>

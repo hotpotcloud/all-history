@@ -1,0 +1,10 @@
+.git
+.gitignore
+_tmp
+data
+*.log
+*.bak
+docs
+README.md
+deploy
+.dockerignore

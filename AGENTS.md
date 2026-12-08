@@ -1,0 +1,90 @@
+# AGENTS.md
+
+给在本仓库工作的 AI 代理（含未来的我）的最小必要上下文。只写会影响判断的东西。
+
+## 项目一句话
+
+「全史库」：157 部中国史籍的阅读站。npm workspaces monorepo —— `apps/api`（Fastify + node:sqlite）、`apps/web`（Vite + React 19 + TS + Tailwind + Radix）、`packages/shared`（类型与领域常量）。
+
+## 常用命令
+
+```bash
+npm install                 # 装依赖；workspace 的 prepare 会构建 shared
+npm run dev                 # api:8787 + web:5173（Vite 代理 /api → 8787）
+npm run typecheck           # shared + api + web 全量 tsc
+npm run build               # shared → api → web（web 产物被 api 托管）
+npm start                   # 生产：node apps/api/dist/server.js
+
+# 单包
+npm run dev -w @all-history/api
+npm run dev -w @all-history/web
+npm run build -w @all-history/web
+
+# 抓取（断点续爬，已入库默认跳过）
+npm run crawl -- --book songshi --from 1 --to 30
+npm run crawl -- --cat 正史
+npm run crawl -- --all [--force]
+
+# 探测源站（新增书目前必跑，走真实适配器）
+npm run probe -- https://www.zggdwx.com/songshi.html
+```
+
+单测：**本项目不写测试用例**（用户明确要求）。验收靠 `npm run typecheck`、接口冒烟与浏览器实测。
+
+## 关键路径
+
+| 想改什么 | 改哪里 |
+| --- | --- |
+| 书目/分类/朝代 | `apps/api/books.json`（唯一事实源，前端不存书目） |
+| 加书 / 换源 / 扩书目 | 先 `npm run probe -- <URL>`，流程见 `docs/catalog.md` |
+| 接口 | `apps/api/src/routes/index.ts`（+ `lib/db.ts` 的查询） |
+| 抓取规则 | `apps/api/src/lib/sources/{zggdwx,zdic,xuges}.ts` |
+| 视觉基调 | `apps/web/tailwind.config.js` 色板 + `src/styles.css` |
+| 阅读器 | `src/routes/Reader.tsx` + `src/components/reader/*` |
+| 立体书 | `src/components/Book3D.tsx` |
+| 前端常量 | `src/lib/constants.ts` |
+| 领域常量（函序/朝代轴/卷次） | `packages/shared/src/index.ts` |
+
+## 硬约束
+
+1. **单文件 ≤300 行**。超了就拆：阅读器已拆为 `ReaderText / ReaderToolbar / ReaderToc / ReaderNav / NoteDrawer`。新增页面同样先拆再写。
+2. **常量集中**。视图/交互常量进 `lib/constants.ts`；领域常量进 `packages/shared`。组件里不写魔法数字。
+3. **前端零内嵌数据**。首页/书目/正文全部来自 `/api`；接口失败要显示原因与启动命令，**绝不回退到内置书目**（旧版因此出过"首页只剩 24 部"的事故）。
+4. **编码 UTF-8 无 BOM**。Windows 下读写文件显式 `-Encoding utf8`；PowerShell 会吞掉含 `| > [ ]` 的单行 `node -e`，写 `.cjs` 脚本再执行。
+5. **函序与朝代轴次序不可改**：正史→补史→编年→纪事本末→别史→政书→地理→史评→目录→传记→杂史→演义→小说→笔记→民国；朝代 上古→民国 25 节点。
+6. **阅读偏好跨卷保持**：`layout/colSize/paperTone` 是全局偏好（zustand persist，键 `quanshi.v2`），不是某卷属性。
+7. **位置用段落锚点**（`{ b: paraIndex }`），不存 `scrollLeft` 像素。竖排对齐 `right`，横排对齐 `top`。
+8. **`paras` 下标是对外契约**：前端 `data-para`、批注 `block`、位置记忆共用，不可随意合并或重排段落。
+
+## 契约要点
+
+- `/api/books` 返回 `{ books, stats }`（不是数组）；`/api/books/:slug/juan/:no` 是正文路径（不是 `/api/juan`）。
+- `/api/*` 未命中必须返回 JSON 404；只有非 API 路径才做 SPA 回退，否则前端把 HTML 当 JSON 解析。
+- `mode=ref` 的书只有目录，取正文返回 409。
+- 章节连续性：阅读器必须有卷末"上一卷 / 目录 / 下一卷"；不允许"读完要回总目录再点下一卷"。
+
+## 环境事实（Windows 本机）
+
+- Node v22.23.2（`node:sqlite`、`TextDecoder('gbk')` 可用），npm 10.9.8，registry 为 npmmirror。
+- Python 3.14.7 但**无 pip**，不要假设能装 Python 包。
+- PowerShell：`curl` 是别名，要用 `curl.exe`；`&&` 非法，用 `;`。
+- 视觉验收用 headless Chrome 截图：`chrome.exe --headless=new --no-sandbox --hide-scrollbars --window-size=1440,1040 --virtual-time-budget=12000 --user-data-dir=<temp> --screenshot=<png> "<url>"`；结构化验证用 `--dump-dom`（正文截图可能触发内容审核，优先用 DOM 断言）。
+
+## 数据操作注意
+
+- 数据目录 `apps/api/data/`（`DATA_DIR` 可覆盖），SQLite WAL。已被 `.gitignore` 忽略，**不要提交库文件**。
+- 复制/备份库前先 `PRAGMA wal_checkpoint(TRUNCATE)` 或用 `VACUUM INTO` 做快照，直接拷 `.db` 可能丢最新写入。
+- `books.json` 增删书后重启会自动 upsert；删除某书需手工 `DELETE FROM books WHERE slug=?`（不会级联清 `juan/catalog`，按需处理）。
+
+## 已知坑
+
+1. `packages/shared` 必须先构建（`prepare` 已覆盖），否则 api 端 `tsc` 找不到 `dist/index.d.ts`；web 端已用 vite alias 直接指源码，不受影响。
+2. 三个源站中 `xug` 是 GBK；`zdic` 有卷只用 `<br>` 断行，需按句读切块兜底。
+3. `guoxue123.com`、`zhonghuadiancang.com`、`99lib.net`、`kanunu8.com`、`99csw.com`、wikisource 移动版等实测不可用或 403，勿重复尝试。
+4. 检索是 LIKE 全表扫（4 万段约 60ms）；量级再上一个数量级才考虑 FTS5。
+
+## 交付习惯
+
+- 改完先 `npm run typecheck`，再 `npm run build`，最后起服务实测接口与页面。
+- 文档与代码同步：改接口 → `docs/api.md`；改视觉 → `docs/design.md`；改结构/数据流 → `docs/architecture.md`。
+- 提交信息用中文、动词开头、说明"为什么"而不只是"改了什么"。

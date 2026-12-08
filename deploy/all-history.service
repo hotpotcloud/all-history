@@ -1,0 +1,24 @@
+[Unit]
+Description=All History (Quanshi) - classical Chinese history reader
+Documentation=https://github.com/hotpotcloud/all-history
+After=network.target
+
+[Service]
+Type=simple
+User=www-data
+Group=www-data
+WorkingDirectory=/opt/all-history
+Environment=NODE_ENV=production
+Environment=HOST=127.0.0.1
+Environment=PORT=8787
+Environment=DATA_DIR=/opt/all-history/apps/api/data
+ExecStart=/usr/bin/node apps/api/dist/server.js
+Restart=always
+RestartSec=3
+# 只允许写数据目录
+ReadWritePaths=/opt/all-history/apps/api/data
+NoNewPrivileges=true
+PrivateTmp=true
+
+[Install]
+WantedBy=multi-user.target

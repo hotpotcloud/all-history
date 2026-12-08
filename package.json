@@ -1,0 +1,27 @@
+{
+  "name": "all-history",
+  "version": "2.0.0",
+  "private": true,
+  "description": "全史库 · 二十四史刻本阅读站：Fastify + SQLite 后端，React + Vite + Tailwind 前端，157 部古籍",
+  "license": "MIT",
+  "workspaces": [
+    "apps/*",
+    "packages/*"
+  ],
+  "engines": {
+    "node": ">=22.5.0"
+  },
+  "scripts": {
+    "dev": "concurrently -n api,web -c cyan,magenta \"npm:dev:api\" \"npm:dev:web\"",
+    "dev:api": "npm run dev -w @all-history/api",
+    "dev:web": "npm run dev -w @all-history/web",
+    "build": "npm run build -w @all-history/shared && npm run build -w @all-history/api && npm run build -w @all-history/web",
+    "start": "npm run start -w @all-history/api",
+    "crawl": "npm run crawl -w @all-history/api --",
+    "probe": "npm run probe -w @all-history/api --",
+    "typecheck": "npm run typecheck -w @all-history/shared && npm run typecheck -w @all-history/api && npm run typecheck -w @all-history/web"
+  },
+  "devDependencies": {
+    "concurrently": "^9.1.2"
+  }
+}

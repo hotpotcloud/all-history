@@ -1,0 +1,20 @@
+# 运行时数据：首次启动自动建库，抓取内容可随时重建，不入库
+data/
+*.db
+*.db-wal
+*.db-shm
+
+# 日志
+*.log
+
+# 本地中间件与备份
+_tmp/
+*.bak
+_probe.html
+
+# 依赖 / 构建产物 / 系统
+node_modules/
+dist/
+*.tsbuildinfo
+.DS_Store
+Thumbs.db
