@@ -1,6 +1,38 @@
 # 全史库 · 部署手册
 
-> 目标形态：单机部署，一个 Node 进程同时提供 API 与前端静态资源，SQLite 落在本地磁盘。
+> 目标形态：单机部署。**后端 6167**（Node/Fastify，提供 `/api`）+ **前端 6166**（nginx 托管静态资源并把 `/api` 反代到 6167）。SQLite 落在本地磁盘。
+
+## 0. CI 自动部署（推荐）
+
+线上使用 **GitHub Actions + SSH/rsync + systemd + nginx**，与同机的 LibreTV 部署方式一致。推送 `main` 自动构建并发布，也可在 Actions 页手动触发。
+
+- 工作流：[.github/workflows/deploy.yml](.github/workflows/deploy.yml)
+- 服务器发布脚本：[deploy/deploy.sh](deploy/deploy.sh)
+- Nginx 配置：[deploy/nginx.conf](deploy/nginx.conf)
+
+流水线：`npm ci` → `npm run typecheck` → `npm run build` → 打包运行期产物 → rsync 到服务器 → 服务器安装生产依赖并切换 systemd → 健康检查（失败自动回滚）。
+
+服务器目录：
+
+| 项目 | 路径 |
+| --- | --- |
+| 应用根 | `/opt/all-history` |
+| 后端版本 | `/opt/all-history/releases/<run>`，`current` 软链指向当前版本 |
+| 前端静态 | `/opt/all-history/web`（nginx root） |
+| 数据库 | `/opt/all-history/data/ershisi.db` |
+
+GitHub 仓库 Secrets 需配置：
+
+| Secret | 说明 |
+| --- | --- |
+| `SSH_HOST` | 服务器地址 |
+| `SSH_USER` | SSH 用户（需 root 或免交互 sudo） |
+| `SSH_PRIVATE_KEY` | 部署私钥 |
+| `SSH_KNOWN_HOSTS` | 服务器主机公钥，建议配置 |
+
+服务器需具备 `curl`、`sha256sum`、`tar`、`xz`、`rsync`、`systemd`、`nginx`。Node 22 可复用服务器已有运行时，缺失时按 CI 提供的版本与校验和自动下载。
+
+> 端口 6166 / 6167 需在**腾讯云安全组**放行；本机 firewalld 未启用时无需额外配置。
 
 ## 1. 环境要求
 
@@ -66,12 +98,12 @@ scp apps/api/data/ershisi.db user@host:/opt/all-history/apps/api/data/
 
 | 变量 | 默认 | 说明 |
 | --- | --- | --- |
-| `PORT` | `8787` | 监听端口 |
-| `HOST` | `127.0.0.1` | 反代后端建议保持仅本机 |
-| `DATA_DIR` | `apps/api/data` | 数据目录，容器部署挂卷到这里 |
+| `PORT` | `8787` | 监听端口（线上为 `6167`） |
+| `HOST` | `127.0.0.1` | 监听地址（线上为 `0.0.0.0`，由 6166 nginx 反代） |
+| `DATA_DIR` | `apps/api/data` | 数据目录（线上为 `/opt/all-history/data`） |
 | `LOG_LEVEL` | `info` | Fastify 日志级别 |
 
-## 5. systemd（推荐）
+## 5. systemd（CI 自动生成，手动部署参考）
 
 `/etc/systemd/system/all-history.service`：
 
@@ -85,13 +117,13 @@ Type=simple
 User=www-data
 WorkingDirectory=/opt/all-history
 Environment=NODE_ENV=production
-Environment=HOST=127.0.0.1
-Environment=PORT=8787
-Environment=DATA_DIR=/opt/all-history/apps/api/data
+Environment=HOST=0.0.0.0
+Environment=PORT=6167
+Environment=DATA_DIR=/opt/all-history/data
 ExecStart=/usr/bin/node apps/api/dist/server.js
 Restart=always
 RestartSec=3
-ReadWritePaths=/opt/all-history/apps/api/data
+ReadWritePaths=/opt/all-history/data
 
 [Install]
 WantedBy=multi-user.target
@@ -101,40 +133,46 @@ WantedBy=multi-user.target
 sudo systemctl daemon-reload
 sudo systemctl enable --now all-history
 sudo systemctl status all-history
-curl -s http://127.0.0.1:8787/api/stats
+curl -s http://127.0.0.1:6167/api/health
 ```
 
 ## 6. Nginx 反代
 
 ```nginx
-upstream quanshi { server 127.0.0.1:8787; keepalive 16; }
-
+# 前端 6166：静态资源 + /api 反代到后端 6167
 server {
-    listen 80;
+    listen 6166;
     server_name history.example.com;
 
-    # 静态资源由 Node 托管，这里只做缓存与压缩透传
+    root /opt/all-history/web;
+    index index.html;
+
     gzip on;
     gzip_types text/css application/javascript application/json image/svg+xml;
     gzip_min_length 1024;
 
     location /assets/ {
-        proxy_pass http://quanshi;
-        proxy_cache_valid 200 30d;
-        add_header Cache-Control "public, max-age=2592000, immutable";
+        add_header Cache-Control "public, max-age=31536000, immutable";
+        try_files $uri =404;
     }
 
-    location / {
-        proxy_pass http://quanshi;
+    location /api/ {
+        proxy_pass http://127.0.0.1:6167;
         proxy_http_version 1.1;
         proxy_set_header Host $host;
         proxy_set_header X-Real-IP $remote_addr;
         proxy_set_header X-Forwarded-For $proxy_add_x_forwarded_for;
         proxy_set_header X-Forwarded-Proto $scheme;
-        proxy_read_timeout 60s;   # 首读按需抓卷可能较慢
+        proxy_read_timeout 120s;   # 首读按需抓卷可能较慢
+    }
+
+    location / {
+        try_files $uri $uri/ /index.html;
     }
 }
 ```
+
+完整配置见 [deploy/nginx.conf](deploy/nginx.conf)：
 
 HTTPS：
 
@@ -159,26 +197,20 @@ docker run -d --name quanshi \
 
 ## 8. 升级
 
-```bash
-cd /opt/all-history
-git pull
-npm install
-npm run build
-sudo systemctl restart all-history
-```
+日常升级只需推送 `main`，GitHub Actions 会自动构建、上传并重启服务；也可在 Actions 页手动触发 `workflow_dispatch`。
 
-数据在 `apps/api/data`，不在 git 里，升级不动它。若 `book.json` 有增删，重启时会自动 `upsert` 到 `books` 表（旧行不会自动删，需要手工 `DELETE`）。
+服务器端数据在 `/opt/all-history/data`，不在发布目录内，升级不会覆盖它。每次发布只保留最近 5 个 `releases/`；健康检查失败会自动回滚到上一份 systemd 单元。若 `books.json` 有增删，服务重启时会自动 `upsert` 到 `books` 表（旧行不会自动删，需要手工 `DELETE`）。
 
 ## 9. 备份
 
 ```bash
 # 停机备份（最稳）
 sudo systemctl stop all-history
-cp apps/api/data/ershisi.db /backup/ershisi-$(date +%F).db
+cp /opt/all-history/data/ershisi.db /backup/ershisi-$(date +%F).db
 sudo systemctl start all-history
 
 # 不停机：SQLite 在线备份
-sqlite3 apps/api/data/ershisi.db ".backup '/backup/ershisi-$(date +%F).db'"
+sqlite3 /opt/all-history/data/ershisi.db ".backup '/backup/ershisi-$(date +%F).db'"
 ```
 
 ## 10. 排错
@@ -188,8 +220,9 @@ sqlite3 apps/api/data/ershisi.db ".backup '/backup/ershisi-$(date +%F).db'"
 | 首页"书目没能取回来" | 后端没起；`curl /api/stats` 看是否 502/连接拒绝 |
 | 首页只有少数书 | 前端缓存了旧包；强刷或看 `/api/books` 的 `books.length` |
 | 某卷 502 | 源站改版或被限流；稍后重试或换 `src` |
-| 403 / 权限错误 | `DATA_DIR` 不可写；检查 systemd `ReadWritePaths` 与目录属主 |
-| 端口占用 | `ss -lntp \| grep 8787`，改 `PORT` 或停旧进程 |
+| 403 / 权限错误 | `DATA_DIR` 不可写；检查 systemd 与 `/opt/all-history/data` 属主 |
+| 端口占用 | `ss -lntp \| grep -E '6166\|6167'`，改 `PORT` 或停旧进程 |
+| 6166 打不开 | 腾讯云安全组未放行；`curl -I http://127.0.0.1:6166` 通说明是外层拦截 |
 | 中文乱码 | 抓 `xug` 源需 GBK 解码，确认用的是编译后的 `dist`（`TextDecoder('gbk')`） |
 
 ## 11. 出网与合规

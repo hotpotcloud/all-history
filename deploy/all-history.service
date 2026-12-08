@@ -1,24 +1,25 @@
+# 全史库 · systemd 服务（参考模板）
+#
+# 注意：正式单元由 deploy/deploy.sh 在每次发布时生成，指向具体 release 目录，
+# 以便健康检查失败时回滚到上一份。此文件仅作结构参考，不要直接覆盖线上单元。
+#
+# 端口：前端 6166（nginx）→ 后端 6167（本服务）
 [Unit]
-Description=All History (Quanshi) - classical Chinese history reader
-Documentation=https://github.com/hotpotcloud/all-history
+Description=All History (Quanshi) reader
 After=network.target
 
 [Service]
 Type=simple
-User=www-data
-Group=www-data
-WorkingDirectory=/opt/all-history
+WorkingDirectory=/opt/all-history/current
+ExecStart=/opt/all-history/current/runtime/bin/node apps/api/dist/server.js
 Environment=NODE_ENV=production
-Environment=HOST=127.0.0.1
-Environment=PORT=8787
-Environment=DATA_DIR=/opt/all-history/apps/api/data
-ExecStart=/usr/bin/node apps/api/dist/server.js
-Restart=always
+Environment=HOST=0.0.0.0
+Environment=PORT=6167
+Environment=DATA_DIR=/opt/all-history/data
+Environment=NODE_OPTIONS=--max-old-space-size=512
+Restart=on-failure
 RestartSec=3
-# 只允许写数据目录
-ReadWritePaths=/opt/all-history/apps/api/data
-NoNewPrivileges=true
-PrivateTmp=true
+UMask=0027
 
 [Install]
 WantedBy=multi-user.target

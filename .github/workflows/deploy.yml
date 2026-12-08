@@ -1,0 +1,120 @@
+name: Deploy to Tencent Cloud
+
+on:
+  push:
+    branches: [main]
+    paths-ignore:
+      - 'docs/**'
+      - 'README.md'
+      - 'AGENTS.md'
+  workflow_dispatch:
+
+concurrency:
+  group: deploy-production
+  cancel-in-progress: false
+
+permissions:
+  contents: read
+
+# 前端 6166（nginx 静态）· 后端 6167（node，/api）
+env:
+  APP_DIR: /opt/all-history
+
+jobs:
+  build-and-deploy:
+    runs-on: ubuntu-latest
+    timeout-minutes: 45
+    steps:
+      - name: Checkout
+        uses: actions/checkout@v4
+
+      - name: Setup Node
+        uses: actions/setup-node@v4
+        with:
+          node-version: 22
+          cache: npm
+
+      - name: Install dependencies
+        run: npm ci --no-audit --no-fund
+
+      - name: Typecheck
+        run: npm run typecheck
+
+      - name: Build
+        run: npm run build
+
+      # 只打包运行期产物：后端 dist、shared dist、前端 dist、书目与清单。
+      # 不打包 node_modules 与数据库，依赖在服务器端按锁文件安装。
+      - name: Package
+        run: |
+          set -euo pipefail
+          staging="$(mktemp -d)"
+          mkdir -p "$staging/packages/shared" "$staging/apps/api" "$staging/apps/web"
+          cp package.json package-lock.json "$staging/"
+          cp packages/shared/package.json "$staging/packages/shared/"
+          cp -r packages/shared/dist "$staging/packages/shared/dist"
+          # 服务器端只安装生产依赖：去掉 shared 的 prepare（它需要 dev 依赖 tsc）
+          node -e 'const fs=require("fs");const p=process.argv[1];const j=JSON.parse(fs.readFileSync(p,"utf8"));if(j.scripts)delete j.scripts.prepare;fs.writeFileSync(p,JSON.stringify(j,null,2))' "$staging/packages/shared/package.json"
+          cp apps/api/package.json apps/api/books.json "$staging/apps/api/"
+          cp -r apps/api/dist "$staging/apps/api/dist"
+          cp apps/web/package.json "$staging/apps/web/"
+          cp -r apps/web/dist "$staging/web"
+          # 服务器缺 Node 22 时按此版本与官方校验和下载
+          node --version > "$staging/.node-version"
+          node_archive="node-$(node --version)-linux-x64.tar.xz"
+          curl -fsSL --retry 2 --connect-timeout 15 --max-time 60 \
+            "https://nodejs.org/dist/$(node --version)/SHASUMS256.txt" \
+            | awk -v name="$node_archive" '$2 == name {print $1}' > "$staging/.node-sha256"
+          test "$(wc -c < "$staging/.node-sha256")" -eq 65
+          tar -czf app.tar.gz -C "$staging" .
+          sha256sum app.tar.gz > app.tar.gz.sha256
+          echo "Application package: $(stat -c%s app.tar.gz) bytes"
+
+      - name: Upload and deploy over SSH
+        timeout-minutes: 35
+        env:
+          SSH_HOST: ${{ secrets.SSH_HOST }}
+          SSH_USER: ${{ secrets.SSH_USER }}
+          SSH_PRIVATE_KEY: ${{ secrets.SSH_PRIVATE_KEY }}
+          SSH_KNOWN_HOSTS: ${{ secrets.SSH_KNOWN_HOSTS }}
+        run: |
+          set -euo pipefail
+          [[ "$SSH_HOST" =~ ^[a-zA-Z0-9][a-zA-Z0-9.-]*$ ]] || { echo '::error::Invalid SSH_HOST'; exit 1; }
+          [[ "$SSH_USER" =~ ^[a-zA-Z_][a-zA-Z0-9_-]*$ ]] || { echo '::error::Invalid SSH_USER'; exit 1; }
+          test -n "$SSH_PRIVATE_KEY" || { echo '::error::SSH_PRIVATE_KEY is empty'; exit 1; }
+          install -d -m 700 "$HOME/.ssh"
+          printf '%s\n' "$SSH_PRIVATE_KEY" > "$HOME/.ssh/deploy_key"
+          chmod 600 "$HOME/.ssh/deploy_key"
+          if [ -n "$SSH_KNOWN_HOSTS" ]; then
+            printf '%s\n' "$SSH_KNOWN_HOSTS" > "$HOME/.ssh/known_hosts"
+            host_check=yes
+          else
+            host_check=accept-new
+          fi
+          opts=(-i "$HOME/.ssh/deploy_key" -o BatchMode=yes -o ConnectTimeout=30 -o ServerAliveInterval=15 -o ServerAliveCountMax=4 -o StrictHostKeyChecking="$host_check")
+          rsync_ssh="ssh -i $HOME/.ssh/deploy_key -o BatchMode=yes -o ConnectTimeout=30 -o ServerAliveInterval=15 -o ServerAliveCountMax=4 -o StrictHostKeyChecking=$host_check"
+          target="${SSH_USER}@${SSH_HOST}"
+          stage="/tmp/all-history-${GITHUB_RUN_ID}-${GITHUB_RUN_ATTEMPT}"
+          cleanup() {
+            ssh "${opts[@]}" "$target" "rm -rf '$stage'" 2>/dev/null || true
+            rm -f "$HOME/.ssh/deploy_key" app.tar.gz app.tar.gz.sha256
+          }
+          trap cleanup EXIT
+          # 预检：架构、权限与必需工具
+          ssh "${opts[@]}" "$target" 'set -e; test "$(uname -m)" = x86_64 || { echo "This build requires an x86_64 server"; exit 1; }; command -v curl; command -v sha256sum; command -v tar; command -v xz; command -v rsync; command -v systemctl; if [ "$(id -u)" != 0 ]; then sudo -n true; fi'
+          ssh "${opts[@]}" "$target" "umask 077; mkdir -p '$stage'"
+          uploaded=0
+          for attempt in 1 2 3; do
+            if timeout 15m rsync -az --timeout=120 --info=progress2 \
+              -e "$rsync_ssh" app.tar.gz app.tar.gz.sha256 deploy/deploy.sh "$target:$stage/"; then
+              uploaded=1
+              break
+            fi
+            echo "Upload attempt $attempt failed; retrying..."
+          done
+          test "$uploaded" = 1 || { echo '::error::Upload failed'; exit 1; }
+          ssh "${opts[@]}" "$target" "bash '$stage/deploy.sh' '$stage' '$APP_DIR'"
+
+      - name: Remove local deployment credentials
+        if: always()
+        run: rm -f "$HOME/.ssh/deploy_key" app.tar.gz app.tar.gz.sha256
