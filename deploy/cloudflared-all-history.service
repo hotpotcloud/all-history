@@ -1,0 +1,26 @@
+# Cloudflare Quick Tunnel · 全史库前端（免备案 HTTPS）
+#
+# 安装：
+#   cp deploy/cloudflared-all-history.service /etc/systemd/system/
+#   systemctl daemon-reload && systemctl enable --now cloudflared-all-history
+#
+# 查看分配到的公网地址（每次重启会变）：
+#   journalctl -u cloudflared-all-history -o cat | grep -oE 'https://[a-z0-9-]+\.trycloudflare\.com' | tail -1
+#
+# 说明：quick tunnel 只反代本机 6166（nginx），不需要开放入站端口，也不需要备案；
+# 但地址是临时的，服务重启/机器重启后会变。要固定域名请改用命名隧道 + 自己的域名。
+[Unit]
+Description=Cloudflare quick tunnel for All History (frontend 6166)
+After=network-online.target
+Wants=network-online.target
+
+[Service]
+Type=simple
+ExecStart=/usr/local/bin/cloudflared tunnel --no-autoupdate --url http://127.0.0.1:6166
+Restart=always
+RestartSec=5
+StandardOutput=journal
+StandardError=journal
+
+[Install]
+WantedBy=multi-user.target

@@ -252,3 +252,31 @@ sqlite3 /opt/all-history/data/ershisi.db ".backup '/backup/ershisi-$(date +%F).d
 | 境外服务器 | 迁移成本 | 免备案，但需换机器 |
 
 其他免费方案：DuckDNS（`xxx.duckdns.org`，需账号 token 更新 A 记录）、eu.org（免费二级域名，人工审核较慢）。Freenom 的免费顶级域名现已停止发放。
+
+## 13. Cloudflare Tunnel（免备案 HTTPS）
+
+当没有备案域名、又不想暴露入站端口时，用 Cloudflare Quick Tunnel 从服务器主动外连，给站点一个免费的 `https://*.trycloudflare.com` 地址。它只反代本机 `127.0.0.1:6166`，**不依赖安全组、也不需要备案**。
+
+安装与启动（`cloudflared` 二进制从 GitHub Releases 获取；国内服务器直连 GitHub 可能很慢，可先在本机下载 `cloudflared-linux-amd64` 再 `scp` 上传）：
+
+```bash
+install -m 755 cloudflared-linux-amd64 /usr/local/bin/cloudflared
+cloudflared --version
+
+cp deploy/cloudflared-all-history.service /etc/systemd/system/
+systemctl daemon-reload
+systemctl enable --now cloudflared-all-history
+```
+
+取当前公网地址：
+
+```bash
+journalctl -u cloudflared-all-history -o cat \
+  | grep -oE 'https://[a-z0-9-]+\.trycloudflare\.com' | tail -1
+```
+
+注意：
+
+- quick tunnel 地址**每次重启/重连都会变**，只适合临时演示或个人自用。
+- 想要固定域名，用命名隧道：`cloudflared tunnel login` → `create` → `route dns <name> <host>`，域名需托管在 Cloudflare（域名本身要花钱，但走 Cloudflare 无需备案）。
+- 隧道已注册但本地打不开时，先确认 DNS 能解析 `*.trycloudflare.com`；部分大陆网络会污染该域名，可换 DNS 或改用国内内网穿透服务。
