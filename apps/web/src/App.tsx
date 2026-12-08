@@ -6,6 +6,8 @@ import { Outlet, Route, Routes, useLocation } from 'react-router-dom';
 import { useQuery } from '@tanstack/react-query';
 import { api } from '@/lib/api';
 import { TopBar } from '@/components/TopBar';
+import { MobileTabBar } from '@/components/MobileTabBar';
+import { cn } from '@/lib/utils';
 import Shelf from '@/routes/Shelf';
 import BookPage from '@/routes/BookPage';
 import Reader from '@/routes/Reader';
@@ -27,9 +29,13 @@ function Shell() {
     <div className="min-h-screen">
       {!isReader && <TopBar stats={data?.stats} />}
       {/* 阅读器自带滚动容器，不做位移过渡，避免与滚动位置打架 */}
-      <div key={isReader ? 'reader' : pathname} className="animate-page">
+      <div
+        key={isReader ? 'reader' : pathname}
+        className={cn('animate-page', !isReader && 'pb-[calc(76px_+_env(safe-area-inset-bottom))] md:pb-0')}
+      >
         <Outlet />
       </div>
+      {!isReader && <MobileTabBar />}
     </div>
   );
 }

@@ -1,8 +1,8 @@
 /** 顶栏：品牌 + 导航 + 检索浮层（展开有动效，⌘K 唤起） */
-import { Link, NavLink, useLocation, useNavigate } from 'react-router-dom';
+import { Link, NavLink, useNavigate } from 'react-router-dom';
 import { useEffect, useRef, useState } from 'react';
 import { AnimatePresence, motion } from 'framer-motion';
-import { Search, BookOpen, PenLine, Info, Menu, X } from 'lucide-react';
+import { Search, BookOpen, PenLine, Info } from 'lucide-react';
 import { fmtNum, type Stats } from '@all-history/shared';
 import { DUR, EASE, expand, tapScale } from '@/lib/motion';
 import { cn } from '@/lib/utils';
@@ -15,16 +15,9 @@ const NAV = [
 
 export function TopBar({ stats }: { stats?: Stats }) {
   const nav = useNavigate();
-  const { pathname } = useLocation();
   const [q, setQ] = useState('');
   const [open, setOpen] = useState(false);
-  const [menuOpen, setMenuOpen] = useState(false);
   const box = useRef<HTMLInputElement>(null);
-
-  /** 切页后收起移动端菜单 */
-  useEffect(() => {
-    setMenuOpen(false);
-  }, [pathname]);
 
   useEffect(() => {
     const onKey = (e: KeyboardEvent) => {
@@ -108,16 +101,6 @@ export function TopBar({ stats }: { stats?: Stats }) {
             <kbd className="hidden rounded-sm bg-paper/10 px-1 text-[9px] text-paper-mute lg:inline">⌘K</kbd>
           </motion.button>
 
-          <motion.button
-            whileTap={tapScale}
-            onClick={() => setMenuOpen((v) => !v)}
-            aria-label={menuOpen ? '收起菜单' : '打开菜单'}
-            aria-expanded={menuOpen}
-            className="grid h-8 w-8 place-items-center text-paper-dim transition-colors hover:text-paper-hi md:hidden"
-          >
-            {menuOpen ? <X className="h-4 w-4" /> : <Menu className="h-4 w-4" />}
-          </motion.button>
-
           {stats && (
             <div className="hidden items-baseline gap-3 font-sans text-[10px] tracking-[.12em] text-paper-mute lg:flex">
               <span>
@@ -130,45 +113,6 @@ export function TopBar({ stats }: { stats?: Stats }) {
           )}
         </div>
       </div>
-
-      {/* 移动端导航：桌面导航在窄屏隐藏，这里补上 */}
-      <AnimatePresence initial={false}>
-        {menuOpen && (
-          <motion.nav
-            key="mobile-nav"
-            variants={expand}
-            initial="initial"
-            animate="animate"
-            exit="exit"
-            className="overflow-hidden border-t border-line-p bg-indigo-deep/95 md:hidden"
-          >
-            <div className="mx-auto max-w-[1400px] px-3 py-1">
-              {NAV.map(({ to, label, icon: Icon }) => (
-                <NavLink
-                  key={to}
-                  to={to}
-                  end={to === '/'}
-                  onClick={() => setMenuOpen(false)}
-                  className={({ isActive }) =>
-                    cn(
-                      'flex items-center gap-3 px-2 py-3 font-sans text-[13px] tracking-[.14em] transition-colors',
-                      isActive ? 'text-paper-hi' : 'text-paper-dim hover:text-paper-hi'
-                    )
-                  }
-                >
-                  {({ isActive }) => (
-                    <>
-                      <Icon className="h-4 w-4" />
-                      {label}
-                      {isActive && <span className="ml-auto h-1 w-1 rounded-full bg-zhu-lit" />}
-                    </>
-                  )}
-                </NavLink>
-              ))}
-            </div>
-          </motion.nav>
-        )}
-      </AnimatePresence>
 
       <AnimatePresence initial={false}>
         {open && (

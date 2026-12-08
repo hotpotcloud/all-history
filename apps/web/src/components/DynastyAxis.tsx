@@ -36,7 +36,7 @@ export function DynastyAxis({ books, active, onPick }: Props) {
         </button>
       </div>
 
-      <div className="-mx-1 overflow-x-auto pb-1">
+      <div className="no-scrollbar -mx-1 overflow-x-auto pb-1">
         <div className="flex min-w-max items-end gap-0 px-1">
           {DYNAXIS.map(([label], i) => {
             const n = counts.get(label) ?? 0;

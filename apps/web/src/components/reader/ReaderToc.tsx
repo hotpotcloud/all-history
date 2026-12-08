@@ -36,7 +36,7 @@ export function ReaderToc({ book, cur, open, onOpenChange, onGo }: Props) {
           />
         </div>
 
-        <div className="h-[calc(100%-96px)] overflow-y-auto px-2 py-2">
+        <div className="h-[calc(100%_-_96px)] overflow-y-auto px-2 py-2">
           {shown.map((j) => {
             const on = j.no === cur;
             const t = shortTitle(j.title, book.name);

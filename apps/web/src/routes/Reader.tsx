@@ -1,4 +1,4 @@
-/** 阅读器：竖排为默认，版式偏好写入本地并跨卷保持 */
+/** 阅读器：横排为默认，版式偏好写入本地并跨卷保持 */
 import { useCallback, useEffect, useMemo, useState } from 'react';
 import { Link, useNavigate, useParams } from 'react-router-dom';
 import { useQuery } from '@tanstack/react-query';

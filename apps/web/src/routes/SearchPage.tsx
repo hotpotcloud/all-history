@@ -6,6 +6,8 @@ import { Search as SearchIcon } from 'lucide-react';
 import { api } from '@/lib/api';
 import { SEARCH } from '@/lib/constants';
 
+const SUGGEST = ['王安石', '赤壁', '贞观', '长平', '司马迁', '玄武门'];
+
 function Mark({ text, q }: { text: string; q: string }) {
   const parts = text.split(q);
   return (
@@ -63,6 +65,26 @@ export default function SearchPage() {
         {data && <span>{hits.length} 条 · {data.took} ms</span>}
         {isFetching && <span>检索中…</span>}
       </div>
+
+      {!q && (
+        <div className="mt-8">
+          <p className="font-sans text-[10px] tracking-[.24em] text-paper-mute">试试这些</p>
+          <div className="mt-3 flex flex-wrap gap-2">
+            {SUGGEST.map((s) => (
+              <button
+                key={s}
+                onClick={() => {
+                  setInput(s);
+                  nav(`/search?q=${encodeURIComponent(s)}`);
+                }}
+                className="border border-line-p px-3 py-1.5 font-serif text-[12.5px] text-paper/75 transition-colors hover:border-paper/40 hover:text-paper-hi"
+              >
+                {s}
+              </button>
+            ))}
+          </div>
+        </div>
+      )}
 
       <div className="mt-6 divide-y divide-line-p/60">
         {hits.map((h, i) => (

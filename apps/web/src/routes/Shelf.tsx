@@ -1,9 +1,9 @@
 /** 书架首页：卷首 + 朝代轴 + 函目 + 书墙 */
 import { useCallback, useMemo } from 'react';
 import { useQuery } from '@tanstack/react-query';
-import { Link, useLocation, useSearchParams } from 'react-router-dom';
+import { Link, useLocation, useNavigate, useSearchParams } from 'react-router-dom';
 import { motion } from 'framer-motion';
-import { ArrowRight, CornerDownRight, Library } from 'lucide-react';
+import { ArrowRight, CornerDownRight, Library, Shuffle } from 'lucide-react';
 import { CAT_ORDER, DYNAXIS, fmtNum, spanOf, type Book, type Cat } from '@all-history/shared';
 import { api } from '@/lib/api';
 import { TOTAL_JUAN } from '@/lib/constants';
@@ -25,6 +25,7 @@ const rise = (delay: number) => ({
 export default function Shelf() {
   const { data, isLoading, error } = useQuery({ queryKey: ['books'], queryFn: api.books });
   const loc = useLocation();
+  const nav = useNavigate();
   const [sp, setSp] = useSearchParams();
   /** 朝代筛选写进 URL：从书页返回时筛选状态与滚动位置一起回来 */
   const dyn = sp.get('dyn');
@@ -66,6 +67,13 @@ export default function Shelf() {
   }, [hit]);
 
   const cases = CAT_ORDER.filter((c) => (byCat.get(c)?.length ?? 0) > 0);
+
+  /** 随手一册：从当前筛选结果里随机抽一部，给浏览加点意外 */
+  const pickRandom = useCallback(() => {
+    if (!hit.length) return;
+    const b = hit[Math.floor(Math.random() * hit.length)];
+    nav(`/book/${b.slug}`);
+  }, [hit, nav]);
 
   return (
     <div className="mx-auto max-w-[1400px] px-5">
@@ -127,6 +135,18 @@ export default function Shelf() {
                 </Link>
               </motion.div>
             )}
+
+            <motion.button
+              type="button"
+              onClick={pickRandom}
+              whileHover={{ y: -2 }}
+              whileTap={tapScale}
+              transition={springSoft}
+              className="inline-flex items-center gap-2 border border-line-p px-4 py-2.5 font-sans text-[11.5px] tracking-[.1em] text-paper/75 transition-colors hover:border-paper/40 hover:text-paper-hi"
+            >
+              <Shuffle className="h-3.5 w-3.5 text-zhu-lit" />
+              随手一册
+            </motion.button>
           </motion.div>
         </div>
 
@@ -159,9 +179,9 @@ export default function Shelf() {
         <DynastyAxis books={books} active={dyn} onPick={setDyn} />
       </div>
 
-      {/* ── 函目 ── */}
-      <div className="flex flex-wrap items-center gap-x-1.5 gap-y-2 py-5">
-        <Library className="mr-1 h-3.5 w-3.5 text-paper-mute" />
+      {/* ── 函目：手机横向滑动，桌面换行 ── */}
+      <div className="no-scrollbar -mx-5 flex items-center gap-1.5 overflow-x-auto px-5 py-5 md:mx-0 md:flex-wrap md:overflow-visible md:px-0">
+        <Library className="mr-1 h-3.5 w-3.5 shrink-0 text-paper-mute" />
         {CAT_ORDER.map((c) => {
           const n = byCat.get(c)?.length ?? 0;
           if (!n) return null;
@@ -172,7 +192,7 @@ export default function Shelf() {
               whileHover={{ y: -2 }}
               whileTap={tapScale}
               transition={springSoft}
-              className="group flex items-baseline gap-1.5 px-2 py-1 transition-colors hover:bg-paper/[.07]"
+              className="group flex shrink-0 items-baseline gap-1.5 whitespace-nowrap px-2 py-1 transition-colors hover:bg-paper/[.07]"
             >
               <span className="font-kai text-[13px] tracking-[.12em] text-paper/80 group-hover:text-paper-hi">
                 {c}

@@ -5,9 +5,8 @@ import { READER, STORAGE_KEY, type AnnoKey, type PaperKey } from '@/lib/constant
 
 export type Layout = 'v' | 'h'; // v 竖排 / h 横排
 
-/** 首次访问的默认版式：手机横排更好读，桌面保持竖排；手动切换后会持久化覆盖 */
-const initialLayout: Layout =
-  typeof window !== 'undefined' && window.matchMedia('(max-width: 767px)').matches ? 'h' : 'v';
+/** 默认横排；用户手动切换后按偏好持久化覆盖 */
+const initialLayout: Layout = 'h';
 
 export interface Annotation {
   id: string;
@@ -108,7 +107,13 @@ export const usePrefs = create<PrefsState>()(
     }),
     {
       name: STORAGE_KEY,
-      version: 2,
+      version: 3,
+      /** v3：默认版式改为横排，存量用户一次性重置为横排（批注/书签/位置保留） */
+      migrate: (persisted, version) => {
+        const s = persisted as Partial<PrefsState>;
+        if (version < 3) s.layout = 'h';
+        return s as PrefsState;
+      },
       partialize: (s) => ({
         layout: s.layout,
         colSize: s.colSize,

@@ -12,7 +12,7 @@ interface Props {
 
 export function ReaderNav({ prev, next, bookName, onGo, onToc }: Props) {
   return (
-    <div className="border-t border-ink/12 bg-paper-lo/40 px-3 py-2.5 pb-[calc(0.625rem+env(safe-area-inset-bottom))] sm:px-8 sm:py-5">
+    <div className="border-t border-ink/12 bg-paper-lo/40 px-3 py-2.5 pb-[calc(0.625rem_+_env(safe-area-inset-bottom))] sm:px-8 sm:py-5">
       <div className="flex items-stretch gap-2">
         <button
           disabled={!prev}

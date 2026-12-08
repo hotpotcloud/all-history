@@ -46,7 +46,7 @@ export function NoteDrawer(p: Props) {
   return (
     <Dialog open={p.open} onOpenChange={p.onOpenChange}>
       <DialogContent title="批注 · 书签" side="right">
-        <Tabs.Root defaultValue={p.draft ? 'note' : 'anno'} className="flex h-[calc(100%-57px)] flex-col">
+        <Tabs.Root defaultValue={p.draft ? 'note' : 'anno'} className="flex h-[calc(100%_-_57px)] flex-col">
           <Tabs.List className="flex shrink-0 gap-1 border-b border-ink/10 px-4">
             {[
               ['note', '写批注', PenLine],

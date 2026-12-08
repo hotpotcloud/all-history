@@ -57,7 +57,7 @@
 }
 
 @layer components {
-  /* 竖排：刻本阅读的默认节奏 */
+  /* 竖排：刻本阅读的节奏（可选，非默认） */
   .vertical {
     writing-mode: vertical-rl;
     text-orientation: upright;
@@ -114,5 +114,16 @@
     to {
       opacity: 1;
     }
+  }
+}
+
+@layer utilities {
+  /* 移动端横滑条：隐藏滚动条，保留滚动 */
+  .no-scrollbar {
+    -ms-overflow-style: none;
+    scrollbar-width: none;
+  }
+  .no-scrollbar::-webkit-scrollbar {
+    display: none;
   }
 }
