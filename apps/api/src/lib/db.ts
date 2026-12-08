@@ -12,6 +12,7 @@ export function open(): DB {
   db.exec(`
     PRAGMA journal_mode = WAL;
     PRAGMA synchronous = NORMAL;
+    PRAGMA busy_timeout = 5000;
 
     CREATE TABLE IF NOT EXISTS books (
       slug TEXT PRIMARY KEY, name TEXT NOT NULL, author TEXT, era TEXT, juan_total INTEGER
