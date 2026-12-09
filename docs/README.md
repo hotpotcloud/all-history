@@ -13,7 +13,9 @@
 | [api.md](./api.md) | 每个接口的请求/响应/错误码与兼容说明 | 要接前端或写脚本 |
 | [catalog.md](./catalog.md) | 书从哪来、怎么加书、怎么接新源站、扩书检查清单 | **要扩书目时先看这份** |
 | [deploy.md](./deploy.md) | 构建、数据准备、systemd、Nginx、Docker、备份、排错 | 要上线 |
-| [iteration-v2.md](./iteration-v2.md) | 现状体检、外部标杆、三条体验主线、P0/P1/P2 需求清单、验收口径 | **要排下一版做什么时先看这份** |
+| [requirements-v2.md](./requirements-v2.md) | REQ-001~029 需求清单：编号、中文名、验收、成本、优先级 | **排期或接需求先看这份** |
+| [design-v2.md](./design-v2.md) | 按 REQ 编号对应的交互流程、组件归属、接口与表结构 | 动手实现前看 |
+| [tasks-v2.md](./tasks-v2.md) | 按 REQ 拆的任务卡：改动文件、依赖、完成标准、估时 | 领任务时看 |
 
 ## 一分钟跑起来
 

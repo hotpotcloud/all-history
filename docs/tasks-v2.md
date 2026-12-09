@@ -1,0 +1,97 @@
+# 任务拆分 v2（对应 REQ-001 ~ REQ-029）
+
+任务 ID 规则：`T-需求号-序号`。同一 REQ 的任务有先后依赖时串行，无依赖可并行。
+估时以"熟悉本仓库"为前提，单位天。
+
+## 批次 A · 第一批（2 周，P0）
+
+### 轨道 1：阅读连续性
+
+| 任务 | REQ | 内容 | 改动 | 依赖 | 完成标准 | 估时 |
+| --- | --- | --- | --- | --- | --- | --- |
+| T-006-1 | REQ-006 | 段落 `id` 与 hash 定位 | `reader/ReaderText.tsx`、`hooks/useHashJump.ts` | — | 刷新后仍在同段；越界回落并提示 | 0.5 |
+| T-002-1 | REQ-002 | 小地图静态绘制 | `reader/MiniMap.tsx` | T-006-1 | 比例与段数一致，不遮挡正文 | 1 |
+| T-002-2 | REQ-002 | 小地图拖拽定位 | `reader/MiniMap.tsx`、`hooks/useReaderPos.ts` | T-002-1 | 落点误差 ≤1 段 | 1 |
+| T-003-1 | REQ-003 | 键位注册与快捷键浮层 | `hooks/useReaderKeys.ts`、`ui/KeySheet.tsx` | — | 输入框内不触发 | 1 |
+| T-005-1 | REQ-005 | 进度记录（`pos.max`） | `stores/prefs.ts`、`Reader.tsx` | — | 来回滚动不虚增 | 0.5 |
+| T-005-2 | REQ-005 | 进度环组件 | `reader/ProgressRing.tsx` | T-005-1 | 本卷/全书两级信息 | 0.5 |
+| T-004-1 | REQ-004 | 选区浮层与引文格式 | `reader/SelectionMenu.tsx` | — | 竖排偏移正确 | 1 |
+| T-001-1 | REQ-001 | 命令注册表 | `lib/commands.ts` | T-003-1 | 动作可被检索并执行 | 0.5 |
+| T-001-2 | REQ-001 | 面板 UI 与三路合并 | `ui/CommandPalette.tsx` | T-001-1 | 输入"宋"三组结果齐全 | 1.5 |
+
+### 轨道 2：语言（简繁）
+
+| 任务 | REQ | 内容 | 改动 | 依赖 | 完成标准 | 估时 |
+| --- | --- | --- | --- | --- | --- | --- |
+| T-012-1 | REQ-012 | 古籍用字表（20 组） | `data/script-overrides.json` | — | 皇后/后来/头发/太后 全对 | 0.5 |
+| T-011-1 | REQ-011 | 转换封装与按卷缓存 | `lib/script.ts` | T-012-1 | 3 万字 ≤100ms | 1 |
+| T-011-2 | REQ-011 | 切换按钮与 Alt 看原字 | `reader/ScriptToggle.tsx`、`ReaderToolbar.tsx` | T-011-1 | 批注锚点不错位 | 0.5 |
+
+### 轨道 3：听觉（先做 L1 可用版）
+
+| 任务 | REQ | 内容 | 改动 | 依赖 | 完成标准 | 估时 |
+| --- | --- | --- | --- | --- | --- | --- |
+| T-016-1 | REQ-016 | 句级切分与缓存 | `lib/tts/split.ts` | — | 超长句二次切分 | 0.5 |
+| T-016-2 | REQ-016 | 系统语音引擎 | `lib/tts/engine.ts` | T-016-1 | 连续播放不中断 | 1 |
+| T-016-3 | REQ-016 | 听读 UI：高亮 + 跟随滚动 | `reader/AudioBar.tsx`、`ReaderText.tsx` | T-016-2 | 用户手动滚动后 3s 内不抢滚动条 | 1.5 |
+| T-020-1 | REQ-020 | 断点续听 | `stores/prefs.ts`、`Shelf.tsx` | T-016-2 | 重开浏览器从原句续 | 0.5 |
+| T-019-1 | REQ-019 | Media Session | `lib/tts/engine.ts` | T-016-2 | 锁屏可暂停/跳段 | 0.5 |
+
+### 轨道 4：阅读器细节
+
+| 任务 | REQ | 内容 | 改动 | 依赖 | 完成标准 | 估时 |
+| --- | --- | --- | --- | --- | --- | --- |
+| T-009-1 | REQ-009 | 竖排列宽与行高解耦 | `lib/constants.ts`、`ReaderToolbar.tsx` | — | 22–34 字可调，跨卷保留 | 0.5 |
+| T-007-1 | REQ-007 | 工具栏隐退 | `ReaderToolbar.tsx`、`hooks/useAutoHide.ts` | — | 不影响正文点击 | 0.5 |
+| T-008-1 | REQ-008 | 全屏 | `hooks/useReaderKeys.ts` | T-003-1 | Esc 退出后位置不变 | 0.5 |
+| T-010-1 | REQ-010 | 纸色过渡 | `Reader.tsx`、`styles.css` | — | 无闪白 | 0.5 |
+
+**批次 A 出口条件**：typecheck/build 通过；首页到正文 ≤3 次点击；任意一卷 3 秒内定位到上次段落；选中文字 2 次操作拿到引文；朗读 3 万字不中断。
+
+## 批次 B · 第二批（第 3–4 周，P1）
+
+| 任务 | REQ | 内容 | 改动 | 依赖 | 完成标准 | 估时 |
+| --- | --- | --- | --- | --- | --- | --- |
+| T-017-1 | REQ-017 | 语音包抽象与列表 | `lib/tts/engine.ts`、`routes/AboutPage.tsx`（设置区） | T-016-2 | 试听、切换立即生效 | 1 |
+| T-017-2 | REQ-017 | Kokoro 本地加载 | `lib/tts/kokoro.ts` | T-017-1 | 离线可用；失败回落 L1 | 2 |
+| T-017-3 | REQ-017 | 自定义 HTTP 端点 | `lib/tts/engine.ts`、`api/routes/tts.ts` | T-017-1 | 保存前校验音频类型 | 1 |
+| T-018-1 | REQ-018 | 朗读词典与替换 | `lib/tts/dict.ts`、`data/polyphone.json` | T-016-2 | 标注后本卷读音正确 | 1 |
+| T-013-1 | REQ-013 | 词条点注最小版 | `api/scripts/build-glossary.ts`、`reader/Glossary.tsx` | — | 点词出卡，无把握不显示 | 2 |
+| T-014-1 | REQ-014 | `POST /api/explain` | `api/lib/explain.ts`、`api/routes/index.ts` | — | 20 段/次，串行 2 并发 | 2 |
+| T-015-1 | REQ-015 | 译文缓存表 | `api/lib/db.ts`、`api/scripts/migrate-v2.ts` | T-014-1 | 命中 ≤50ms | 0.5 |
+| T-014-2 | REQ-014 | 段译展示与全局开关 | `reader/TransBlock.tsx` | T-014-1 | 标注模型与日期 | 1 |
+| T-021-1 | REQ-021 | 人名倒排索引 | `api/scripts/build-persons.ts`、新表 | — | 跨书聚合正确 | 2 |
+| T-021-2 | REQ-021 | 人物志页面 | `routes/PersonPage.tsx` | T-021-1 | 首屏 ≤400ms | 1.5 |
+| T-022-1 | REQ-022 | 年号表与换算 | `data/era.json`、`lib/era.ts` | — | 常见年号正确，无把握不显示 | 1.5 |
+| T-023-1 | REQ-023 | 批注密度条 | `routes/NotesPage.tsx` | — | 100 条 ≤50ms | 1 |
+
+**批次 B 出口条件**：语音包可换可回落；简繁与白话可关；人物志与年号在 3 部书上抽样正确。
+
+## 批次 C · 后续（P2）
+
+| 任务 | REQ | 内容 | 估时 |
+| --- | --- | --- | --- |
+| T-024-1 | REQ-024 | 双栏对读与拖拽分栏 | 2 |
+| T-025-1 | REQ-025 | 批注导出 Markdown | 0.5 |
+| T-026-1 | REQ-026 | 移动端手势 | 2 |
+| T-027-1 | REQ-027 | 离线缓存 | 3 |
+| T-028-1 | REQ-028 | 翻页动效 | 2 |
+| T-029-1 | REQ-029 | CosyVoice2 服务 | 4 |
+
+## 依赖图（并行建议）
+
+```
+A: T-006 → T-002(1→2)      T-003 → T-001(1→2) → T-008
+   T-005(1→2)  T-004        T-012 → T-011(1→2)
+   T-016-1 → T-016-2 → {T-016-3, T-019, T-020}
+   T-009  T-007  T-010   ← 可独立并行
+B: T-014-1 → {T-015, T-014-2}
+   T-017-1 → {T-017-2, T-017-3}
+   T-021-1 → T-021-2
+```
+
+## 提交约定
+
+- 一个任务一个 commit，信息格式 `feat(REQ-016): 听读模式句级高亮与跟随`。
+- 每个批次结束打 tag：`v2.0-a`、`v2.0-b`。
+- 任务完成即勾掉本文件对应行（保留编号，不删行）。
