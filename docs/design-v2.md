@@ -112,7 +112,7 @@
 | --- | --- | --- | --- | --- | --- |
 | L1 | `speechSynthesis` 系统语音 | 浏览器 | 随系统 | 0 | 默认，零配置 |
 | L2 | Kokoro-82M（`onnxruntime-web`） | 首次下载模型 | Apache-2.0 | ~80–120MB | 离线、可换音色 |
-| L3 | 服务端代理（CosyVoice2 / MiniMax / 用户端点） | 服务器 | 逐包标注（Apache-2.0 或商用条款） | — | 音质上限、多角色 |
+| L3 | 服务端开源引擎（sherpa-onnx） | 服务器 CPU | Apache-2.0 | 模型 160–330MB | 音色多、可离线、无外部依赖 |
 
 - 接口：`interface VoicePack { id; label; engine: 'system'|'kokoro'|'http'; lang; gender?; sizeMb?; license; endpoint? }`。
 - 调度：`engine.speak(text, {rate, pitch, voiceId})` 返回 `Promise<void>` 与 `cancel()`；L2/L3 播放分段音频时预取下一句（提前 1 句）。
@@ -120,14 +120,40 @@
 - 自定义：设置页允许填 `endpoint` 与参数模板，试听通过才保存；保存前校验返回音频 `Content-Type`。
 - 许可展示：列表每项显示许可标签，`GPL` 类包与闭源部署冲突时给出警示文案。
 
-#### L3 接入协议（两条路，收敛到同一个 `/api/tts`）
+#### L3 引擎选型（只收免费开源，按"服务器 CPU、无显卡"过滤）
 
-1. **自建 CosyVoice2**：独立服务暴露 OpenAI 兼容 `POST /v1/audio/speech`，入参 `{ model, input, voice, speed }`，返回 `audio/mpeg`；Apache-2.0，需 GPU 或量化版 CPU，部署在 `apps/tts`。
-2. **商用 API（MiniMax 为例）**：`POST https://api.minimaxi.com/v1/t2a_v2`，头 `Authorization: Bearer <key>`，body `{ model: 'speech-2.8-hd', text, stream: true, voice_setting: { voice_id, speed, vol, pitch }, audio_setting: { format: 'mp3' } }`；流式响应逐行到，`data.audio` 为 **hex 字符串**，`Buffer.from(hex,'hex')` 拼接即 mp3 帧。以官方文档为准，若要求 `GroupId` 再补头。
+| 候选 | 许可 | 体积 | CPU 实时性 | 结论 |
+| --- | --- | --- | --- | --- |
+| Kokoro-82M v1.1-zh | Apache-2.0 | ~330MB | 第三方实测 RTF 0.33 | **主力**，100 个中文音色 |
+| vits-melo-tts-zh_en | MIT | 163MB | 树莓派 4B 四线程 RTF 2.5，x86 服务器约 0.3–0.6（推算，需压测） | 备用，音色单一但稳 |
+| matcha-icefall-zh-baker | Apache-2.0 | ~200MB | 与 VITS 同量级 | 备选，自带数字/日期规则 FST |
+| CosyVoice2 / 3 | Apache-2.0 | 0.5B | **必须 GPU**：RTX 5050 RTF 0.53、首声 5.4s；纯 CPU 在 benchmark 里直接判负 | 不作默认，有卡再挂 |
+| IndexTTS2 | Apache-2.0 但附"不得用于改进其他模型" | — | 需 GPU | 排除，许可不干净 |
+| Fish Speech | Research License / 部分 CC-BY-NC-SA | — | 需 GPU | 排除，非商用 |
+| MiniMax / 豆包 / 阿里云 | 商用按量计费 | — | — | 排除，与"免费开源"冲突 |
 
-后端按 `packId` 选适配器，统一转 `audio/mpeg` 回吐，前端只认一种 Content-Type；密钥取 `process.env.MINIMAX_API_KEY` 一类变量，缺省时 `voices` 返回 `ready:false`。
+推理后端统一用 sherpa-onnx（Apache-2.0，`sherpa-onnx-node` 直接跑）：不装 Python、不装 torch、不依赖显卡，vits / matcha / kokoro / zipvoice 换模型只换配置不换代码。这是选它而不是"每个模型写一套 Python 服务"的理由。
 
-**不直接用 `@mingxy/ocosay`**：它是 OpenCode 的 CLI 插件（靠 `plugins` 字段注册、`dist/plugin.js` 由宿主调用），播放依赖 `naudiodon`/PortAudio 本地音频栈；npm 描述写"豆包模式"、README 标题写 MiniMax，核实源码后实际调的是 MiniMax `t2a_v2`。浏览器没有 PortAudio，装它拿不到可用合成能力；能复用的只有上面那条 HTTP 协议，摘出来由后端代理即可。
+#### 真正难的不是模型，是文本前端
+
+模型只认字，古籍的坑全在喂进去之前：
+
+| 步骤 | 问题 | 处理 |
+| --- | --- | --- |
+| 繁→简 | 模型词表是简体，繁体直接喂会大量丢字 | 合成前先转简体，显示仍用原字 |
+| 异体归一 | 旣/既、敎/教、羣/群 不在词表 | 按表映射到常用字，否则读音乱 |
+| 多音字 | onnx 模型不接受拼音标注 | 替换为同音常用字（说→税、骑→记、阿房→婀旁），显示用原字 |
+| 断句 | 文言无标点处切错就是断错气口 | 按虚词（之乎者也矣焉哉）与结构切 |
+| 数字年号 | "熙宁三年"易读成"三 年" | 规则转写，或用 matcha 的 number/date FST |
+
+五步写成 `apps/api/src/lib/tts/frontend.ts` 纯函数管线：入参原文 + 词典，出参可直接合成的串。
+
+#### 缓存与队列（不做这层 CPU 会打满）
+
+- 缓存键 `sha1(normalizedText + packId + rate)`，落 `apps/api/data/cache/tts/{前两位}/{hash}.mp3`，SQLite 记 `(hash, pack, bytes, at)` 做索引。
+- 保留 30 天，超 2GB 按 LRU 清。
+- 推理串行排队，并发上限 `min(2, cpus/2)`；按句请求，不整卷预生成。
+- 启动时加载模型并合成一句预热，消掉首次 1–2s 冷启。
 
 ### REQ-018 朗读词典
 
@@ -155,7 +181,7 @@
 - 手势：`touchstart/move/end` 计算位移与方向，横向 >60px 且纵向 <40px 才判定滑动，卷末才触发下一卷。
 - 离线：Workbox `NetworkFirst` 缓存 `/api/books/*/juan/*`，`CacheStorage` 上限 200 卷；书架按 `caches.match` 显示已下载角标。
 - 翻页：仅横排桌面，`transform: rotateY` 局部纸角 + 可选音效；`prefers-reduced-motion` 时禁用。
-- 服务端语音：`apps/api/src/routes/tts.ts` 做代理与适配器（`cosyvoice` / `minimax`），CosyVoice2 独立部署在 `apps/tts`；前端只见 `/api/tts`。
+- 服务端语音：`apps/api/src/routes/tts.ts` 只做协议层，推理在 `apps/api/src/lib/tts/engine.ts`（sherpa-onnx）；模型路径由环境变量给出，缺模型时该包 `ready:false`。
 
 ## 4. 与既有约束的冲突处理
 
