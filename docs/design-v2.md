@@ -16,7 +16,8 @@
 | 扩展 `GET /api/search` | 加 `scope=all\|book\|juan\|para`、`limit`；返回项加 `bookName`、`juanTitle`，供命令面板分组 |
 | 新增 `GET /api/person/:name` | 返回 `{ name, total, books: [{ slug, name, count, hits: [{ juan, juanTitle, block, text }] }] }` |
 | 新增 `POST /api/explain` | 入参 `{ slug, juan, blocks: number[], model }`；返回 `{ items: [{ block, text, model, at }] }`；命中缓存直接返回 |
-| 新增 `GET /api/tts/voices` | 返回可用语音包元信息（含 `license`、`sizeMb`） |
+| 新增 `GET /api/tts/voices` | 返回可用语音包元信息（含 `license`、`sizeMb`、`ready`）；`ready=false` 的包前端置灰并显示 `reason` |
+| 新增 `POST /api/tts` | 服务端合成代理：入参 `{ packId, text, rate, pitch, voiceId }`，返回 `audio/mpeg` 流；密钥取环境变量，前端不接触；未配置返回 503 与原因 |
 | 新表 `person` / `mention` | `person(name, slug)`；`mention(person, book, juan, block, pos)`，建 `(name)` 与 `(book,juan)` 索引 |
 | 新表 `era` | `era(reign_title, start_year, end_year, note)`，人工校订，逐条标注出处 |
 | 新表 `translation` | `translation(book, juan, block, model, text, at)`，主键四列联合 |
@@ -111,13 +112,22 @@
 | --- | --- | --- | --- | --- | --- |
 | L1 | `speechSynthesis` 系统语音 | 浏览器 | 随系统 | 0 | 默认，零配置 |
 | L2 | Kokoro-82M（`onnxruntime-web`） | 首次下载模型 | Apache-2.0 | ~80–120MB | 离线、可换音色 |
-| L3 | 自建 HTTP TTS（CosyVoice2 / 用户端点） | 服务器 | 需逐包标注 | — | 音质上限、多角色 |
+| L3 | 服务端代理（CosyVoice2 / MiniMax / 用户端点） | 服务器 | 逐包标注（Apache-2.0 或商用条款） | — | 音质上限、多角色 |
 
 - 接口：`interface VoicePack { id; label; engine: 'system'|'kokoro'|'http'; lang; gender?; sizeMb?; license; endpoint? }`。
 - 调度：`engine.speak(text, {rate, pitch, voiceId})` 返回 `Promise<void>` 与 `cancel()`；L2/L3 播放分段音频时预取下一句（提前 1 句）。
 - 回落：L2 加载失败或无网 → 自动切 L1，顶部提示一次（可关闭，记住 7 天）。
 - 自定义：设置页允许填 `endpoint` 与参数模板，试听通过才保存；保存前校验返回音频 `Content-Type`。
 - 许可展示：列表每项显示许可标签，`GPL` 类包与闭源部署冲突时给出警示文案。
+
+#### L3 接入协议（两条路，收敛到同一个 `/api/tts`）
+
+1. **自建 CosyVoice2**：独立服务暴露 OpenAI 兼容 `POST /v1/audio/speech`，入参 `{ model, input, voice, speed }`，返回 `audio/mpeg`；Apache-2.0，需 GPU 或量化版 CPU，部署在 `apps/tts`。
+2. **商用 API（MiniMax 为例）**：`POST https://api.minimaxi.com/v1/t2a_v2`，头 `Authorization: Bearer <key>`，body `{ model: 'speech-2.8-hd', text, stream: true, voice_setting: { voice_id, speed, vol, pitch }, audio_setting: { format: 'mp3' } }`；流式响应逐行到，`data.audio` 为 **hex 字符串**，`Buffer.from(hex,'hex')` 拼接即 mp3 帧。以官方文档为准，若要求 `GroupId` 再补头。
+
+后端按 `packId` 选适配器，统一转 `audio/mpeg` 回吐，前端只认一种 Content-Type；密钥取 `process.env.MINIMAX_API_KEY` 一类变量，缺省时 `voices` 返回 `ready:false`。
+
+**不直接用 `@mingxy/ocosay`**：它是 OpenCode 的 CLI 插件（靠 `plugins` 字段注册、`dist/plugin.js` 由宿主调用），播放依赖 `naudiodon`/PortAudio 本地音频栈；npm 描述写"豆包模式"、README 标题写 MiniMax，核实源码后实际调的是 MiniMax `t2a_v2`。浏览器没有 PortAudio，装它拿不到可用合成能力；能复用的只有上面那条 HTTP 协议，摘出来由后端代理即可。
 
 ### REQ-018 朗读词典
 
@@ -145,7 +155,7 @@
 - 手势：`touchstart/move/end` 计算位移与方向，横向 >60px 且纵向 <40px 才判定滑动，卷末才触发下一卷。
 - 离线：Workbox `NetworkFirst` 缓存 `/api/books/*/juan/*`，`CacheStorage` 上限 200 卷；书架按 `caches.match` 显示已下载角标。
 - 翻页：仅横排桌面，`transform: rotateY` 局部纸角 + 可选音效；`prefers-reduced-motion` 时禁用。
-- 自建语音：独立 `apps/tts` 服务（Python + CosyVoice2），暴露 OpenAI 兼容 `/v1/audio/speech`，前端作为 L3 端点接入。
+- 服务端语音：`apps/api/src/routes/tts.ts` 做代理与适配器（`cosyvoice` / `minimax`），CosyVoice2 独立部署在 `apps/tts`；前端只见 `/api/tts`。
 
 ## 4. 与既有约束的冲突处理
 
