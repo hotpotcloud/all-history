@@ -65,7 +65,7 @@
 | REQ-026 | 移动端手势 | 左滑下一卷、长按选中、双击沉浸 | 手势与横滑不冲突 | M |
 | REQ-027 | 离线缓存 | Service Worker + IndexedDB 缓存已读卷，书架显示已下载标记 | 断网可读已缓存卷 | L |
 | REQ-028 | 翻页动效 | 横排翻页曲率与纸声（可关），仅桌面 | 可全局关闭且记住设置 | M |
-| REQ-029 | 服务端语音 | 后端 `POST /api/tts` 用 sherpa-onnx 进程内推理开源模型（Kokoro-zh 为主，VITS / Matcha 备用），不依赖外部 API 与 GPU；同句合成结果落盘缓存 | 单句 RTF ≤0.6；同句重播走缓存 ≤50ms；断网仍可听 | L |
+| REQ-029 | 服务端语音 | 后端 `POST /api/tts` 用 sherpa-onnx 进程内推理开源模型（Kokoro-zh 为主，VITS / Matcha 备用），纯 CPU；同句合成结果落盘缓存，热卷走预生成 | 单句 RTF ≤0.6；两路并发互不拖慢；同句重播走缓存 ≤50ms；断网仍可听 | L |
 
 ---
 
