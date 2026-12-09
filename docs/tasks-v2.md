@@ -54,7 +54,7 @@
 | --- | --- | --- | --- | --- | --- | --- |
 | T-017-1 | REQ-017 | 语音包抽象与列表 | `lib/tts/engine.ts`、`routes/AboutPage.tsx`（设置区） | T-016-2 | 试听、切换立即生效 | 1 |
 | T-017-2 | REQ-017 | Kokoro 本地加载 | `lib/tts/kokoro.ts` | T-017-1 | 离线可用；失败回落 L1 | 2 |
-| T-017-3 | REQ-017 | 服务端代理骨架 `POST /api/tts` + 自定义端点 | `api/routes/tts.ts`、`lib/tts/http.ts` | T-017-1 | 缺模型返回 503 且该包置灰；保存前校验音频类型 | 1.5 |
+| T-017-3 | REQ-017 | 语音包协议层 `POST /api/tts` + 自定义端点 | `api/routes/tts.ts`、`lib/tts/engine.ts` | T-017-1 | 缺模型返回 503 且该包置灰；保存前校验音频类型 | 1.5 |
 | T-018-1 | REQ-018 | 朗读词典与替换 | `lib/tts/dict.ts`、`data/polyphone.json` | T-016-2 | 标注后本卷读音正确 | 1 |
 | T-013-1 | REQ-013 | 词条点注最小版 | `api/scripts/build-glossary.ts`、`reader/Glossary.tsx` | — | 点词出卡，无把握不显示 | 2 |
 | T-014-1 | REQ-014 | `POST /api/explain` | `api/lib/explain.ts`、`api/routes/index.ts` | — | 20 段/次，串行 2 并发 | 2 |
@@ -76,7 +76,7 @@
 | T-026-1 | REQ-026 | 移动端手势 | 2 |
 | T-027-1 | REQ-027 | 离线缓存 | 3 |
 | T-028-1 | REQ-028 | 翻页动效 | 2 |
-| T-029-1 | REQ-029 | sherpa-onnx 接入：模型加载、启动预热、单句合成 | 1.5 |
+| T-029-1 | REQ-029 | sherpa-onnx 接入：模型扫描、加载、启动预热、单句合成 + `tts:bench` 压测脚本 | 2 |
 | T-029-2 | REQ-029 | 文本前端管线：繁简 / 异体 / 多音 / 断句 / 年号 | 2 |
 | T-029-3 | REQ-029 | 服务端共享缓存 + 并发队列与排队反馈 | 1.5 |
 | T-029-4 | REQ-029 | 废弃：CosyVoice2 接入（部署无 GPU，纯 CPU 不可实时） | — |
