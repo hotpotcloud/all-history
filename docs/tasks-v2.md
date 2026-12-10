@@ -88,18 +88,18 @@
 
 | 任务 | REQ | 内容 | 改动 | 依赖 | 完成标准 | 估时 |
 | --- | --- | --- | --- | --- | --- | --- |
-| T-030-1 | REQ-030 | 纸面颗粒与纸色混合 | `styles.css` | — | 正文对比度降 <2%；无可见色带 | 0.5 |
-| T-041-1 | REQ-041 | 光影令牌与统一投影 | `styles.css`、`Book3D.tsx` | — | 截图影向一致 | 0.5 |
-| T-031-1 | REQ-031 | 界面界行 | `reader/ReaderText.tsx`、`styles.css` | T-009-1 | 改字号后线的列对齐 | 1 |
+| T-030-1 ✅ | REQ-030 | 纸面颗粒与纸色混合 | `styles.css`、`lib/constants.ts` | — | 正文对比度降 <2%；无可见色带 | 0.5 |
+| T-041-1 ✅ | REQ-041 | 光影令牌与统一投影 | `lib/constants.ts`、`Book3D.tsx` | — | 截图影向一致 | 0.5 |
+| T-031-1 ✅ | REQ-031 | 界面界行 | `reader/ReaderText.tsx`、`styles.css` | T-009-1 | 改字号后线的列对齐 | 1 |
 | T-032-1 | REQ-032 | 标点挤压与避头尾 | `styles.css` | — | 标点占位减半 | 0.5 |
-| T-038-1 | REQ-038 | 卷进度语汇 | `CaseSection.tsx`、`Book3D.tsx` | — | 无 NaN，数字取自接口 | 0.5 |
+| T-038-1 ✅ | REQ-038 | 卷进度语汇 | `CaseSection.tsx`、`Book3D.tsx`、`reader/ReaderToolbar.tsx` | — | 无 NaN，数字取自接口 | 0.5 |
 | T-034-1 | REQ-034 | 书架到阅读的展开转场 | `Shelf.tsx`、`Reader.tsx`、`lib/motion.ts` | — | 任意位置无跳变 | 1.5 |
-| T-036-1 | REQ-036 | 聚焦模式 | `reader/ReaderText.tsx`、`hooks/useReaderKeys.ts` | T-003-1 | 退出后滚动位置不变 | 1 |
+| T-036-1 ✅ | REQ-036 | 聚焦模式 | `reader/ReaderText.tsx`、`styles.css` | — | 退出后滚动位置不变 | 1 |
 | T-035-1 | REQ-035 | 边缘翻页热区 | `reader/EdgeNav.tsx` | — | 有选区时不触发 | 1 |
 | T-033-1 | REQ-033 | 专名号 | `reader/ReaderText.tsx`、`lib/annotate.ts` | T-013-1 | 跨行断开，不压字 | 1 |
-| T-037-1 | REQ-037 | 首页书签带 | `components/BookmarkRibbon.tsx`、`Shelf.tsx` | — | 落点与离开时一致 | 0.5 |
+| T-037-1 ✅ | REQ-037 | 首页书签带 | `Book3D.tsx`、`CaseSection.tsx` | — | 落点与离开时一致 | 0.5 |
 | T-039-1 | REQ-039 | 句读朱点 | `reader/NoteDrawer.tsx`、`lib/annotate.ts` | — | 一屏 50 点不糊 | 1 |
-| T-040-1 | REQ-040 | 读完钤印 | `reader/JuanSeal.tsx` | — | 只出现一次，可关 | 0.5 |
+| T-040-1 ✅ | REQ-040 | 读完钤印 | `reader/JuanSeal.tsx`、`stores/prefs.ts` | — | 只出现一次，可关 | 0.5 |
 
 ## 依赖图（并行建议）
 

@@ -18,6 +18,8 @@
 | [design-ui.md](./design-ui.md) | REQ-030~041 界面精修：材质、版式、动效、语汇的具体做法 | 改视觉细节时看 |
 | [tasks-v2.md](./tasks-v2.md) | 按 REQ 拆的任务卡：改动文件、依赖、完成标准、估时 | 领任务时看 |
 
+界面效果图在 `docs/assets/`：`ui-reader.png`（竖排阅读器）、`ui-shelf.png`（书架）。它们是 `design-ui.md` 量值表的视觉基准，改版式先对照这两张。
+
 ## 一分钟跑起来
 
 ```bash
