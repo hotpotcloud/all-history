@@ -23,7 +23,12 @@ interface Geom {
   dir: 1 | -1;
 }
 
-export function usePaging(boxRef: RefObject<HTMLDivElement | null>, on: boolean) {
+export function usePaging(
+  boxRef: RefObject<HTMLDivElement | null>,
+  on: boolean,
+  /** 版式签名：字号/行高/纸宽一变，叶数与位置全部重算 */
+  layoutSig = ''
+) {
   const [view, setView] = useState({ page: 1, total: 1 });
   const pageRef = useRef(1);
   /** 往后翻时 scrollLeft 的符号：-1 = 起点在 max（Chrome/Edge/Safari），+1 = 起点在 0（负值系） */
@@ -153,7 +158,7 @@ export function usePaging(boxRef: RefObject<HTMLDivElement | null>, on: boolean)
       box.removeEventListener('wheel', onWheel);
       window.removeEventListener('keydown', onKey);
     };
-  }, [on, boxRef, go, measure, snap]);
+  }, [on, boxRef, go, measure, snap, layoutSig]);
 
   return { page: view.page, total: view.total, go, measure };
 }

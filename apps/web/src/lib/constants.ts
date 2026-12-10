@@ -78,22 +78,16 @@ export const LEAF_RULE: Record<PaperKey, string> = {
   cool: 'rgba(107,127,122,.15)'
 };
 
-/** 纸页量值：与 docs/assets/ui-reader.png 对齐，改这里即改版式 */
+/** 纸页量值：与 docs/assets/ui-page-turn.png 对齐，改这里即改版式 */
 export const PAGE = {
-  /** 竖排单列宽（px），也是界行周期 */
-  colW: 46,
-  /** 竖排起点侧（右缘）留白 */
-  padR: 52,
-  /** 收尾侧（左缘）留白 */
-  padL: 58,
-  /** 桌面端纸页最大宽度：8 列 + 两侧留白 */
-  maxW: 478,
   /** 纸页左右页边：正文列与纸缘之间的空白（不是正文内边距，否则页码会错列） */
   gutter: 28,
-  /** 每叶列数：窄屏 5、平板 7、桌面 9 —— 页宽必须是列宽的整数倍，翻页才不会切半列 */
-  colsWide: 9,
-  colsMid: 7,
-  colsNarrow: 5,
+  /** 纸宽占视口的比例，以及绝对上限：再宽就成满屏了，失去纸的感觉 */
+  availRatio: 0.88,
+  maxPaperW: 1160,
+  /** 每叶列数由「可用宽 ÷ 列宽」自动排，夹在这个区间 */
+  colsMin: 4,
+  colsMax: 30,
   /** 页脚钤印边长 */
   sealSize: 40
 } as const;

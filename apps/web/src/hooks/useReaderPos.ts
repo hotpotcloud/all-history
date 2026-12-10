@@ -29,14 +29,14 @@ export function firstVisible(box: HTMLElement, layout: Layout): number {
   return idx;
 }
 
-export function useReaderPos(key: string, layout: Layout, ready: boolean) {
+export function useReaderPos(key: string, layout: Layout, ready: boolean, layoutSig = '') {
   const boxRef = useRef<HTMLDivElement>(null);
   const bodyRef = useRef<HTMLDivElement>(null);
   const saved = usePrefs((s) => s.pos[key]);
   const setPos = usePrefs((s) => s.setPos);
   const timer = useRef<number | null>(null);
 
-  /** 数据到位后恢复到上次位置（含切换版式后重算） */
+  /** 数据到位后恢复到上次位置（含切换版式、改字号后重排） */
   useEffect(() => {
     if (!ready) return;
     const box = boxRef.current;
@@ -49,9 +49,9 @@ export function useReaderPos(key: string, layout: Layout, ready: boolean) {
       if (el) alignPara(box, el, layout, layout === 'v' ? 0 : 20);
     });
     return () => cancelAnimationFrame(raf);
-    // 只依赖数据就绪、卷、版式；不跟随 saved 变化，否则滚动时会被拽回
+    // 只依赖数据就绪、卷、版式与版式签名；不跟随 saved 变化，否则滚动时会被拽回
     // eslint-disable-next-line react-hooks/exhaustive-deps
-  }, [ready, key, layout]);
+  }, [ready, key, layout, layoutSig]);
 
   const onScroll = useCallback(() => {
     if (timer.current) window.clearTimeout(timer.current);

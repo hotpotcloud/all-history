@@ -28,8 +28,11 @@ export default function Reader() {
 
   const prefs = usePrefs();
   const vw = useViewportW();
-  /** 纸宽按列宽取整：每叶正好整数列，翻页不会切半列 */
-  const paperW = vPaperW(vColPx(prefs.colSize, prefs.lineHeight, mobile), vCols(vw));
+  /** 纸宽按列宽取整：每叶正好整数列，翻页不会切半列；列数随屏幕与字号自动排 */
+  const colPxNow = vColPx(prefs.colSize, prefs.lineHeight, mobile);
+  const paperW = vPaperW(colPxNow, vCols(vw, colPxNow));
+  /** 版式签名：字号、行高、纸宽任一变化，分页与位置都要重算 */
+  const layoutSig = `${prefs.colSize}-${prefs.lineHeight}-${paperW}`;
   const { setLayout, setColSize, setPaperTone, addAnnotation, removeAnnotation, addBookmark, removeBookmark, setLast } =
     prefs;
 
@@ -50,10 +53,10 @@ export default function Reader() {
   const next = idx >= 0 && idx < list.length - 1 ? list[idx + 1] : undefined;
 
   const key = `${slug}#${num}`;
-  const { boxRef, bodyRef, onScroll, jump } = useReaderPos(key, prefs.layout, Boolean(juanQ.data));
-  /** 竖排按叶翻：一屏 8 列即一叶，横排仍是连续滚动 */
+  const { boxRef, bodyRef, onScroll, jump } = useReaderPos(key, prefs.layout, Boolean(juanQ.data), layoutSig);
+  /** 竖排按叶翻，横排仍是连续滚动 */
   const verticalNow = prefs.layout === 'v';
-  const pg = usePaging(boxRef, verticalNow && Boolean(juanQ.data));
+  const pg = usePaging(boxRef, verticalNow && Boolean(juanQ.data), layoutSig);
 
   /** 进卷即记为「续读」，并校正无卷号的入口 */
   useEffect(() => {

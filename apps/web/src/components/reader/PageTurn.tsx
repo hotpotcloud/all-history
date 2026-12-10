@@ -18,8 +18,8 @@ export function PageTurn({ page, total, onTurn }: Props) {
         aria-label="下一叶"
         onClick={() => onTurn(1)}
         disabled={!multi || page >= total}
-        className="group absolute bottom-0 left-0 top-0 z-10 w-[9%] cursor-w-resize disabled:cursor-default"
-        style={{ paddingBottom: FOOT.h }}
+        className="group absolute bottom-0 left-0 top-0 z-10 cursor-w-resize disabled:cursor-default"
+        style={{ width: 'clamp(36px, 7%, 56px)', paddingBottom: FOOT.h }}
       >
         <ChevronLeft className="mx-auto h-5 w-5 text-paper-hi/0 transition-colors group-enabled:group-hover:text-paper-hi/45" />
       </button>
@@ -29,8 +29,8 @@ export function PageTurn({ page, total, onTurn }: Props) {
         aria-label="上一叶"
         onClick={() => onTurn(-1)}
         disabled={!multi || page <= 1}
-        className="group absolute bottom-0 right-0 top-0 z-10 w-[9%] cursor-e-resize disabled:cursor-default"
-        style={{ paddingBottom: FOOT.h }}
+        className="group absolute bottom-0 right-0 top-0 z-10 cursor-e-resize disabled:cursor-default"
+        style={{ width: 'clamp(36px, 7%, 56px)', paddingBottom: FOOT.h }}
       >
         <ChevronRight className="mx-auto h-5 w-5 text-paper-hi/0 transition-colors group-enabled:group-hover:text-paper-hi/45" />
       </button>
