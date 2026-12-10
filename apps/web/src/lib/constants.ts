@@ -47,6 +47,59 @@ export const READER = {
   toolbarH: 56
 } as const;
 
+/** 纸面颗粒（REQ-030）：内联 SVG 噪点，只铺正文与书架，不铺浮层 */
+export const GRAIN = {
+  /** 平铺边长，太大浪费显存，太小看得出重复 */
+  tile: 180,
+  baseFreq: 0.8,
+  octaves: 2,
+  /** 正文：刻本 / 素纸 / 青简，青简改 soft-light 避免发灰 */
+  ink: { warm: 0.06, plain: 0.04, cool: 0.05 },
+  /** 书架背景压得更淡，否则整屏在动 */
+  shelf: 0.035,
+  /** 青简混色模式 */
+  coolBlend: 'soft-light'
+} as const;
+
+/** 投影（REQ-041）：光源固定左上 135°，所有偏移为正，不允许反向阴影 */
+export const SHADOW = {
+  s1: '2px 3px 8px rgba(23,22,20,.18)',
+  s2: '4px 8px 20px rgba(23,22,20,.22)',
+  /** 深底书墙上的书：主影 + 接地影 */
+  book: '0 2px 3px rgba(0,0,0,.34), 2px 5px 14px rgba(0,0,0,.38)',
+  /** 摊开的一页纸：贴地 + 落影 */
+  page: '0 1px 2px rgba(0,0,0,.28), 3px 9px 26px rgba(0,0,0,.42)'
+} as const;
+
+/** 界行颜色随纸色（REQ-031），比墨线更淡一档，避免抢字 */
+export const LEAF_RULE: Record<PaperKey, string> = {
+  warm: 'rgba(138,106,74,.13)',
+  plain: 'rgba(184,166,142,.11)',
+  cool: 'rgba(107,127,122,.15)'
+};
+
+/** 纸页量值：与 docs/assets/ui-reader.png 对齐，改这里即改版式 */
+export const PAGE = {
+  /** 竖排单列宽（px），也是界行周期 */
+  colW: 46,
+  /** 竖排起点侧（右缘）留白 */
+  padR: 52,
+  /** 收尾侧（左缘）留白 */
+  padL: 58,
+  /** 桌面端纸页最大宽度：8 列 + 两侧留白 */
+  maxW: 478,
+  /** 页脚钤印边长 */
+  sealSize: 40
+} as const;
+
+/** 书签带：书封下缘垂出的朱色绸带（REQ-037） */
+export const RIBBON = {
+  w: 10,
+  h: 30,
+  /** 距书封右缘的距离，落在书口一侧 */
+  offsetRight: 26
+} as const;
+
 /** 批注四色：朱、赭、青、墨 */
 export const ANNO_COLORS = [
   { key: 'zhu', name: '朱', dot: '#9C2B22', bg: 'rgba(156,43,34,.20)' },
