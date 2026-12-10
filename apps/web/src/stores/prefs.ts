@@ -54,6 +54,8 @@ interface PrefsState {
   last: LastRead | null;
   /** 每卷的阅读锚点，键 `slug#no` → { b: 段序, o: 段内偏移 } */
   pos: Record<string, { b: number; o: number }>;
+  /** 已盖过钤印的卷，键 `slug#no`：同一卷只盖一次 */
+  stamped: Record<string, true>;
 
   setLayout: (l: Layout) => void;
   toggleLayout: () => void;
@@ -66,6 +68,7 @@ interface PrefsState {
   removeBookmark: (id: string) => void;
   setLast: (l: LastRead) => void;
   setPos: (key: string, b: number, o?: number) => void;
+  markStamped: (key: string) => void;
 }
 
 export const usePrefs = create<PrefsState>()(
@@ -79,6 +82,7 @@ export const usePrefs = create<PrefsState>()(
       bookmarks: [],
       last: null,
       pos: {},
+      stamped: {},
 
       setLayout: (layout) => set({ layout }),
       toggleLayout: () => set({ layout: get().layout === 'v' ? 'h' : 'v' }),
@@ -103,15 +107,17 @@ export const usePrefs = create<PrefsState>()(
       removeBookmark: (id) => set((s) => ({ bookmarks: s.bookmarks.filter((x) => x.id !== id) })),
 
       setLast: (last) => set({ last }),
-      setPos: (key, b, o = 0) => set((s) => ({ pos: { ...s.pos, [key]: { b, o } } }))
+      setPos: (key, b, o = 0) => set((s) => ({ pos: { ...s.pos, [key]: { b, o } } })),
+      markStamped: (key) => set((s) => (s.stamped[key] ? s : { stamped: { ...s.stamped, [key]: true } }))
     }),
     {
       name: STORAGE_KEY,
-      version: 3,
-      /** v3：默认版式改为横排，存量用户一次性重置为横排（批注/书签/位置保留） */
+      version: 4,
+      /** v3：默认版式改为横排；v4：加 stamped（钤印记录）。旧数据只补字段，不重置偏好 */
       migrate: (persisted, version) => {
         const s = persisted as Partial<PrefsState>;
         if (version < 3) s.layout = 'h';
+        if (!s.stamped) s.stamped = {};
         return s as PrefsState;
       },
       partialize: (s) => ({
@@ -122,7 +128,8 @@ export const usePrefs = create<PrefsState>()(
         annotations: s.annotations,
         bookmarks: s.bookmarks,
         last: s.last,
-        pos: s.pos
+        pos: s.pos,
+        stamped: s.stamped
       })
     }
   )

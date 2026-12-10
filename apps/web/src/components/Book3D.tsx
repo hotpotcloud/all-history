@@ -8,6 +8,7 @@ import { motion } from 'framer-motion';
 import type { Book } from '@all-history/shared';
 import { fmtNum } from '@all-history/shared';
 import { bookTip, bookVariants, springSoft, tapScale } from '@/lib/motion';
+import { RIBBON, SHADOW } from '@/lib/constants';
 import { cn } from '@/lib/utils';
 
 const clamp = (v: number, a: number, b: number) => Math.min(b, Math.max(a, v));
@@ -36,6 +37,8 @@ interface Props {
   onClick?: () => void;
   className?: string;
   showDone?: boolean;
+  /** 在读：书封下缘垂一条朱色书签带（REQ-037） */
+  ribbon?: boolean;
   /** 书墙内的序号，用于错峰进场 */
   index?: number;
 }
@@ -47,6 +50,7 @@ export const Book3D = memo(function Book3D({
   onClick,
   className,
   showDone,
+  ribbon = false,
   index = 0
 }: Props) {
   const d = thick(book.juan);
@@ -189,11 +193,19 @@ export const Book3D = memo(function Book3D({
             </div>
           </div>
 
+          {/* 卷数：暖棕比纯墨更耐看，数字加粗一档，小书也能认清（旧版深灰在缩放截图里糊成一片） */}
           <div
-            className="absolute bottom-2.5 left-2.5 font-sans text-[10px] font-medium"
-            style={{ color: 'rgba(23,22,20,.74)', letterSpacing: '0.06em' }}
+            className="absolute bottom-2.5 left-2.5 flex items-baseline gap-[3px] font-sans"
+            style={{ letterSpacing: '0.05em' }}
           >
-            {book.juan ? `${book.juan} 卷` : '存目'}
+            {book.juan ? (
+              <>
+                <b style={{ color: '#54452F', fontSize: 11, fontWeight: 600 }}>{book.juan}</b>
+                <span style={{ color: '#7A6851', fontSize: 10 }}>卷</span>
+              </>
+            ) : (
+              <span style={{ color: '#7A6851', fontSize: 10 }}>存目</span>
+            )}
           </div>
 
           {ratio > 0 && (
@@ -203,6 +215,24 @@ export const Book3D = memo(function Book3D({
             </div>
           )}
         </div>
+
+        {/* 书签带：只在在读那一本上垂出来，位置压住书口一侧 */}
+        {ribbon && (
+          <div
+            aria-hidden
+            className="pointer-events-none absolute z-[1]"
+            style={{
+              top: h - 4,
+              right: RIBBON.offsetRight,
+              width: RIBBON.w,
+              height: RIBBON.h,
+              background: '#9C2B22',
+              clipPath: 'polygon(0 0,100% 0,100% 100%,50% 76%,0 100%)',
+              boxShadow: SHADOW.s1,
+              opacity: 0.92
+            }}
+          />
+        )}
 
         {/* 阴影：贴在书下方，随抬升变淡（不参与布局） */}
         <div
@@ -225,8 +255,14 @@ export const Book3D = memo(function Book3D({
           <div className="truncate font-kai text-[12px] leading-tight text-paper-hi">{book.name}</div>
           <div className="mt-0.5 truncate font-sans text-[10px] leading-tight text-paper-dim">
             {book.author || '佚名'}
-            {showDone && book.done ? ` · ${fmtNum(book.chars)} 字` : ''}
           </div>
+          {/* 卷数语汇（REQ-038）：凡数字都来自接口，缺值就不出这一行 */}
+          {showDone && book.juan ? (
+            <div className="mt-0.5 truncate font-sans text-[10px] leading-tight text-paper-mute">
+              已录 {fmtNum(book.done ?? 0)} / {fmtNum(book.juan)} 卷
+              {book.chars ? ` · ${fmtNum(book.chars)} 字` : ''}
+            </div>
+          ) : null}
         </div>
       </motion.div>
     </motion.button>

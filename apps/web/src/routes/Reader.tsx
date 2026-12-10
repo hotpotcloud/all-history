@@ -1,14 +1,15 @@
 /** 阅读器：横排为默认，版式偏好写入本地并跨卷保持 */
-import { useCallback, useEffect, useMemo, useState } from 'react';
+import { useCallback, useEffect, useMemo, useState, type CSSProperties } from 'react';
 import { Link, useNavigate, useParams } from 'react-router-dom';
 import { useQuery } from '@tanstack/react-query';
 import { juanLabel, shortTitle } from '@all-history/shared';
 import { api } from '@/lib/api';
 import { usePrefs } from '@/stores/prefs';
-import { READER, PAPER_TONES } from '@/lib/constants';
+import { GRAIN, READER, PAPER_TONES } from '@/lib/constants';
 import { useReaderPos, firstVisible } from '@/hooks/useReaderPos';
 import { selectionAnchor } from '@/lib/annotate';
 import { ReaderText } from '@/components/reader/ReaderText';
+import { JuanSeal } from '@/components/reader/JuanSeal';
 import { ReaderToolbar } from '@/components/reader/ReaderToolbar';
 import { ReaderToc } from '@/components/reader/ReaderToc';
 import { ReaderNav } from '@/components/reader/ReaderNav';
@@ -124,14 +125,23 @@ export default function Reader() {
 
   const tone = prefs.paperTone;
   const paperBg = PAPER_TONES[tone].bg;
+  const grain = {
+    '--grain-op': GRAIN.ink[tone],
+    '--grain-blend': tone === 'cool' ? GRAIN.coolBlend : 'multiply'
+  } as CSSProperties;
 
   return (
-    <div className="flex h-screen flex-col overflow-hidden" style={{ background: paperBg, height: '100dvh' }}>
+    <div
+      className="paper-grain flex h-screen flex-col overflow-hidden"
+      style={{ background: paperBg, height: '100dvh', ...grain }}
+    >
       <ReaderToolbar
         slug={slug}
         bookName={detailQ.data?.name ?? '…'}
         juanTitle={juanQ.data ? `${juanLabel(num)} ${shortTitle(juanQ.data.title, detailQ.data?.name)}` : '载入中'}
         chars={juanQ.data?.chars ?? 0}
+        juanNo={num}
+        juanTotal={detailQ.data?.juanList.length ?? 0}
         layout={prefs.layout}
         colSize={prefs.colSize}
         paper={tone}
@@ -160,17 +170,21 @@ export default function Reader() {
           <p className="py-24 text-center font-serif text-[13px] text-ink/62">正在取这一卷……</p>
         )}
         {juanQ.data && (
-          <ReaderText
-            paras={juanQ.data.paras}
-            layout={prefs.layout}
-            colSize={prefs.colSize}
-            lineHeight={prefs.lineHeight}
-            paper={tone}
-            anns={anns}
-            bodyRef={bodyRef}
-            compact={mobile}
-            onPicked={() => undefined}
-          />
+          <>
+            <ReaderText
+              paras={juanQ.data.paras}
+              layout={prefs.layout}
+              colSize={prefs.colSize}
+              lineHeight={prefs.lineHeight}
+              paper={tone}
+              anns={anns}
+              bodyRef={bodyRef}
+              compact={mobile}
+              onPicked={() => undefined}
+            />
+            {/* 钤印只挂在横排的纵向滚动上：竖排是横向滚动，哨兵位置不稳定 */}
+            {prefs.layout === 'h' && <JuanSeal slug={slug} juan={num} />}
+          </>
         )}
       </div>
 

@@ -8,7 +8,16 @@ import { EASE } from '@/lib/motion';
 import { BOOK } from '@/lib/constants';
 import { MOBILE_QUERY, useMediaQuery } from '@/hooks/useMediaQuery';
 
-export function CaseSection({ cat, books }: { cat: Cat; books: Book[] }) {
+export function CaseSection({
+  cat,
+  books,
+  lastBook
+}: {
+  cat: Cat;
+  books: Book[];
+  /** 在读那本的 slug：书封下垂书签带 */
+  lastBook?: string;
+}) {
   const nav = useNavigate();
   const meta = CAT_META[cat];
   const mobile = useMediaQuery(MOBILE_QUERY);
@@ -50,6 +59,7 @@ export function CaseSection({ cat, books }: { cat: Cat; books: Book[] }) {
             h={mobile ? BOOK.mobileH : undefined}
             onClick={() => nav(`/book/${b.slug}`)}
             showDone
+            ribbon={b.slug === lastBook}
           />
         ))}
       </div>

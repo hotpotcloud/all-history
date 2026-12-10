@@ -1,12 +1,12 @@
 /** 书架首页：卷首 + 朝代轴 + 函目 + 书墙 */
-import { useCallback, useMemo } from 'react';
+import { useCallback, useMemo, type CSSProperties } from 'react';
 import { useQuery } from '@tanstack/react-query';
 import { Link, useLocation, useNavigate, useSearchParams } from 'react-router-dom';
 import { motion } from 'framer-motion';
 import { ArrowRight, CornerDownRight, Library, Shuffle } from 'lucide-react';
 import { CAT_ORDER, DYNAXIS, fmtNum, spanOf, type Book, type Cat } from '@all-history/shared';
 import { api } from '@/lib/api';
-import { TOTAL_JUAN } from '@/lib/constants';
+import { GRAIN, TOTAL_JUAN } from '@/lib/constants';
 import { DynastyAxis } from '@/components/DynastyAxis';
 import { CaseSection } from '@/components/CaseSection';
 import { Skeleton } from '@/components/ui/primitives';
@@ -76,7 +76,10 @@ export default function Shelf() {
   }, [hit, nav]);
 
   return (
-    <div className="mx-auto max-w-[1400px] px-5">
+    <div
+      className="paper-grain relative mx-auto max-w-[1400px] px-5"
+      style={{ '--grain-op': GRAIN.shelf, '--grain-blend': 'soft-light' } as CSSProperties}
+    >
       {/* ── 卷首 ── */}
       <section className="grid gap-8 py-8 sm:gap-10 sm:py-12 lg:grid-cols-[1fr_auto] lg:items-end lg:py-16">
         <div>
@@ -232,7 +235,7 @@ export default function Shelf() {
       {!isLoading && !error && (
         <div key={dyn ?? 'all'} className="space-y-10 pb-16 sm:space-y-14 sm:pb-20">
           {cases.map((c) => (
-            <CaseSection key={c} cat={c} books={byCat.get(c)!} />
+            <CaseSection key={c} cat={c} books={byCat.get(c)!} lastBook={last?.book} />
           ))}
           {!cases.length && (
             <p className="py-20 text-center font-kai text-[14px] tracking-[.2em] text-paper/72">

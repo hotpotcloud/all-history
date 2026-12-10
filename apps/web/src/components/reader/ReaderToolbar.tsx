@@ -9,6 +9,9 @@ interface Props {
   bookName: string;
   juanTitle: string;
   chars: number;
+  /** 本卷序号与全书卷数：卷 7 / 130（REQ-038） */
+  juanNo: number;
+  juanTotal: number;
   layout: 'v' | 'h';
   colSize: number;
   paper: PaperKey;
@@ -118,7 +121,11 @@ export function ReaderToolbar(p: Props) {
           )}
         </button>
 
-        <span className="ml-1 hidden font-sans text-[10px] tabular-nums text-ink/62 lg:inline">
+        <span className="ml-1 hidden font-sans text-[10px] tabular-nums tracking-[.04em] text-ink/55 sm:inline">
+          卷 {p.juanNo} / {p.juanTotal}
+        </span>
+
+        <span className="ml-2 hidden font-sans text-[10px] tabular-nums text-ink/55 lg:inline">
           {p.chars.toLocaleString('zh-CN')} 字
         </span>
       </div>
