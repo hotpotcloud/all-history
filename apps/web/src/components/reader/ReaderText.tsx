@@ -3,7 +3,8 @@
 import { memo, useCallback, useEffect, useState, type CSSProperties, type RefObject } from 'react';
 import type { Annotation } from '@/stores/prefs';
 import { slicePara } from '@/lib/annotate';
-import { GRAIN, LEAF_RULE, PAGE, PAPER_TONES, READER, type PaperKey } from '@/lib/constants';
+import { GRAIN, LEAF_RULE, PAPER_TONES, READER, type PaperKey } from '@/lib/constants';
+import { vFontSize } from '@/lib/typography';
 import { cn } from '@/lib/utils';
 
 interface Props {
@@ -35,9 +36,7 @@ export const ReaderText = memo(function ReaderText({
   const tone = PAPER_TONES[paper];
   const vertical = layout === 'v';
   const fontSize = vertical
-    ? compact
-      ? Math.min(colSize, READER.colMobileMax)
-      : colSize
+    ? vFontSize(colSize, compact)
     : Math.round((compact ? Math.min(colSize, 30) : colSize) * 0.62);
 
   /** 竖排列宽由字号 × 行高决定，界行的周期必须跟着它走，否则改字号就错列 */
@@ -74,8 +73,10 @@ export const ReaderText = memo(function ReaderText({
 
   const padStyle: CSSProperties = vertical
     ? {
-        paddingRight: compact ? 16 : PAGE.padR,
-        paddingLeft: compact ? 18 : PAGE.padL
+        // 竖排的左右页边由纸页容器给（PAGE.gutter），正文自己不留边，
+        // 否则每页宽度不是列宽的整数倍，翻页会切出半截字
+        paddingRight: 0,
+        paddingLeft: 0
       }
     : {};
 

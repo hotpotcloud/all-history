@@ -5,11 +5,15 @@ import { useQuery } from '@tanstack/react-query';
 import { juanLabel, shortTitle } from '@all-history/shared';
 import { api } from '@/lib/api';
 import { usePrefs } from '@/stores/prefs';
-import { GRAIN, READER, PAPER_TONES } from '@/lib/constants';
+import { GRAIN, READER, PAPER_TONES, SHADOW, PAGE } from '@/lib/constants';
+import { vColPx, vCols, vPaperW } from '@/lib/typography';
+import { useViewportW } from '@/hooks/useViewportW';
 import { useReaderPos, firstVisible } from '@/hooks/useReaderPos';
+import { usePaging } from '@/hooks/usePaging';
 import { selectionAnchor } from '@/lib/annotate';
 import { ReaderText } from '@/components/reader/ReaderText';
 import { JuanSeal } from '@/components/reader/JuanSeal';
+import { PageTurn } from '@/components/reader/PageTurn';
 import { ReaderToolbar } from '@/components/reader/ReaderToolbar';
 import { ReaderToc } from '@/components/reader/ReaderToc';
 import { ReaderNav } from '@/components/reader/ReaderNav';
@@ -23,6 +27,9 @@ export default function Reader() {
   const mobile = useMediaQuery(MOBILE_QUERY);
 
   const prefs = usePrefs();
+  const vw = useViewportW();
+  /** 纸宽按列宽取整：每叶正好整数列，翻页不会切半列 */
+  const paperW = vPaperW(vColPx(prefs.colSize, prefs.lineHeight, mobile), vCols(vw));
   const { setLayout, setColSize, setPaperTone, addAnnotation, removeAnnotation, addBookmark, removeBookmark, setLast } =
     prefs;
 
@@ -44,6 +51,9 @@ export default function Reader() {
 
   const key = `${slug}#${num}`;
   const { boxRef, bodyRef, onScroll, jump } = useReaderPos(key, prefs.layout, Boolean(juanQ.data));
+  /** 竖排按叶翻：一屏 8 列即一叶，横排仍是连续滚动 */
+  const verticalNow = prefs.layout === 'v';
+  const pg = usePaging(boxRef, verticalNow && Boolean(juanQ.data));
 
   /** 进卷即记为「续读」，并校正无卷号的入口 */
   useEffect(() => {
@@ -125,6 +135,7 @@ export default function Reader() {
 
   const tone = prefs.paperTone;
   const paperBg = PAPER_TONES[tone].bg;
+  const vertical = prefs.layout === 'v';
   const grain = {
     '--grain-op': GRAIN.ink[tone],
     '--grain-blend': tone === 'cool' ? GRAIN.coolBlend : 'multiply'
@@ -132,8 +143,8 @@ export default function Reader() {
 
   return (
     <div
-      className="paper-grain flex h-screen flex-col overflow-hidden"
-      style={{ background: paperBg, height: '100dvh', ...grain }}
+      className={vertical ? 'flex h-screen flex-col overflow-hidden' : 'paper-grain flex h-screen flex-col overflow-hidden'}
+      style={{ background: vertical ? '#0e1f2c' : paperBg, height: '100dvh', ...(vertical ? {} : grain) }}
     >
       <ReaderToolbar
         slug={slug}
@@ -156,36 +167,64 @@ export default function Reader() {
       />
 
       <div
-        ref={boxRef}
-        onScroll={onScroll}
-        onMouseUp={capture}
-        onTouchEnd={capture}
         className={
-          prefs.layout === 'v'
-            ? 'relative min-h-0 flex-1 overflow-x-auto overflow-y-hidden'
-            : 'min-h-0 flex-1 overflow-y-auto'
+          vertical
+            ? 'relative flex min-h-0 flex-1 justify-center py-3'
+            : 'min-h-0 flex-1'
         }
+        style={vertical ? { background: 'radial-gradient(120% 92% at 50% 0%,#193651 0%,#122435 58%,#0b1925 100%)' } : undefined}
       >
-        {juanQ.isLoading && (
-          <p className="py-24 text-center font-serif text-[13px] text-ink/62">正在取这一卷……</p>
-        )}
-        {juanQ.data && (
-          <>
-            <ReaderText
-              paras={juanQ.data.paras}
-              layout={prefs.layout}
-              colSize={prefs.colSize}
-              lineHeight={prefs.lineHeight}
-              paper={tone}
-              anns={anns}
-              bodyRef={bodyRef}
-              compact={mobile}
-              onPicked={() => undefined}
-            />
-            {/* 钤印只挂在横排的纵向滚动上：竖排是横向滚动，哨兵位置不稳定 */}
-            {prefs.layout === 'h' && <JuanSeal slug={slug} juan={num} />}
-          </>
-        )}
+        {/* 纸页 = 滚动正文 + 书脚步（竖排专用）。横排仍是整块纵向滚动 */}
+        <div
+          className={
+            vertical
+              ? 'paper-grain relative flex h-full flex-col overflow-hidden'
+              : 'h-full overflow-y-auto'
+          }
+          style={
+            vertical
+              ? {
+                  background: paperBg,
+                  boxShadow: SHADOW.page,
+                  width: paperW,
+                  paddingLeft: PAGE.gutter,
+                  paddingRight: PAGE.gutter,
+                  ...grain
+                }
+              : undefined
+          }
+        >
+          <div
+            ref={boxRef}
+            onScroll={onScroll}
+            onMouseUp={capture}
+            onTouchEnd={capture}
+            className={vertical ? 'min-h-0 flex-1 overflow-x-auto overflow-y-hidden' : 'h-full overflow-y-auto'}
+          >
+            {juanQ.isLoading && (
+              <p className="py-24 text-center font-serif text-[13px] text-ink/62">正在取这一卷……</p>
+            )}
+            {juanQ.data && (
+              <>
+                <ReaderText
+                  paras={juanQ.data.paras}
+                  layout={prefs.layout}
+                  colSize={prefs.colSize}
+                  lineHeight={prefs.lineHeight}
+                  paper={tone}
+                  anns={anns}
+                  bodyRef={bodyRef}
+                  compact={mobile}
+                  onPicked={() => undefined}
+                />
+                {/* 钤印只挂在横排的纵向滚动上：竖排是横向滚动，哨兵位置不稳定 */}
+                {!vertical && <JuanSeal slug={slug} juan={num} />}
+              </>
+            )}
+          </div>
+
+          {vertical && juanQ.data && <PageTurn page={pg.page} total={pg.total} onTurn={pg.go} />}
+        </div>
       </div>
 
       {juanQ.data && (

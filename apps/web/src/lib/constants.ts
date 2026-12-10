@@ -88,9 +88,18 @@ export const PAGE = {
   padL: 58,
   /** 桌面端纸页最大宽度：8 列 + 两侧留白 */
   maxW: 478,
+  /** 纸页左右页边：正文列与纸缘之间的空白（不是正文内边距，否则页码会错列） */
+  gutter: 28,
+  /** 每叶列数：窄屏 5、平板 7、桌面 9 —— 页宽必须是列宽的整数倍，翻页才不会切半列 */
+  colsWide: 9,
+  colsMid: 7,
+  colsNarrow: 5,
   /** 页脚钤印边长 */
   sealSize: 40
 } as const;
+
+/** 书脚：竖排纸页底部的页码带，高 34 即一行正文的呼吸 */
+export const FOOT = { h: 34 } as const;
 
 /** 书签带：书封下缘垂出的朱色绸带（REQ-037） */
 export const RIBBON = {

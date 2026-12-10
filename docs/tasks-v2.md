@@ -100,6 +100,9 @@
 | T-037-1 ✅ | REQ-037 | 首页书签带 | `Book3D.tsx`、`CaseSection.tsx` | — | 落点与离开时一致 | 0.5 |
 | T-039-1 | REQ-039 | 句读朱点 | `reader/NoteDrawer.tsx`、`lib/annotate.ts` | — | 一屏 50 点不糊 | 1 |
 | T-040-1 ✅ | REQ-040 | 读完钤印 | `reader/JuanSeal.tsx`、`stores/prefs.ts` | — | 只出现一次，可关 | 0.5 |
+| T-042-1 ✅ | REQ-042 | 分页内核：轴向探测、整叶位移、滚轮与键盘 | `hooks/usePaging.ts` | T-009-1 | 滚轮一下翻一叶且方向正确 | 1.5 |
+| T-042-2 ✅ | REQ-042 | 纸页整数列 + 书脚页码 + 左右热区 | `routes/Reader.tsx`、`reader/PageTurn.tsx`、`lib/typography.ts`、`hooks/useViewportW.ts` | T-042-1 | 翻页不切半截字 | 1 |
+| T-042-3 ✅ | REQ-042 | 整叶吸附与位置恢复 | `hooks/usePaging.ts`、`hooks/useReaderPos.ts` | T-042-2 | 从书目返回仍在同一叶 | 0.5 |
 
 ## 依赖图（并行建议）
 
@@ -116,6 +119,7 @@ C: T-017-3 → T-029-1 → {T-029-2, T-029-3}
 D: T-030/T-041/T-032/T-038 互不依赖，可同时开
    T-009-1 → T-031-1        T-003-1 → T-036-1
    T-013-1 → T-033-1        T-034/T-035/T-037/T-039/T-040 独立
+   T-009-1 → T-042-1 → T-042-2 → T-042-3
 ```
 
 ## 提交约定

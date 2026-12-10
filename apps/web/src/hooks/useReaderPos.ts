@@ -10,17 +10,21 @@ export function alignPara(box: HTMLElement, el: HTMLElement, layout: Layout, pad
   else box.scrollTop += r.top - c.top - pad;
 }
 
-/** 找出当前视口起点所在的段落序号 */
+/** 找出当前视口起点所在的段落序号：取起点侧仍在视口内的最后一段
+ *  竖排的段落从右往左排，起点侧的段落 rect.right 最大，所以要挑最大值而不是逐个覆盖 */
 export function firstVisible(box: HTMLElement, layout: Layout): number {
   const c = box.getBoundingClientRect();
+  const edge = layout === 'v' ? c.right : c.top;
   const paras = box.querySelectorAll<HTMLElement>('[data-para]');
   let idx = 0;
+  let lead = -Infinity;
   for (const p of paras) {
     const r = p.getBoundingClientRect();
     const at = layout === 'v' ? r.right : r.top;
-    const edge = layout === 'v' ? c.right : c.top;
-    if (at <= edge + 6) idx = Number(p.dataset.para);
-    else break;
+    if (at <= edge + 6 && at > lead) {
+      lead = at;
+      idx = Number(p.dataset.para);
+    }
   }
   return idx;
 }
@@ -41,7 +45,8 @@ export function useReaderPos(key: string, layout: Layout, ready: boolean) {
     const b = saved?.b ?? 0;
     const raf = requestAnimationFrame(() => {
       const el = body.querySelector<HTMLElement>(`[data-para="${b}"]`);
-      if (el) alignPara(box, el, layout);
+      // 竖排按叶翻，段落必须贴住起点侧，留白会让它落到下一叶
+      if (el) alignPara(box, el, layout, layout === 'v' ? 0 : 20);
     });
     return () => cancelAnimationFrame(raf);
     // 只依赖数据就绪、卷、版式；不跟随 saved 变化，否则滚动时会被拽回
