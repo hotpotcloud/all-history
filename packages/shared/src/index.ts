@@ -29,7 +29,7 @@ export const CAT_META: Record<Cat, { idx: string; desc: string }> = {
   民国: { idx: '十五', desc: '民国 · 近现代史著' }
 };
 
-export type SourceKey = 'zgg' | 'zdic' | 'xug';
+export type SourceKey = 'zgg' | 'zdic' | 'xug' | 'dzg';
 
 export interface Book {
   slug: string;
@@ -42,7 +42,8 @@ export interface Book {
   ord: number;
   src: SourceKey;
   mode: 'full' | 'ref';
-  /** 源站定位：古典文学网 slug / 虚阁路径 */
+  /** 源站定位：古典文学网 slug / 虚阁路径 / 殆知阁分类路径 */
+
   ref?: string;
   /** 汉典古籍的 pid */
   pid?: string;

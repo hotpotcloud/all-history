@@ -3,7 +3,7 @@
 export const STORAGE_KEY = 'quanshi.v2';
 
 /** 书目标称总卷数（二十四史及历代史籍合计，用于卷首文案） */
-export const TOTAL_JUAN = 12695;
+export const TOTAL_JUAN = 14773;
 
 export const ROUTES = {
   shelf: '/',
