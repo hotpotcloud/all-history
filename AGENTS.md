@@ -4,7 +4,7 @@
 
 ## 项目一句话
 
-「全史库」：157 部中国史籍的阅读站。npm workspaces monorepo —— `apps/api`（Fastify + node:sqlite）、`apps/web`（Vite + React 19 + TS + Tailwind + Radix）、`packages/shared`（类型与领域常量）。
+「全史库」：177 部中国古籍的阅读站。npm workspaces monorepo —— `apps/api`（Fastify + node:sqlite）、`apps/web`（Vite + React 19 + TS + Tailwind + Radix）、`packages/shared`（类型与领域常量）。
 
 ## 常用命令
 

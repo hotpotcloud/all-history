@@ -20,9 +20,8 @@
 | `juan` | ✔ | 标称卷数（用于书脊厚度与统计） | `496` |
 | `cat` | ✔ | 十五函之一，必须与 `CAT_ORDER` 完全一致 | `正史` |
 | `ord` | ✔ | 函内次序，同函同代时用它微调 | `1` |
-| `src` | ✔ | 源站：`zgg` / `zdic` / `xug` | `zgg` |
-| `ref` | ✔（zgg/xug） | 源站路径标识 | `songshi` |
-| `pid` | ✔（zdic） | 汉典古籍的史部编号 | `1234` |
+| `src` | ✔ | 源站：`zgg` / `zdic` / `xug` / `dzg` | `zgg` |
+| `ref` | ✔ | 源站定位：zgg 用 slug、zdic 用史部编号、xug 用目录路径、dzg 用分类/书名 | `songshi` / `163` / `gdwx/jgqg` / `集藏/小说/金瓶梅` |
 | `mode` | ✔ | `full` 全书可读；`ref` 只有书目与目录 | `full` |
 | `note` | ✖ | 一句话题解，展示在书目页 | `纪传体北宋史` |
 
@@ -32,21 +31,34 @@
 - `cat` 拼错一个字 → 该书不进任何函（`CAT_ORDER.indexOf` 返回 -1）。
 - `slug` 重复 → 后一条覆盖前一条，静默丢书。
 
-## 3. 三个源站怎么找书
+## 3. 四个源站怎么找书
 
 | 源 | 目录页 | 正文页 | 编码 | 覆盖特征 |
 | --- | --- | --- | --- | --- |
 | `zgg` 古典文学网 | `https://www.zggdwx.com/{ref}.html` | `https://www.zggdwx.com/{ref}/{N}.html` | UTF-8 | 常见史书最全、结构最稳，**首选** |
-| `zdic` 汉典古籍 | `https://gj.zdic.net/shibu/{pid}/` | `https://gj.zdic.net/shibu/{pid}/{cid}.html` | UTF-8 | 按四部分类，史部细目全，适合补稀见书 |
-| `xug` 虚阁 | `https://www.xuges.com/{path}/index.htm` | `https://www.xuges.com/{path}/{NNN}.htm` | **GBK** | 笔记、别史、民国史著较多，部分卷多页合并 |
+| `zdic` 汉典古籍 | `https://gj.zdic.net/shibu/{ref}/` | `https://gj.zdic.net/shibu/{ref}/{cid}.html` | UTF-8 | 按四部分类，史部细目全，适合补稀见书 |
+| `xug` 虚阁 | `https://www.xuges.com/{ref}/index.htm` | `https://www.xuges.com/{ref}/{NNN}.htm` | **GBK** | 笔记、别史、小说多，部分卷多页合并 |
+| `dzg` 殆知阁 | 无目录页，**整本一页** `https://www.daizhige.org/{ref}.html` | 同左 | UTF-8 | 开源库（GitHub「殆知阁」txt 转换），收录最广；一本书 80 万字一页返回 |
 
-**选源优先级**：`zgg` → `zdic` → `xug`。同一本书能在 `zgg` 拿到就别用 `xug`（要处理 GBK 与多页）。
+**选源优先级**：`zgg` → `zdic` → `xug` → `dzg`。前三个结构清晰、单卷请求小；`dzg` 适合前三个都没有的书，代价是整页 800KB、要在本地按回目切分（`daizhige.ts` 已实现且做了整页缓存，100 回只下载一次）。
 
 **找书路径**
 
 1. 古典文学网：站内「史部/古典小说/诸子」分类页翻，或站内搜索书名，落到 `/{ref}.html` 即得 `ref`。
-2. 汉典古籍：`gj.zdic.net/shibu/` 下列出 正史、编年、纪事本末、别史、杂史、诏令奏议、传记、史钞、载记、时令、地理、职官、政书、目录、史评 十五类，点进去看到 `/shibu/{pid}/` 即得 `pid`。
-3. 虚阁：分类页找到书，URL 形如 `/gdwx/xxx/index.htm`，取中间段即得 `path`。
+2. 汉典古籍：`gj.zdic.net/shibu/` 下列出 正史、编年、纪事本末、别史、杂史、诏令奏议、传记、史钞、载记、时令、地理、职官、政书、目录、史评 十五类，点进去看到 `/shibu/{ref}/` 即得编号。
+3. 虚阁：分类页找到书，URL 形如 `/gdwx/xxx/index.htm`，注意分类页里的相对链接要补一级（`xs/xy/sxwy` 实际是 `/gdwx/xs/xy/sxwy`）。
+4. 殆知阁：`https://www.daizhige.org/` 顶部「目录浏览」按 经/史/子/集/集藏 分类列书，点进书页后浏览器地址栏里 `daizhige.org/` 之后的部分就是 `ref`（含中文，直接写进 JSON，不要 URL 编码）。
+
+## 3.5 想再加书，还能去哪找（未接入，按需评估）
+
+| 来源 | 形态 | 判断 |
+| --- | --- | --- |
+| `gitee.com/fenglangyj/chinese-novel` | 441 部古典小说，`resources/<分类>/<书名>/{info.json,N.html}` | 目录与 `info.json` 可直取，但**涉性内容文件返回 451**（金瓶梅正文即如此），只适合非敏感书 |
+| `识典古籍 shidianguji.com` | 页 502KB，接口带 msToken 签名 | 内容权威、分回清晰，但签名机制不稳定，暂不接 |
+| `ctext.org` | 先秦两汉诸子为主 | 有 API，无小说，可作经部补充 |
+| `殆知阁 GitHub 仓库` | 16000 种 txt，整仓 clone | 一次性下载可解决任何单本缺失，但仓库 GB 级，不适合做运行时源 |
+
+取舍原则：**能在前四个源拿到就不新增源**。新增一个源意味着多一套解析、多一处会随对方改版失效的代码。
 
 ## 4. 探测一本新书（先验再录）
 
@@ -113,12 +125,12 @@ curl.exe -s http://127.0.0.1:8787/api/books/<slug>/juan/1
 
 ## 8. 扩充到新源（写适配器）
 
-若要接第四个源站，新增 `apps/api/src/lib/sources/xxx.ts`，实现统一接口：
+`apps/api/src/lib/sources/types.ts` 定义了统一接口，`sources/index.ts` 按 `book.src` 路由：
 
 ```ts
-export interface Source {
-  fetchIndex(book: Book): Promise<Array<{ no: number; title: string; url: string }>>;
-  fetchJuan(book: Book, entry: CatalogEntry & { url: string }): Promise<{ title: string; paras: string[]; source: string } | null>;
+export interface Adapter {
+  indexOf(book: Book): Promise<IndexEntry[]>;          // ← { no, title, url }
+  fetchJuan(book: Book, entry: IndexEntry): Promise<JuanContent | null>;  // ← { title, paras, source }
 }
 ```
 
@@ -127,12 +139,26 @@ export interface Source {
 - 目录解析失败要抛错（上层会记录为 `fail`），不要返回空数组冒充成功。
 - 正文切段优先按 `<p>`；若源站只用 `<br>`，按句读（。！？）切块兜底（`zdic.ts` 即此策略）。
 - GBK 页面用 `new TextDecoder('gbk')`；多页卷用 `path|001.htm,002.htm` 形式在 `url` 里表达并在 `fetchJuan` 合并。
-- 完成后在 `sources/index.ts` 注册，并把 `SourceKey` 联合类型加上新值。
+- **整本一页的源**（如 `daizhige.ts`）必须做两层处理：①模块级缓存，避免 100 回各下载 800KB；②先摊平成行（`</p>` 与 `<br>` 都当换行）再逐行认回目，不要依赖 `<p>` 紧跟回目的固定排版，否则回目会漏切（实测漏到只剩 93/100）。
+- 完成后在 `sources/index.ts` 注册，并把 `packages/shared` 的 `SourceKey` 联合类型加上新值，再 `npm run build -w @all-history/shared`。
 
 ## 9. 已废弃 / 不可用的源（勿重复试）
 
 `guoxue123.com`、`zhonghuadiancang.com`、`99lib.net`、`kanunu8.com`、`99csw.com`（403）、`eywedu.com`（超时）、wikisource 移动版（超时）、`raw.githubusercontent.com`、jsDelivr。
 虚阁 `gdwx/xs/bj/mjbl`（明季北略）已成空壳页，已下架。
+
+以下为 2026-12 扩充古典小说时实测的结论，**别再走一遍**：
+
+| 目标 | 结果 |
+| --- | --- |
+| `zh.wikisource.org`（维基文库） | 有《金瓶梅詞話（萬曆本）》全文，但 `fetch` 连接超时——境内直连不可达，服务器同样不行 |
+| `gitee.com/fenglangyj/chinese-novel` 金瓶梅正文 | `info.json` 与序可下，**正文 `.html` 返回 451 Unavailable For Legal Reasons**，平台层面屏蔽 |
+| `shidianguji.com`（识典古籍） | 页面可取，接口要 `msToken` 签名；且属字节自家产品，不适合长期爬 |
+| `wentsing.com`（品籍网） | TLS 证书链不被信任，`Invoke-WebRequest` 直接失败 |
+| `tdict.com`（通译典） | 目录页文本仅 2KB，正文需登录 |
+| `zggdwx.com` 金瓶梅 / 三侠五义 | 均 404，该站不收录这两部 |
+| `xuges.com` 金瓶梅 | 分类索引里没有 |
+| `wuguo.vip` / `shuge.org` | 只有影印本介绍与图片包，无纯文本 |
 
 ## 10. 批量扩充的检查清单
 

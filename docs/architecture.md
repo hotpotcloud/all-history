@@ -17,9 +17,9 @@ all-history/
 │  │  │     ├─ db.ts       SQLite 访问层（建表、读写、检索、统计）
 │  │  │     ├─ http.ts     抓取用的 HTTP 客户端（超时、重试、GBK 解码）
 │  │  │     ├─ catalog.ts  目录惰性抓取与落库
-│  │  │     └─ sources/    三个源站适配器 + 统一接口
+│  │  │     └─ sources/    四个源站适配器 + 统一接口
 │  │  ├─ scripts/crawl.ts  批量抓取 CLI
-│  │  ├─ books.json        157 部书目（唯一事实源）
+│  │  ├─ books.json        177 部书目（唯一事实源）
 │  │  └─ data/             SQLite 数据（gitignore）
 │  └─ web/                 前端（Vite 6 + React 19 + Tailwind 3 + Radix）
 │     └─ src/
@@ -100,7 +100,8 @@ block(id PK, juan_id, ord, text)
 | --- | --- | --- |
 | `zgg` 古典文学网 | `/{slug}.html`、`/{slug}/{N}.html` | UTF-8、结构规整，主力源 |
 | `zdic` 汉典古籍 | `/shibu/{pid}/`、`/shibu/{pid}/{cid}.html` | 部分卷只用 `<br>` 断行，需按句读切块兜底 |
-| `xug` 虚阁 | `/{path}/index.htm`、`/{path}/{NNN}.htm` | GBK，需 `TextDecoder('gbk')`；`url` 用 `path|001.htm,002.htm` 合并多页 |
+| `xug` 虚阁 | `/{path}/index.htm`、`/{path}/{NNN}.htm` | GBK，需 `TextDecoder('gbk')`；`url` 用 `path|001.htm,002.htm` 合并多页；新旧两套版式（`class="jz"` 与新加书目的裸 `<td>`）都要认 |
+| `dzg` 殆知阁 | `/{ref}.html`（整本一页） | UTF-8，一本 80 万字一页返回；适配器内做整页缓存 + 按回目切分，100 回只下载一次 |
 
 抓取策略：先取目录（一次），再按卷抓正文；CLI 支持 `--all / --cat / --book / --from / --to / --force`，已入库默认跳过（断点续爬）；请求间 320–700ms 随机间隔，避免打站点。
 
@@ -144,11 +145,11 @@ block(id PK, juan_id, ord, text)
 
 | 项 | 现状 | 备注 |
 | --- | --- | --- |
-| 首页接口 | `/api/books` 单次返回 157 条 + 统计 | 约 60KB，gzip 后 ~12KB |
+| 首页接口 | `/api/books` 单次返回 177 条 + 统计 | 约 70KB，gzip 后 ~14KB |
 | 卷目接口 | 宋史 495 条 | 惰性抓目录后入库，二次请求直接读库 |
 | 检索 | LIKE 全表扫 4 万段，实测 62ms | 规模到百万段再上 FTS5 |
 | 前端包 | 440KB / gzip 140KB | 主要为 React + Radix + framer-motion |
-| 书墙渲染 | 157 个 `Book3D`，`memo` | 单页 157 DOM 节点组，无需虚拟滚动 |
+| 书墙渲染 | 177 个 `Book3D`，`memo` | 单页 177 DOM 节点组，无需虚拟滚动 |
 
 ## 7. 已知边界
 

@@ -67,7 +67,7 @@ npm run build              # shared → api → web（前端产出 apps/web/dist
 # 先建目录，再抓正史
 npm run crawl -- --cat 正史
 
-# 全书抓取（157 部，耗时数小时，可随时中断重跑）
+# 全书抓取（177 部，耗时数小时，可随时中断重跑）
 npm run crawl -- --all
 
 # 指定书与卷段
