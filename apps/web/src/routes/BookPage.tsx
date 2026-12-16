@@ -43,6 +43,12 @@ export default function BookPage() {
   const resume = last?.book === slug ? last.juan : null;
   const target = resume ?? first;
 
+  /** 库内一卷正文都没有：这类书只能当"存目"看，不能假装点得进去 */
+  const empty = (data.done ?? 0) === 0;
+  /** 有源路径就能现抓；连 ref 都没有的，连目录都补不出来 */
+  const noSource = !data.ref;
+  const tryFetch = empty && !noSource;
+
   /** 有站内历史就回退（书架那边会恢复滚动位置），直接打开本书时才回首页 */
   const backToShelf = () => {
     const idx = (window.history.state as { idx?: number } | null)?.idx ?? 0;
@@ -76,7 +82,9 @@ export default function BookPage() {
           <div className="mb-3 flex flex-wrap items-center gap-2">
             <Badge tone="zhu">第{CAT_META[data.cat]?.idx ?? '—'}函 · {data.cat}</Badge>
             <Badge>{data.dyn}</Badge>
-            {data.mode === 'ref' && <Badge tone="mute">存目 · 正文按需抓取</Badge>}
+            {empty && (
+              <Badge tone="mute">{noSource ? '存目 · 仅书目' : '存目 · 正文按需抓取'}</Badge>
+            )}
           </div>
 
           <h1 className="font-kai text-[clamp(30px,4.6vw,46px)] leading-tight tracking-[.12em] text-paper-hi">
@@ -107,20 +115,43 @@ export default function BookPage() {
           )}
 
           <div className="mt-7 flex flex-wrap items-center gap-3">
-            <button
-              onClick={() => nav(`/book/${slug}/${target}`)}
-              className="group inline-flex items-center gap-2 bg-paper-hi px-5 py-2.5 font-sans text-[12px] tracking-[.14em] text-ink transition-transform hover:-translate-y-px"
-            >
-              <BookOpen className="h-3.5 w-3.5" />
-              {resume ? `续读 ${juanLabel(resume)}` : '从头读起'}
-            </button>
-            <button
-              onClick={() => nav(`/book/${slug}/${first}`)}
-              className="inline-flex items-center gap-2 border border-line-p px-4 py-2.5 font-sans text-[11.5px] tracking-[.12em] text-paper/72 transition-colors hover:border-paper/35 hover:text-paper"
-            >
-              <CircleDot className="h-3 w-3" />
-              {juanLabel(first)}
-            </button>
+            {empty && noSource ? (
+              <>
+                <span className="inline-flex items-center gap-2 border border-line-p px-4 py-2.5 font-sans text-[11.5px] tracking-[.14em] text-paper-mute">
+                  <CircleDot className="h-3 w-3" />
+                  本库仅存目，暂时无可读正文
+                </span>
+                <Link
+                  to="/"
+                  className="inline-flex items-center gap-2 px-4 py-2.5 font-sans text-[11.5px] tracking-[.12em] text-paper/72 transition-colors hover:text-paper-hi"
+                >
+                  <ArrowLeft className="h-3.5 w-3.5" />
+                  回书架换一本
+                </Link>
+              </>
+            ) : (
+              <>
+                <button
+                  onClick={() => nav(`/book/${slug}/${target}`)}
+                  className="group inline-flex items-center gap-2 bg-paper-hi px-5 py-2.5 font-sans text-[12px] tracking-[.14em] text-ink transition-transform hover:-translate-y-px"
+                >
+                  <BookOpen className="h-3.5 w-3.5" />
+                  {tryFetch ? '试着抓第 1 卷' : resume ? `续读 ${juanLabel(resume)}` : '从头读起'}
+                </button>
+                <button
+                  onClick={() => nav(`/book/${slug}/${first}`)}
+                  className="inline-flex items-center gap-2 border border-line-p px-4 py-2.5 font-sans text-[11.5px] tracking-[.12em] text-paper/72 transition-colors hover:border-paper/35 hover:text-paper"
+                >
+                  <CircleDot className="h-3 w-3" />
+                  {juanLabel(first)}
+                </button>
+                {tryFetch && (
+                  <span className="font-serif text-[11.5px] text-paper-mute">
+                    目录已备、正文未入库，打开时向后端要一次
+                  </span>
+                )}
+              </>
+            )}
           </div>
         </div>
       </section>
