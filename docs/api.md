@@ -31,7 +31,7 @@
       "src": "zgg", "mode": "full", "done": 129, "chars": 512340
     }
   ],
-  "stats": { "books": 177, "catalogued": 15743, "juan": 3280, "blocks": 86727, "chars": 16023261 }
+  "stats": { "books": 177, "catalogued": 15985, "juan": 15753, "blocks": 768498, "chars": 104061879 }
 }
 ```
 
@@ -102,7 +102,7 @@
 `GET /api/stats`
 
 ```json
-{ "books": 177, "catalogued": 15743, "juan": 3280, "blocks": 86727, "chars": 16023261 }
+{ "books": 177, "catalogued": 15985, "juan": 15753, "blocks": 768498, "chars": 104061879 }
 ```
 
 字段含义：`books` 书目数 / `catalogued` 已建目录条数 / `juan` 已入库卷数 / `blocks` 段落数 / `chars` 正文字数。

@@ -88,6 +88,7 @@ npm run probe -- https://www.zggdwx.com/songshi.html
 - 数据目录 `apps/api/data/`（`DATA_DIR` 可覆盖），SQLite WAL。已被 `.gitignore` 忽略，**不要提交库文件**。
 - 复制/备份库前先 `PRAGMA wal_checkpoint(TRUNCATE)` 或用 `VACUUM INTO` 做快照，直接拷 `.db` 可能丢最新写入。
 - `books.json` 增删书后重启会自动 upsert；删除某书需手工 `DELETE FROM books WHERE slug=?`（不会级联清 `juan/catalog`，按需处理）。
+- **线上库 ≠ 本地库**：线上 `/opt/all-history/data/ershisi.db` 是抓满的大库（15,753 卷），仓库里的 `apps/api/data` 只是开发子集（3,280 卷）。补几部新书时按 `docs/deploy.md` §3.4 只导入增量，**绝不要用本地库整库覆盖线上**。
 
 ## 已知坑
 

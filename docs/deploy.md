@@ -94,6 +94,18 @@ scp apps/api/data/ershisi.db user@host:/opt/all-history/apps/api/data/
 
 不准备数据也能跑：启动时自动建表并写入书目，首访某卷时按需抓取（首读有等待）。
 
+### 3.4 只补几部新书（线上已有大库时）
+
+线上库常常比本地开发库大得多（当前线上 15,753 卷，仓库内 `apps/api/data` 只是子集），**不要用本地库覆盖线上**，只把缺的几部补进去：
+
+1. 本地抓齐：`npm run crawl -- --book jinpingmei`
+2. 从本地库导出这几部的 `catalog` + `juan` + `block`，打成 gzip JSON（一次性脚本即可，不入库）
+3. 服务器备份：`cp /opt/all-history/data/ershisi.db /opt/all-history/backup/preimport-$(date +%Y%m%d-%H%M).db`
+4. `systemctl stop all-history` → 用 `/opt/all-history/runtime/node-v22.23.4-linux-x64/bin/node` 跑导入脚本 → `systemctl start all-history`
+5. 校验：`/api/stats` 的 `juan`/`blocks`/`chars` 增量，以及 `/api/books/<slug>` 的 `done` 是否等于标称卷数
+
+导入按书分事务提交，`juan` 用 `ON CONFLICT(book,no) DO UPDATE`，写入前先删该卷 `block`，因此重复执行安全。抓取与导入都不要与线上服务同时写库，WAL 虽允许并发，但会偶发 `SQLITE_BUSY`。
+
 ## 4. 环境变量
 
 | 变量 | 默认 | 说明 |
