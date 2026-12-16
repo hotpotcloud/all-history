@@ -40,6 +40,6 @@ export function Badge({
   );
 }
 
-export function Skeleton({ className }: { className?: string }) {
-  return <div className={cn('animate-pulse bg-paper/[.07]', className)} />;
+export function Skeleton({ className, style }: { className?: string; style?: React.CSSProperties }) {
+  return <div className={cn('animate-pulse bg-paper/[.07]', className)} style={style} />;
 }

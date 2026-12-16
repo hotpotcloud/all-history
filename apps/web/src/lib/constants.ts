@@ -129,5 +129,58 @@ export const SEARCH = {
   minLen: 1
 } as const;
 
+/** 书脊墙（REQ-050）：177 部压成一屏，宽度按卷数，高度按卷数，簇间留缝 */
+export const SPINE = {
+  /** 基准宽度：177 部 × 约 6px ≈ 一屏 */
+  base: 5.8,
+  wMin: 4.6,
+  wMax: 15,
+  /** 墙面高度区间：薄书矮、巨帙高，底边对齐 */
+  hMin: 116,
+  hMax: 262,
+  gap: 2.2,
+  /** 簇间距 */
+  caseGap: 9,
+  /** 悬停抬升与聚光 */
+  lift: 12,
+  dim: 0.22,
+  /** 抬升过渡：参数集中在这里，别在组件里写时长 */
+  ms: 190,
+  ease: 'cubic-bezier(.2,.75,.25,1)',
+  /** 入场：逐条错峰，总时长不超过 0.75s */
+  riseMs: 480,
+  riseStep: 0.0035,
+  riseCap: 0.72,
+  /** 悬停卡尺寸 */
+  cardW: 236,
+  cardCoverW: 86,
+  fade: 28
+} as const;
+
+/** 十五函的色标：暗底上都能辨，不靠亮度只靠色相区分 */
+export const CAT_TINT: Record<string, string> = {
+  正史: '#A6392F',
+  补史: '#96562B',
+  编年: '#A98A2E',
+  纪事本末: '#4A7358',
+  别史: '#2E6577',
+  政书: '#3B527F',
+  地理: '#35707A',
+  史评: '#6B4B72',
+  目录: '#8A6A4A',
+  传记: '#6E6A5E',
+  杂史: '#7A5236',
+  演义: '#8E3A2E',
+  小说: '#A34E45',
+  笔记: '#4E5A6B',
+  民国: '#55606E'
+};
+
+/** 快速跳面板 */
+export const JUMP = {
+  max: 10,
+  debounce: 0
+} as const;
+
 /** 批注簿筛选 */
 export const NOTE_FILTERS = ['全部', '朱', '赭', '青', '墨'] as const;
