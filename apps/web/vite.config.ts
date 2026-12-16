@@ -11,9 +11,11 @@ export default defineConfig({
     }
   },
   server: {
-    port: 5173,
+    // 与线上一致：前端 6166、后端 6167。本地不再另起一套端口，省得调试时对不上号
+    port: 6166,
+    strictPort: true,
     proxy: {
-      '/api': { target: 'http://127.0.0.1:8787', changeOrigin: true }
+      '/api': { target: 'http://127.0.0.1:6167', changeOrigin: true }
     }
   },
   build: { outDir: 'dist', sourcemap: false }

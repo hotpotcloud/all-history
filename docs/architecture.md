@@ -107,7 +107,7 @@ block(id PK, juan_id, ord, text)
 
 ### 4.4 部署形态
 
-- 开发：`api:8787` + `web:5173`（Vite 代理 `/api`）。
+- 开发：`api:6167` + `web:6166`（Vite 代理 `/api`）。端口与线上完全一致，不再用 5173/8787 那一套。
 - 生产：`web/dist` 存在时由 Fastify 用 `@fastify/static` 托管，并做 SPA 回退（`/api/*` 404 不走回退）。
 - 压缩：`@fastify/compress`（>1KB 才压）；CORS 开启以便前后端分域部署。
 

@@ -9,7 +9,7 @@ const here = path.dirname(fileURLToPath(import.meta.url));
 /** apps/api 根目录（src/ 的上一级） */
 export const APP_ROOT = path.resolve(here, '..');
 
-export const PORT = Number(process.env.PORT || 8787);
+export const PORT = Number(process.env.PORT || 6167);
 export const HOST = process.env.HOST || '127.0.0.1';
 
 /** 数据目录：容器部署时挂卷到这里 */

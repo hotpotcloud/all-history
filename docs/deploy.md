@@ -110,7 +110,7 @@ scp apps/api/data/ershisi.db user@host:/opt/all-history/apps/api/data/
 
 | 变量 | 默认 | 说明 |
 | --- | --- | --- |
-| `PORT` | `8787` | 监听端口（线上为 `6167`） |
+| `PORT` | `6167` | 监听端口（与线上一致，本地不再另开 8787） |
 | `HOST` | `127.0.0.1` | 监听地址（线上为 `0.0.0.0`，由 6166 nginx 反代） |
 | `DATA_DIR` | `apps/api/data` | 数据目录（线上为 `/opt/all-history/data`） |
 | `LOG_LEVEL` | `info` | Fastify 日志级别 |
@@ -197,7 +197,7 @@ sudo certbot --nginx -d history.example.com
 ```bash
 docker build -t all-history:2.0 .
 docker run -d --name quanshi \
-  -p 127.0.0.1:8787:8787 \
+  -p 127.0.0.1:6167:6167 \
   -v /srv/quanshi/data:/app/apps/api/data \
   --restart always \
   all-history:2.0

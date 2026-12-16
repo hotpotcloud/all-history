@@ -1,6 +1,6 @@
 ﻿# 全史库 · API 契约
 
-> Base：`http://127.0.0.1:8787/api`（生产同源 `/api`）。全部返回 `application/json; charset=utf-8`。
+> Base：`http://127.0.0.1:6167/api`（生产同源 `/api`）。全部返回 `application/json; charset=utf-8`。
 
 ## 通用约定
 

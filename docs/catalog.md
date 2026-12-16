@@ -84,13 +84,13 @@ npm run probe -- <目录页URL>
 # ② 追加到 books.json（建议放在对应 cat 的 ord 末尾，便于回看）
 
 # ③ 重启后端，确认书目与朝代轴都认了它
-curl.exe -s http://127.0.0.1:8787/api/books | findstr "新书名"
+curl.exe -s http://127.0.0.1:6167/api/books | findstr "新书名"
 
 # ④ 抓目录（只索引，不抓正文）
 npm run crawl -- --book <slug> --from 1 --to 0   # 0 表示不限
 
 # ⑤ 抽三卷验证（首、中、末），字数过小即为空壳
-curl.exe -s http://127.0.0.1:8787/api/books/<slug>/juan/1
+curl.exe -s http://127.0.0.1:6167/api/books/<slug>/juan/1
 ```
 
 第 ⑤ 步的判据：单卷 `chars` 低于 300，多半是源站改版或反爬（返回导航页），此时换源或标记 `mode=ref`。

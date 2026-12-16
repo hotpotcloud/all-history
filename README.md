@@ -45,21 +45,21 @@
 
 ```bash
 npm install       # workspace 的 prepare 会自动构建 packages/shared
-npm run dev       # api:8787 + web:5173，打开 http://127.0.0.1:5173
+npm run dev       # api:6167 + web:6166，打开 http://127.0.0.1:6166
 ```
 
 生产（单进程同时提供 API 与前端）：
 
 ```bash
 npm run build     # shared → api → web
-npm start         # http://127.0.0.1:8787
+npm start         # http://127.0.0.1:6167
 ```
 
 需要 Node ≥ 22.5（内置 `node:sqlite`）。端口与数据目录用环境变量：
 
 | 变量 | 默认 | 说明 |
 | --- | --- | --- |
-| `PORT` | `8787` | 监听端口 |
+| `PORT` | `6167` | 监听端口 |
 | `HOST` | `127.0.0.1` | 反代后端建议只监听本机 |
 | `DATA_DIR` | `apps/api/data` | SQLite 所在目录 |
 | `LOG_LEVEL` | `info` | 日志级别 |
