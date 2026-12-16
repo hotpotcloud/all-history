@@ -43,6 +43,11 @@ jobs:
       - name: Build
         run: npm run build
 
+      # 配色卡口：Tailwind 会把刻度外的 color/<opacity> 静默丢弃，
+      # 那些字在页面上等于隐形（docs/design-v5-a11y.md）。非 0 退出即不发布。
+      - name: Audit colors
+        run: npm run audit:colors
+
       # 只打包运行期产物：后端 dist、shared dist、前端 dist、书目与清单。
       # 不打包 node_modules 与数据库，依赖在服务器端按锁文件安装。
       - name: Package
