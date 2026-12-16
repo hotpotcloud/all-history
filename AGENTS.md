@@ -43,6 +43,9 @@ npm run probe -- https://www.zggdwx.com/songshi.html
 | 动效 | `src/lib/motion.ts`（全站唯一来源，预设见 `docs/design.md` §7） |
 | 滚动恢复 | `src/lib/scrollMemo.ts` + `src/hooks/useScrollRestore.ts` |
 | 阅读器 | `src/routes/Reader.tsx` + `src/components/reader/*` |
+| 竖排分页 | `src/hooks/usePaging.ts`（叶、滚轮、键盘）、`src/components/reader/PageTurn.tsx`（热区、书脚页码） |
+| 竖排度量 | `src/lib/typography.ts`（列宽 = 字号 × 行高；列数 = 可用宽 ÷ 列宽，页宽必须是整数列） |
+| 版式偏好 | `src/stores/prefs.ts`（键 `quanshi.v2`，`version` 变更需写迁移） |
 | 立体书 | `src/components/Book3D.tsx` |
 | 前端常量 | `src/lib/constants.ts` |
 | 领域常量（函序/朝代轴/卷次） | `packages/shared/src/index.ts` |
@@ -60,6 +63,9 @@ npm run probe -- https://www.zggdwx.com/songshi.html
 9. **深底上的文字有对比度下限**：不用 `text-paper/2x~4x` 这类低透明度（在 `#1A3244` 上约 2:1，等于不可读）。次级用 `paper-dim #A9B3BC`，辅助用 `paper-mute #7C8894`，强调用 `zhu-lit #D0655A`。纸面上同理，最低 `ink/62`。
 10. **立体书是 2D 分层，不是 `preserve-3d`**。任何带 `transform`/`opacity` 动画的祖先都会把真 3D 压平（书变薄、题签错位、卷数被裁）。同理，切页淡入只能用 CSS `.animate-page`，不能用 `motion.div` 包裹 `Outlet`。详见 `docs/design.md` §5。
 11. **Tailwind 的 `border-<color>/<opacity>` 类在本项目不生成**（如 `border-ink/28` 会掉回 preflight 冷灰）。需要半透明边框时写内联 `rgba`。
+12. **竖排的 `scrollLeft` 不能当位置用**。`vertical-rl` 容器的起点停在滚动区间一端（Chrome 是 `max`，多数引擎一致但语义是「从右往左」，一滚到底会被 clamp）；分页一律用「距起点距离」算，轴向挂载时探一次再记住。改 `usePaging` 前先看 `docs/design-ui.md` 的 REQ-042 段。
+13. **页宽必须是列宽整数倍**。任意宽度会让翻页切出半截字，用户会说"夹缝里露字"。页宽只从 `vPaperW()` 出，不要在组件里手写 `max-w-[478px]` 这类值。
+14. **竖排与横排的位置语义不同**：竖排对齐右缘（`rect.right`）、横排对齐上缘（`rect.top`）；`firstVisible` 取的是起点侧最后一段，不是 DOM 第一段。
 
 ## 契约要点
 
@@ -88,10 +94,12 @@ npm run probe -- https://www.zggdwx.com/songshi.html
 1. `packages/shared` 必须先构建（`prepare` 已覆盖），否则 api 端 `tsc` 找不到 `dist/index.d.ts`；web 端已用 vite alias 直接指源码，不受影响。
 2. 三个源站中 `xug` 是 GBK；`zdic` 有卷只用 `<br>` 断行，需按句读切块兜底。
 3. `guoxue123.com`、`zhonghuadiancang.com`、`99lib.net`、`kanunu8.com`、`99csw.com`、wikisource 移动版等实测不可用或 403，勿重复尝试。
-4. 检索是 LIKE 全表扫（4 万段约 60ms）；量级再上一个数量级才考虑 FTS5。
+4. 检索当前是 LIKE 全表扫（4 万段约 60ms）；v3 的 REQ-048 计划换 FTS5 trigram，未落地前不要假定有 MATCH 能力。
 
 ## 交付习惯
 
 - 改完先 `npm run typecheck`，再 `npm run build`，最后起服务实测接口与页面。
 - 文档与代码同步：改接口 → `docs/api.md`；改视觉 → `docs/design.md`；改结构/数据流 → `docs/architecture.md`。
 - 提交信息用中文、动词开头、说明"为什么"而不只是"改了什么"。
+- **做 v3 之前先读三份**：`docs/requirements-v3.md`（做什么）→ `docs/design-v3-reader.md` / `docs/design-v3-serve.md`（怎么做）→ `docs/tasks-v3.md`（谁先谁后）。设计有争议处一律以 `docs/review-v3.md` 的裁断为准，不要再按被否掉的方案实现。
+- v3 的分包、懒加载、TTS、FTS5 都还没写一行代码；文档里描述的接口与表结构是**目标态**，与当前代码不符属正常。

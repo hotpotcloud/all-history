@@ -13,10 +13,14 @@
 | [api.md](./api.md) | 每个接口的请求/响应/错误码与兼容说明 | 要接前端或写脚本 |
 | [catalog.md](./catalog.md) | 书从哪来、怎么加书、怎么接新源站、扩书检查清单 | **要扩书目时先看这份** |
 | [deploy.md](./deploy.md) | 构建、数据准备、systemd、Nginx、Docker、备份、排错 | 要上线 |
-| [requirements-v2.md](./requirements-v2.md) | REQ-001~041 需求清单：编号、中文名、验收、成本、优先级 | **排期或接需求先看这份** |
+| [requirements-v2.md](./requirements-v2.md) | REQ-001~042 需求清单：编号、中文名、验收、成本、优先级 | **排期或接需求先看这份** |
 | [design-v2.md](./design-v2.md) | 按 REQ 编号对应的交互流程、组件归属、接口与表结构 | 动手实现前看 |
-| [design-ui.md](./design-ui.md) | REQ-030~041 界面精修：材质、版式、动效、语汇的具体做法 | 改视觉细节时看 |
+| [design-ui.md](./design-ui.md) | REQ-030~042 界面精修：材质、版式、动效、语汇的具体做法 | 改视觉细节时看 |
 | [tasks-v2.md](./tasks-v2.md) | 按 REQ 拆的任务卡：改动文件、依赖、完成标准、估时 | 领任务时看 |
+| [requirements-v3.md](./requirements-v3.md) | REQ-043~053：版式面板、首屏瘦身、简繁、对开、手势、FTS5、缓存、听读 | **当前排在后面的活看这份** |
+| [design-v3-reader.md](./design-v3-reader.md) | 批次 E 的实现约定：拖动与持久化分离、分包、转换方向、step 翻页 | 做前端 v3 时看 |
+| [design-v3-serve.md](./design-v3-serve.md) | 批次 F/G：FTS5 表与查询分流、缓存头、单飞重试、TTS 契约与五步前端 | 做后端 v3 时看 |
+| [review-v3.md](./review-v3.md) | v3 设计评审：12 条质疑、4 处必改、5 项残留风险 | 动手前先看裁断 |
 
 界面效果图在 `docs/assets/`：`ui-reader.png`（竖排阅读器）、`ui-shelf.png`（书架）。它们是 `design-ui.md` 量值表的视觉基准，改版式先对照这两张。
 
@@ -34,6 +38,9 @@ npm run dev          # api:8787 + web:5173（Vite 代理 /api）
 npm run build        # shared → api → web
 npm start            # 单进程：API + 前端 dist，http://127.0.0.1:8787
 ```
+
+端口对照：本地 `web 5173` / `api 8787`；线上 `nginx 6166`（静态 + 反代）→ `api 6167`（systemd，`PORT=6167`）。
+`npm start` 默认 8787 只有在本机直连时用，线上由 systemd 覆盖 `PORT`。
 
 ## 当前数据规模
 
