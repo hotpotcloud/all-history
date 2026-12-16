@@ -2,7 +2,7 @@
  *  切页淡入用 CSS animation 而非 motion —— CSS 动画结束后不留 opacity/will-change，
  *  否则会创建层叠上下文，把立体书的 preserve-3d 展平成平面。 */
 import { useEffect } from 'react';
-import { Outlet, Route, Routes, useLocation } from 'react-router-dom';
+import { Outlet, Route, Routes, useLocation, Link } from 'react-router-dom';
 import { useQuery } from '@tanstack/react-query';
 import { api } from '@/lib/api';
 import { TopBar } from '@/components/TopBar';
@@ -53,8 +53,25 @@ export default function App() {
         <Route
           path="*"
           element={
-            <div className="mx-auto max-w-md px-6 py-24 text-center">
-              <p className="font-kai text-[15px] tracking-[.2em] text-paper/70">此页不在卷中</p>
+            <div className="mx-auto max-w-lg px-6 py-24 text-center">
+              <p className="font-kai text-[26px] tracking-[.2em] text-paper">此页不在库中</p>
+              <p className="mt-4 font-serif text-[13px] leading-7 text-paper-dim">
+                链接可能抄错了，或者这一卷还没入库。从书架里挑一本，比在这儿干等有用。
+              </p>
+              <div className="mt-8 flex items-center justify-center gap-3">
+                <Link
+                  to="/"
+                  className="border border-line-p px-4 py-2 font-serif text-[12.5px] tracking-[.12em] text-paper transition-colors hover:border-zhu-lit hover:text-zhu-lit"
+                >
+                  回书架
+                </Link>
+                <Link
+                  to="/search"
+                  className="border border-line-p px-4 py-2 font-serif text-[12.5px] tracking-[.12em] text-paper transition-colors hover:border-zhu-lit hover:text-zhu-lit"
+                >
+                  检索原文
+                </Link>
+              </div>
             </div>
           }
         />

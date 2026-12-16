@@ -19,7 +19,8 @@
     "start": "npm run start -w @all-history/api",
     "crawl": "npm run crawl -w @all-history/api --",
     "probe": "npm run probe -w @all-history/api --",
-    "typecheck": "npm run typecheck -w @all-history/shared && npm run typecheck -w @all-history/api && npm run typecheck -w @all-history/web"
+    "typecheck": "npm run typecheck -w @all-history/shared && npm run typecheck -w @all-history/api && npm run typecheck -w @all-history/web",
+    "audit:colors": "node scripts/audit-colors.mjs"
   },
   "devDependencies": {
     "concurrently": "^9.1.2"

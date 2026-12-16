@@ -1,4 +1,4 @@
-/** 阅读器工具栏：版式、字号、纸色、目录、书签、批注 */
+﻿/** 阅读器工具栏：版式、字号、纸色、目录、书签、批注 */
 import { Link } from 'react-router-dom';
 import { ArrowLeft, Bookmark, Columns2, List, Minus, Palette, PenLine, Plus, Rows2 } from 'lucide-react';
 import { PAPER_TONES, READER, type PaperKey } from '@/lib/constants';
@@ -36,7 +36,7 @@ export function ReaderToolbar(p: Props) {
         <span className="truncate font-kai text-[13.5px] tracking-[.14em]">{p.bookName}</span>
       </Link>
 
-      <span className="hidden shrink-0 font-serif text-[12px] text-ink/62 sm:inline">·</span>
+      <span className="hidden shrink-0 font-serif text-[12px] text-ink2 sm:inline">·</span>
       <span className="hidden truncate font-serif text-[12.5px] text-ink/85 sm:inline">
         {p.juanTitle}
       </span>
@@ -46,15 +46,15 @@ export function ReaderToolbar(p: Props) {
         <div className="hidden items-center gap-0.5 sm:flex">
           <button
             onClick={() => p.onColSize(Math.max(READER.colMin, p.colSize - 2))}
-            className="grid h-8 w-7 place-items-center text-ink/62 transition-colors hover:text-ink"
+            className="grid h-8 w-7 place-items-center text-ink2 transition-colors hover:text-ink"
             title="缩小字号"
           >
             <Minus className="h-3.5 w-3.5" />
           </button>
-          <span className="w-6 text-center font-sans text-[10px] tabular-nums text-ink/62">{p.colSize}</span>
+          <span className="w-6 text-center font-sans text-[10px] tabular-nums text-ink2">{p.colSize}</span>
           <button
             onClick={() => p.onColSize(Math.min(READER.colMax, p.colSize + 2))}
-            className="grid h-8 w-7 place-items-center text-ink/62 transition-colors hover:text-ink"
+            className="grid h-8 w-7 place-items-center text-ink2 transition-colors hover:text-ink"
             title="放大字号"
           >
             <Plus className="h-3.5 w-3.5" />
@@ -63,14 +63,14 @@ export function ReaderToolbar(p: Props) {
 
         {/* 纸色 */}
         <div className="hidden items-center gap-1 pl-2 lg:flex">
-          <Palette className="mr-0.5 h-3.5 w-3.5 text-ink/62" />
+          <Palette className="mr-0.5 h-3.5 w-3.5 text-ink2" />
           {(Object.keys(PAPER_TONES) as PaperKey[]).map((k) => (
             <button
               key={k}
               onClick={() => p.onPaper(k)}
               title={PAPER_TONES[k].name}
               className={cn(
-                'h-4 w-4 rounded-full ring-1 ring-ink/25 transition-transform hover:scale-110',
+                'h-4 w-4 rounded-full ring-1 ring-ink/35 transition-transform hover:scale-110',
                 p.paper === k && 'ring-2 ring-zhu'
               )}
               style={{ background: PAPER_TONES[k].bg }}
@@ -78,7 +78,7 @@ export function ReaderToolbar(p: Props) {
           ))}
         </div>
 
-        <span className="mx-1.5 hidden h-4 w-px bg-ink/15 sm:block" />
+        <span className="mx-1.5 hidden h-4 w-px bg-line sm:block" />
 
         <button
           onClick={p.onToggleLayout}
@@ -121,11 +121,11 @@ export function ReaderToolbar(p: Props) {
           )}
         </button>
 
-        <span className="ml-1 hidden font-sans text-[10px] tabular-nums tracking-[.04em] text-ink/55 sm:inline">
+        <span className="ml-1 hidden font-sans text-[10px] tabular-nums tracking-[.04em] text-ink3 sm:inline">
           卷 {p.juanNo} / {p.juanTotal}
         </span>
 
-        <span className="ml-2 hidden font-sans text-[10px] tabular-nums text-ink/55 lg:inline">
+        <span className="ml-2 hidden font-sans text-[10px] tabular-nums text-ink3 lg:inline">
           {p.chars.toLocaleString('zh-CN')} 字
         </span>
       </div>

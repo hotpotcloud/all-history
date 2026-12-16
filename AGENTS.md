@@ -13,6 +13,7 @@ npm install                 # 装依赖；workspace 的 prepare 会构建 shared
 npm run dev                 # api:6167 + web:6166（Vite 代理 /api → 6167）
 npm run typecheck           # shared + api + web 全量 tsc
 npm run build               # shared → api → web（web 产物被 api 托管）
+npm run audit:colors        # 配色卡口：核对每个 color/<opacity> 类是否真的生成（须在 build 之后跑，非 0 退出即不许发）
 npm start                   # 生产：node apps/api/dist/server.js
 
 # 单包
@@ -70,6 +71,8 @@ npm run probe -- https://www.zggdwx.com/songshi.html
 15. **书脊上不排字**。fit 之后书脊只有 4–9 px 宽，竖排文字必溢出成乱码带；首页认书靠悬停卡与聚焦网格。要恢复书脊文字，先把 `SPINE.wMax` 与 fit 下限一起抬到能容 12 px。
 16. **CSS 入场动画只能用 `animation-fill-mode: backwards`**。`both` / `forwards` 会把 `transform` 锁在终点，之后 inline 的悬停抬升永远不生效（首页书脊与书墙都踩过）。
 17. **`AnimatePresence mode="wait"` 下不能定时长猜新元素挂载**。旧块要先播退场，新块的 DOM 尚未出现；要滚动到新块就用 `requestAnimationFrame` 轮询到元素存在为止（首页聚焦逻辑即此）。
+18. **`color/<opacity>` 的 opacity 必须是 Tailwind 刻度内的整数**（0/5/10/20/25/30/40/50/60/70/75/80/90/95/100）。刻度外的值（如 `/62`、`/82`）JIT 直接丢弃、不报错，元素会继承 `body` 色 —— 在浅纸底上就是"隐形文字"。需要"淡一档"优先用 `ink2` / `ink3` / `paper-dim` / `paper-mute` 实色；确实要透明度就写刻度内值或 `/[.62]`。改完跑 `npm run build && npm run audit:colors`，退出码非 0 即不许发布。
+19. **空态必须有出口**。任何"取不到 / 不存在 / 未入库"的页面，都要说明一句话原因并给出至少一个可点去向（回书架、检索、换一本），不许只留一行提示字。
 
 ## 契约要点
 
