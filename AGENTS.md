@@ -10,7 +10,7 @@
 
 ```bash
 npm install                 # 装依赖；workspace 的 prepare 会构建 shared
-npm run dev                 # api:8787 + web:5173（Vite 代理 /api → 8787）
+npm run dev                 # api:6167 + web:6166（Vite 代理 /api → 6167）
 npm run typecheck           # shared + api + web 全量 tsc
 npm run build               # shared → api → web（web 产物被 api 托管）
 npm start                   # 生产：node apps/api/dist/server.js
@@ -47,6 +47,7 @@ npm run probe -- https://www.zggdwx.com/songshi.html
 | 竖排度量 | `src/lib/typography.ts`（列宽 = 字号 × 行高；列数 = 可用宽 ÷ 列宽，页宽必须是整数列） |
 | 版式偏好 | `src/stores/prefs.ts`（键 `quanshi.v2`，`version` 变更需写迁移） |
 | 立体书 | `src/components/Book3D.tsx` |
+| 首页书脊墙 | `src/routes/Shelf.tsx` + `src/components/shelf/{SpineWall,CatRuler,JumpPanel,spine}.tsx`（设计见 `docs/design-v4-shelf.md`） |
 | 前端常量 | `src/lib/constants.ts` |
 | 领域常量（函序/朝代轴/卷次） | `packages/shared/src/index.ts` |
 
@@ -66,6 +67,9 @@ npm run probe -- https://www.zggdwx.com/songshi.html
 12. **竖排的 `scrollLeft` 不能当位置用**。`vertical-rl` 容器的起点停在滚动区间一端（Chrome 是 `max`，多数引擎一致但语义是「从右往左」，一滚到底会被 clamp）；分页一律用「距起点距离」算，轴向挂载时探一次再记住。改 `usePaging` 前先看 `docs/design-ui.md` 的 REQ-042 段。
 13. **页宽必须是列宽整数倍**。任意宽度会让翻页切出半截字，用户会说"夹缝里露字"。页宽只从 `vPaperW()` 出，不要在组件里手写 `max-w-[478px]` 这类值。
 14. **竖排与横排的位置语义不同**：竖排对齐右缘（`rect.right`）、横排对齐上缘（`rect.top`）；`firstVisible` 取的是起点侧最后一段，不是 DOM 第一段。
+15. **书脊上不排字**。fit 之后书脊只有 4–9 px 宽，竖排文字必溢出成乱码带；首页认书靠悬停卡与聚焦网格。要恢复书脊文字，先把 `SPINE.wMax` 与 fit 下限一起抬到能容 12 px。
+16. **CSS 入场动画只能用 `animation-fill-mode: backwards`**。`both` / `forwards` 会把 `transform` 锁在终点，之后 inline 的悬停抬升永远不生效（首页书脊与书墙都踩过）。
+17. **`AnimatePresence mode="wait"` 下不能定时长猜新元素挂载**。旧块要先播退场，新块的 DOM 尚未出现；要滚动到新块就用 `requestAnimationFrame` 轮询到元素存在为止（首页聚焦逻辑即此）。
 
 ## 契约要点
 
@@ -79,7 +83,7 @@ npm run probe -- https://www.zggdwx.com/songshi.html
 - Node v22.23.2（`node:sqlite`、`TextDecoder('gbk')` 可用），npm 10.9.8，registry 为 npmmirror。
 - Python 3.14.7 但**无 pip**，不要假设能装 Python 包。
 - PowerShell：`curl` 是别名，要用 `curl.exe`；`&&` 非法，用 `;`。
-- 起后端用**受管的后台任务**（`$env:PORT=8787; node apps/api/dist/server.js`）。用 `Start-Process` 起的进程会在命令会话结束时被回收，表现为截图/探活中途 `ERR_CONNECTION_REFUSED`。
+- 起后端用**受管的后台任务**（`$env:PORT=6167; node apps/api/dist/server.js`）。用 `Start-Process` 起的进程会在命令会话结束时被回收，表现为截图/探活中途 `ERR_CONNECTION_REFUSED`。
 - 视觉验收用 headless Chrome 截图：`chrome.exe --headless=new --no-sandbox --hide-scrollbars --window-size=1440,1040 --virtual-time-budget=12000 --user-data-dir=<temp> --screenshot=<png> "<url>"`；结构化验证用 `--dump-dom`（正文截图可能触发内容审核，优先用 DOM 断言）。
 - **`--virtual-time-budget` 截图拍到的是动画起点**：headless 下 WAAPI/rAF 不随虚拟时钟推进，framer-motion 的进场元素会停在 `opacity: 0`（表现为书墙、汇总数字整体消失）。带动效的页面必须走 CDP（`Page.navigate` → 真实等待 → `Page.captureScreenshot`），脚本见 `_tmp/shot.mjs`（支持按选择器放大截取）。`_tmp/` 不入库。
 
@@ -103,4 +107,6 @@ npm run probe -- https://www.zggdwx.com/songshi.html
 - 文档与代码同步：改接口 → `docs/api.md`；改视觉 → `docs/design.md`；改结构/数据流 → `docs/architecture.md`。
 - 提交信息用中文、动词开头、说明"为什么"而不只是"改了什么"。
 - **做 v3 之前先读三份**：`docs/requirements-v3.md`（做什么）→ `docs/design-v3-reader.md` / `docs/design-v3-serve.md`（怎么做）→ `docs/tasks-v3.md`（谁先谁后）。设计有争议处一律以 `docs/review-v3.md` 的裁断为准，不要再按被否掉的方案实现。
+- 改首页先读 `docs/requirements-v4.md` → `docs/design-v4-shelf.md` → `docs/tasks-v4.md`；四态验收截图用 `node _tmp/shot-shelf.mjs "<url>" <default|hover|focus|jump> <out.png>`（脚本不入库）。
+- **端口是硬约定**：前端 6166、后端 6167，本地与线上一致。不要用 5173 / 8787，也不要临时换端口验证（用户多次强调）。
 - v3 的分包、懒加载、TTS、FTS5 都还没写一行代码；文档里描述的接口与表结构是**目标态**，与当前代码不符属正常。

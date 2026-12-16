@@ -21,26 +21,29 @@
 | [design-v3-reader.md](./design-v3-reader.md) | 批次 E 的实现约定：拖动与持久化分离、分包、转换方向、step 翻页 | 做前端 v3 时看 |
 | [design-v3-serve.md](./design-v3-serve.md) | 批次 F/G：FTS5 表与查询分流、缓存头、单飞重试、TTS 契约与五步前端 | 做后端 v3 时看 |
 | [review-v3.md](./review-v3.md) | v3 设计评审：12 条质疑、4 处必改、5 项残留风险 | 动手前先看裁断 |
+| [requirements-v4.md](./requirements-v4.md) | REQ-054~056：书脊墙首页、快速跳、函目聚焦（首页重构） | 改首页先看这份 |
+| [design-v4-shelf.md](./design-v4-shelf.md) | 书脊墙的换算公式、fit 算法、视觉参数、交互细则与踩坑 | 动首页视觉/交互前看 |
+| [tasks-v4.md](./tasks-v4.md) | 批次 H 的任务卡：改动文件、依赖、完成标准、估时 | 领首页任务时看 |
 
-界面效果图在 `docs/assets/`：`ui-reader.png`（竖排阅读器）、`ui-shelf.png`（书架）。它们是 `design-ui.md` 量值表的视觉基准，改版式先对照这两张。
+界面效果图在 `docs/assets/`：`ui-reader.png`（竖排阅读器）、`ui-shelf.png`（书架）。它们是 `design-ui.md` 量值表的视觉基准，改版式先对照这两张。**注意 `ui-shelf.png` 是旧的长列表版首页**，首页已按 `design-v4-shelf.md` 改为书脊墙。
 
 ## 一分钟跑起来
 
 ```bash
 npm install          # 会自动构建 packages/shared
-npm run dev          # api:8787 + web:5173（Vite 代理 /api）
-# 打开 http://127.0.0.1:5173
+npm run dev          # api:6167 + web:6166（Vite 代理 /api）
+# 打开 http://127.0.0.1:6166
 ```
 
 生产：
 
 ```bash
 npm run build        # shared → api → web
-npm start            # 单进程：API + 前端 dist，http://127.0.0.1:8787
+npm start            # 单进程：API + 前端 dist，http://127.0.0.1:6167
 ```
 
-端口对照：本地 `web 5173` / `api 8787`；线上 `nginx 6166`（静态 + 反代）→ `api 6167`（systemd，`PORT=6167`）。
-`npm start` 默认 8787 只有在本机直连时用，线上由 systemd 覆盖 `PORT`。
+端口：**本地与线上一致** —— 前端 `6166`（开发时 Vite，线上 nginx 静态 + 反代）、后端 `6167`（开发时 `tsx watch`，线上 systemd）。
+`npm run dev` 起 6166 + 6167；`npm start` 单进程只起 6167（自带前端 dist）。
 
 ## 当前数据规模
 
