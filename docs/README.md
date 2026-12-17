@@ -33,6 +33,7 @@
 
 界面效果图在 `docs/assets/`：`ui-reader.png`（竖排阅读器）、`ui-shelf.png`（旧长列表首页）。
 v4 起以 `ui-shelf-v4*.png`（书脊墙四态）、`prod-shelf-v4.png`（线上首页）、`ui-reader-bar.png`（阅读器工具栏）、`ui-notfound.png`（404 出口）为当前基准。
+v6 字体：`ui-font-panel.png`（字体面板，三项含体积与许可）、`ui-font-kai.png`（横排楷体正文）、`ui-font-kai-v.png`（竖排楷体正文）。
 
 **配色有一条机械规则**：`color/<opacity>` 里 `<opacity>` 必须是 Tailwind 刻度内整数（0/5/10/20/25/30/40/50/60/70/75/80/90/95/100），否则类名不生成、文字继承 body 色而在浅底上隐形。新增刻度后跑 `npm run build && npm run audit:colors` 校验（详见 `design-v5-a11y.md`）。
 
