@@ -5,7 +5,7 @@ import { useQuery } from '@tanstack/react-query';
 import { juanLabel, shortTitle } from '@all-history/shared';
 import { api } from '@/lib/api';
 import { usePrefs } from '@/stores/prefs';
-import { GRAIN, READER, PAPER_TONES, SHADOW, PAGE } from '@/lib/constants';
+import { GRAIN, READER, PAPER_TONES, SHADOW, PAGE, FONTS, FONT_LINE_ADJUST } from '@/lib/constants';
 import { vColPx, vCols, vPaperW } from '@/lib/typography';
 import { useViewportW } from '@/hooks/useViewportW';
 import { useReaderPos, firstVisible } from '@/hooks/useReaderPos';
@@ -28,12 +28,15 @@ export default function Reader() {
 
   const prefs = usePrefs();
   const vw = useViewportW();
+  /** 字体自带行距微调：楷体字面偏小，松一档才不挤（REQ-059） */
+  const fontFamily = FONTS[prefs.font].family;
+  const lineH = +(prefs.lineHeight + FONT_LINE_ADJUST[prefs.font]).toFixed(2);
   /** 纸宽按列宽取整：每叶正好整数列，翻页不会切半列；列数随屏幕与字号自动排 */
-  const colPxNow = vColPx(prefs.colSize, prefs.lineHeight, mobile);
+  const colPxNow = vColPx(prefs.colSize, lineH, mobile);
   const paperW = vPaperW(colPxNow, vCols(vw, colPxNow));
-  /** 版式签名：字号、行高、纸宽任一变化，分页与位置都要重算 */
-  const layoutSig = `${prefs.colSize}-${prefs.lineHeight}-${paperW}`;
-  const { setLayout, setColSize, setPaperTone, addAnnotation, removeAnnotation, addBookmark, removeBookmark, setLast } =
+  /** 版式签名：字号、行高、纸宽、字体任一变化，分页与位置都要重算 */
+  const layoutSig = `${prefs.colSize}-${lineH}-${paperW}-${prefs.font}`;
+  const { setLayout, setColSize, setPaperTone, setFont, addAnnotation, removeAnnotation, addBookmark, removeBookmark, setLast } =
     prefs;
 
   const [tocOpen, setTocOpen] = useState(false);
@@ -159,11 +162,13 @@ export default function Reader() {
         layout={prefs.layout}
         colSize={prefs.colSize}
         paper={tone}
+        font={prefs.font}
         noteCount={anns.length}
         bookmarked={bms.length > 0}
         onToggleLayout={() => setLayout(prefs.layout === 'v' ? 'h' : 'v')}
         onColSize={(n) => setColSize(Math.min(READER.colMax, Math.max(READER.colMin, n)))}
         onPaper={setPaperTone}
+        onFont={setFont}
         onToc={() => setTocOpen(true)}
         onBookmark={addBm}
         onNote={() => setNoteOpen(true)}
@@ -213,7 +218,8 @@ export default function Reader() {
                   paras={juanQ.data.paras}
                   layout={prefs.layout}
                   colSize={prefs.colSize}
-                  lineHeight={prefs.lineHeight}
+                  lineHeight={lineH}
+                  fontFamily={fontFamily}
                   paper={tone}
                   anns={anns}
                   bodyRef={bodyRef}

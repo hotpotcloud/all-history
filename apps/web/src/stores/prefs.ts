@@ -1,7 +1,7 @@
 /** 阅读偏好与批注：本地持久化（localStorage），跨章节保留用户的阅读习惯 */
 import { create } from 'zustand';
 import { persist } from 'zustand/middleware';
-import { READER, STORAGE_KEY, type AnnoKey, type PaperKey } from '@/lib/constants';
+import { READER, STORAGE_KEY, type AnnoKey, type FontKey, type PaperKey } from '@/lib/constants';
 
 export type Layout = 'v' | 'h'; // v 竖排 / h 横排
 
@@ -49,6 +49,8 @@ interface PrefsState {
   lineHeight: number;
   /** 纸色：仿宋刻本偏黄，也可以调冷 */
   paperTone: PaperKey;
+  /** 正文字体（REQ-059）：默认系统栈，零下载 */
+  font: FontKey;
   annotations: Annotation[];
   bookmarks: Bookmark[];
   last: LastRead | null;
@@ -62,6 +64,7 @@ interface PrefsState {
   setColSize: (n: number) => void;
   setLineHeight: (n: number) => void;
   setPaperTone: (t: PaperKey) => void;
+  setFont: (f: FontKey) => void;
   addAnnotation: (a: Omit<Annotation, 'id' | 'at'>) => void;
   removeAnnotation: (id: string) => void;
   addBookmark: (b: Omit<Bookmark, 'id' | 'at'>) => boolean;
@@ -78,6 +81,7 @@ export const usePrefs = create<PrefsState>()(
       colSize: READER.colDefault,
       lineHeight: READER.lineDefault,
       paperTone: 'warm',
+      font: 'system',
       annotations: [],
       bookmarks: [],
       last: null,
@@ -89,6 +93,7 @@ export const usePrefs = create<PrefsState>()(
       setColSize: (colSize) => set({ colSize }),
       setLineHeight: (lineHeight) => set({ lineHeight }),
       setPaperTone: (paperTone) => set({ paperTone }),
+      setFont: (font) => set({ font }),
 
       addAnnotation: (a) =>
         set((s) => ({
@@ -112,12 +117,13 @@ export const usePrefs = create<PrefsState>()(
     }),
     {
       name: STORAGE_KEY,
-      version: 4,
-      /** v3：默认版式改为横排；v4：加 stamped（钤印记录）。旧数据只补字段，不重置偏好 */
+      version: 5,
+      /** v3：默认版式改为横排；v4：加 stamped（钤印记录）；v5：加 font（正文字体） */
       migrate: (persisted, version) => {
         const s = persisted as Partial<PrefsState>;
         if (version < 3) s.layout = 'h';
         if (!s.stamped) s.stamped = {};
+        if (!s.font) s.font = 'system';
         return s as PrefsState;
       },
       partialize: (s) => ({
@@ -125,6 +131,7 @@ export const usePrefs = create<PrefsState>()(
         colSize: s.colSize,
         lineHeight: s.lineHeight,
         paperTone: s.paperTone,
+        font: s.font,
         annotations: s.annotations,
         bookmarks: s.bookmarks,
         last: s.last,

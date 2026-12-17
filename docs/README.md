@@ -27,11 +27,16 @@
 | [requirements-v5.md](./requirements-v5.md) | REQ-057~058：配色必须真的落地、空态必须给出路 | 改任何文字颜色前看 |
 | [design-v5-a11y.md](./design-v5-a11y.md) | opacity 类不生成的根因、实色替换表、审计脚本 | 写 UI 配色前看 |
 | [tasks-v5.md](./tasks-v5.md) | 批次 I：补刻度、改实色、审计卡口、404 出口 | 领可读性任务时看 |
+| [requirements-v6.md](./requirements-v6.md) | REQ-059~061：正文字体切换、字体自托管按需加载、字体准入规则 | **要加字体先看这份** |
+| [design-v6-fonts.md](./design-v6-fonts.md) | 字体准入表、GB2312 切片、加载时序、重分页与踩坑 | 动字体相关代码前看 |
+| [tasks-v6.md](./tasks-v6.md) | 批次 J：调研、切片脚本、面板、重分页、验收、文档 | 领字体任务时看 |
 
 界面效果图在 `docs/assets/`：`ui-reader.png`（竖排阅读器）、`ui-shelf.png`（旧长列表首页）。
 v4 起以 `ui-shelf-v4*.png`（书脊墙四态）、`prod-shelf-v4.png`（线上首页）、`ui-reader-bar.png`（阅读器工具栏）、`ui-notfound.png`（404 出口）为当前基准。
 
 **配色有一条机械规则**：`color/<opacity>` 里 `<opacity>` 必须是 Tailwind 刻度内整数（0/5/10/20/25/30/40/50/60/70/75/80/90/95/100），否则类名不生成、文字继承 body 色而在浅底上隐形。新增刻度后跑 `npm run build && npm run audit:colors` 校验（详见 `design-v5-a11y.md`）。
+
+**字体有一条许可规则**：新增正文字体必须允许"商用 + 修改 + 自托管再分发"——网页字体要子集化，子集化即修改，所以"禁止修改/禁止传播修改版"的字体一律不得使用（京华老宋体即因此被排除）。接入前先在 `design-v6-fonts.md` 的准入表登记，改字体文件后跑 `python tools/fonts/build-fonts.py` 重生成。
 
 ## 一分钟跑起来
 

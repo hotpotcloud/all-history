@@ -28,6 +28,9 @@ npm run crawl -- --all [--force]
 
 # 探测源站（新增书目前必跑，走真实适配器）
 npm run probe -- https://www.zggdwx.com/songshi.html
+
+# 字体切片（改了字体源或要加字体时跑；产出 public/fonts/*.woff2 + src/styles/fonts.css）
+python tools/fonts/build-fonts.py
 ```
 
 单测：**本项目不写测试用例**（用户明确要求）。验收靠 `npm run typecheck`、接口冒烟与浏览器实测。
@@ -73,6 +76,9 @@ npm run probe -- https://www.zggdwx.com/songshi.html
 17. **`AnimatePresence mode="wait"` 下不能定时长猜新元素挂载**。旧块要先播退场，新块的 DOM 尚未出现；要滚动到新块就用 `requestAnimationFrame` 轮询到元素存在为止（首页聚焦逻辑即此）。
 18. **`color/<opacity>` 的 opacity 必须是 Tailwind 刻度内的整数**（0/5/10/20/25/30/40/50/60/70/75/80/90/95/100）。刻度外的值（如 `/62`、`/82`）JIT 直接丢弃、不报错，元素会继承 `body` 色 —— 在浅纸底上就是"隐形文字"。需要"淡一档"优先用 `ink2` / `ink3` / `paper-dim` / `paper-mute` 实色；确实要透明度就写刻度内值或 `/[.62]`。改完跑 `npm run build && npm run audit:colors`，退出码非 0 即不许发布。
 19. **空态必须有出口**。任何"取不到 / 不存在 / 未入库"的页面，都要说明一句话原因并给出至少一个可点去向（回书架、检索、换一本），不许只留一行提示字。
+20. **新增正文字体必须过许可关**：许可要同时允许"商用 + 修改 + 自托管再分发"（网页字体必须子集化，子集化即修改）。"禁止修改字形/禁止传播修改版"的字体一律不用——京华老宋体即因此排除。接入前在 `docs/design-v6-fonts.md` 准入表登记，字体文件用 `python tools/fonts/build-fonts.py` 生成，不手写 `@font-face`、不引外域 CDN。
+21. **字体面板不得用未加载字体渲染预览**。用 `document.fonts.check()` 判定，未加载的行继承系统衬线体显示名字；否则"打开面板"就是一次 1.5 MB 下载。同理，`@font-face` 只声明不 `preload`。
+22. **换字体必须并进布局签名**。`layoutSig` 要含 `prefs.font`，否则分页按旧度量算，页底溢出或漏行。
 
 ## 契约要点
 
@@ -84,7 +90,7 @@ npm run probe -- https://www.zggdwx.com/songshi.html
 ## 环境事实（Windows 本机）
 
 - Node v22.23.2（`node:sqlite`、`TextDecoder('gbk')` 可用），npm 10.9.8，registry 为 npmmirror。
-- Python 3.14.7 但**无 pip**，不要假设能装 Python 包。
+- Python 3.14.7；`pip` 命令不在 PATH 里，要用 `python -m pip`。`fontTools` 已装（4.69.1），字体切片脚本可直接跑；新装包记得 `--index-url` 走国内镜像。
 - PowerShell：`curl` 是别名，要用 `curl.exe`；`&&` 非法，用 `;`。
 - 起后端用**受管的后台任务**（`$env:PORT=6167; node apps/api/dist/server.js`）。用 `Start-Process` 起的进程会在命令会话结束时被回收，表现为截图/探活中途 `ERR_CONNECTION_REFUSED`。
 - 视觉验收用 headless Chrome 截图：`chrome.exe --headless=new --no-sandbox --hide-scrollbars --window-size=1440,1040 --virtual-time-budget=12000 --user-data-dir=<temp> --screenshot=<png> "<url>"`；结构化验证用 `--dump-dom`（正文截图可能触发内容审核，优先用 DOM 断言）。

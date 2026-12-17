@@ -15,6 +15,8 @@ interface Props {
   paper: PaperKey;
   anns: Annotation[];
   bodyRef: RefObject<HTMLDivElement | null>;
+  /** 正文字体族（REQ-059）；不传则沿用全局 serif 栈 */
+  fontFamily?: string;
   /** 窄屏：收紧留白并限制竖排字号，不改用户偏好 */
   compact?: boolean;
   onPicked?: (block: number) => void;
@@ -29,6 +31,7 @@ export const ReaderText = memo(function ReaderText({
   paper,
   anns,
   bodyRef,
+  fontFamily,
   compact = false,
   onPicked,
   className
@@ -88,7 +91,7 @@ export const ReaderText = memo(function ReaderText({
         vertical ? 'vertical h-full py-6 sm:py-8' : 'mx-auto max-w-[46em] px-5 py-8 sm:px-10 sm:py-10',
         className
       )}
-      style={{ fontSize, lineHeight, color: tone.ink, columnFill: 'auto', ...grainStyle, ...padStyle }}
+      style={{ fontSize, lineHeight, color: tone.ink, columnFill: 'auto', fontFamily, ...grainStyle, ...padStyle }}
     >
       <div
         className={cn(vertical && 'leaf-lines h-full', focus !== null && 'focus-on')}

@@ -122,6 +122,44 @@ export const PAPER_TONES = {
 
 export type PaperKey = keyof typeof PAPER_TONES;
 
+/**
+ * 正文字体（REQ-059）。全部开源可商用，自托管在 /fonts，按需加载：
+ * 默认 system 走系统栈零成本；其余两款由 tools/fonts/build-fonts.py 切成
+ * 常用（GB2312 一级）+ 扩展（二级）两片，选中才下载。
+ */
+export const FONTS = {
+  system: {
+    name: '系统宋体',
+    note: '零下载 · 各设备略有差异',
+    family: '"Songti SC", "SimSun", "STSong", Georgia, serif',
+    kb: 0,
+    license: '随系统'
+  },
+  song: {
+    name: '思源宋体',
+    note: '刻本感 · 横细竖粗，最像古书',
+    family: '"Quanshi Song", "Songti SC", "SimSun", serif',
+    kb: 678,
+    license: 'OFL 1.1'
+  },
+  kai: {
+    name: '霞鹜文楷',
+    note: '楷体 · 温润易读，长文不累',
+    family: '"Quanshi Kai", "Kaiti SC", "KaiTi", serif',
+    kb: 862,
+    license: 'OFL 1.1'
+  }
+} as const;
+
+export type FontKey = keyof typeof FONTS;
+
+/** 各字体的行距微调：楷体字面小、笔画轻，需要更松一点才不挤 */
+export const FONT_LINE_ADJUST: Record<FontKey, number> = {
+  system: 0,
+  song: 0,
+  kai: 0.12
+};
+
 /** 检索：单页条数与防抖 */
 export const SEARCH = {
   limit: 24,
