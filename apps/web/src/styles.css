@@ -1,3 +1,7 @@
+/* 自托管正文字体：只声明 @font-face，浏览器到正文真用上该 family 才拉 woff2。
+   必须放最前——@import 只能在其他语句之前。 */
+@import './styles/fonts.css';
+
 @tailwind base;
 @tailwind components;
 @tailwind utilities;
@@ -6,6 +10,8 @@
   :root {
     --paper: 231 223 208;
     --ink: 23 22 20;
+    /* 正文字体：由 prefs.font 决定，Reader 里内联覆盖 */
+    --reader-font: theme('fontFamily.serif');
   }
 
   html,

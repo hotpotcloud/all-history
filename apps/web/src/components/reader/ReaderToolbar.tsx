@@ -1,7 +1,9 @@
 ﻿/** 阅读器工具栏：版式、字号、纸色、目录、书签、批注 */
+import { useState } from 'react';
 import { Link } from 'react-router-dom';
-import { ArrowLeft, Bookmark, Columns2, List, Minus, Palette, PenLine, Plus, Rows2 } from 'lucide-react';
-import { PAPER_TONES, READER, type PaperKey } from '@/lib/constants';
+import { ArrowLeft, Bookmark, Columns2, List, Minus, Palette, PenLine, Plus, Rows2, Type } from 'lucide-react';
+import { PAPER_TONES, READER, type FontKey, type PaperKey } from '@/lib/constants';
+import { FontPicker } from './FontPicker';
 import { cn } from '@/lib/utils';
 
 interface Props {
@@ -15,19 +17,25 @@ interface Props {
   layout: 'v' | 'h';
   colSize: number;
   paper: PaperKey;
+  /** 正文字体（REQ-059） */
+  font: FontKey;
   noteCount: number;
   bookmarked: boolean;
   onToggleLayout: () => void;
   onColSize: (n: number) => void;
   onPaper: (p: PaperKey) => void;
+  onFont: (f: FontKey) => void;
   onToc: () => void;
   onBookmark: () => void;
   onNote: () => void;
 }
 
 export function ReaderToolbar(p: Props) {
+  const [fontOpen, setFontOpen] = useState(false);
+
   return (
     <div className="sticky top-0 z-20 flex h-[56px] items-center gap-2 border-b border-ink/12 bg-paper-hi/95 px-3 backdrop-blur-md sm:px-5">
+      {fontOpen && <FontPicker current={p.font} onPick={p.onFont} onClose={() => setFontOpen(false)} />}
       <Link
         to={`/book/${p.slug}`}
         className="group flex min-w-0 items-center gap-2 text-ink/85 transition-colors hover:text-ink"
@@ -77,6 +85,18 @@ export function ReaderToolbar(p: Props) {
             />
           ))}
         </div>
+
+        <button
+          onClick={() => setFontOpen((v) => !v)}
+          className={cn(
+            'flex h-8 items-center gap-1.5 px-2 transition-colors hover:bg-ink/[.06]',
+            fontOpen ? 'text-zhu' : 'text-ink/85 hover:text-ink'
+          )}
+          title="正文字体"
+        >
+          <Type className="h-4 w-4" />
+          <span className="hidden font-sans text-[10.5px] tracking-[.1em] sm:inline">字体</span>
+        </button>
 
         <span className="mx-1.5 hidden h-4 w-px bg-line sm:block" />
 
