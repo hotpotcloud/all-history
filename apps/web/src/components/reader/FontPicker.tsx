@@ -2,7 +2,7 @@
  *  自托管字体在选中时才真正下载，下载期间给出进度态，不让用户以为没反应。 */
 import { useEffect, useRef, useState } from 'react';
 import { Check, Loader2, X } from 'lucide-react';
-import { FONTS, type FontKey } from '@/lib/constants';
+import { FONTS, FONT_GROUPS, type FontKey } from '@/lib/constants';
 import { cn } from '@/lib/utils';
 
 interface Props {
@@ -77,7 +77,7 @@ export function FontPicker({ current, onPick, onClose }: Props) {
   return (
     <div
       ref={boxRef}
-      className="absolute right-2 top-[52px] z-40 w-[288px] border border-line bg-paper-hi p-1 shadow-card"
+      className="absolute right-2 top-[52px] z-40 max-h-[min(560px,72vh)] w-[300px] overflow-y-auto border border-line bg-paper-hi p-1 shadow-card"
     >
       <div className="flex items-center justify-between px-2 py-1.5">
         <span className="font-sans text-[10px] tracking-[.18em] text-ink3">正文字体</span>
@@ -86,43 +86,50 @@ export function FontPicker({ current, onPick, onClose }: Props) {
         </button>
       </div>
 
-      {(Object.keys(FONTS) as FontKey[]).map((k) => {
-        const f = FONTS[k];
-        const active = current === k;
-        return (
-          <button
-            key={k}
-            onClick={() => pick(k)}
-            className={cn(
-              'group flex w-full items-start gap-2 border-t border-line px-2 py-2 text-left transition-colors',
-              active ? 'bg-ink/[.05]' : 'hover:bg-ink/[.04]'
-            )}
-          >
-            <span className="mt-[3px] w-3 shrink-0">
-              {busy === k ? (
-                <Loader2 className="h-3 w-3 animate-spin text-zhu" />
-              ) : active ? (
-                <Check className="h-3 w-3 text-zhu" />
-              ) : null}
-            </span>
-            <span className="min-w-0 flex-1">
-              <span
-                className="block font-serif text-[15px] leading-tight text-ink"
-                style={canPreview(k) ? { fontFamily: f.family } : undefined}
-              >
-                {f.name}
-              </span>
-              <span className="mt-1 block font-sans text-[10.5px] leading-relaxed text-ink3">{f.note}</span>
-              <span className="mt-0.5 block font-sans text-[9.5px] tracking-[.06em] text-ink3">
-                {f.kb === 0 ? '无需下载' : `首次 ${f.kb} KB`} · {f.license}
-              </span>
-            </span>
-          </button>
-        );
-      })}
+      {FONT_GROUPS.map((g) => (
+        <div key={g.key}>
+          <div className="px-2 pb-1 pt-2 font-sans text-[9px] tracking-[.18em] text-ink3">{g.label}</div>
+          {(Object.keys(FONTS) as FontKey[])
+            .filter((k) => FONTS[k].group === g.key)
+            .map((k) => {
+              const f = FONTS[k];
+              const active = current === k;
+              return (
+                <button
+                  key={k}
+                  onClick={() => pick(k)}
+                  className={cn(
+                    'group flex w-full items-start gap-2 border-t border-line px-2 py-2 text-left transition-colors',
+                    active ? 'bg-ink/[.05]' : 'hover:bg-ink/[.04]'
+                  )}
+                >
+                  <span className="mt-[3px] w-3 shrink-0">
+                    {busy === k ? (
+                      <Loader2 className="h-3 w-3 animate-spin text-zhu" />
+                    ) : active ? (
+                      <Check className="h-3 w-3 text-zhu" />
+                    ) : null}
+                  </span>
+                  <span className="min-w-0 flex-1">
+                    <span
+                      className="block font-serif text-[15px] leading-tight text-ink"
+                      style={canPreview(k) ? { fontFamily: f.family } : undefined}
+                    >
+                      {f.name}
+                    </span>
+                    <span className="mt-1 block font-sans text-[10.5px] leading-relaxed text-ink3">{f.note}</span>
+                    <span className="mt-0.5 block font-sans text-[9.5px] tracking-[.06em] text-ink3">
+                      {f.kb === 0 ? '无需下载' : `首次 ${f.kb} KB`} · {f.license}
+                    </span>
+                  </span>
+                </button>
+              );
+            })}
+        </div>
+      ))}
 
       <p className="px-2 py-2 font-sans text-[9.5px] leading-relaxed text-ink3">
-        字体均自托管、开源可商用。生僻字不在字表内时自动回落系统字体。
+        本机字体各设备略有差异，缺则退到系统衬线体；随站字体开源可商用，生僻字不在字表内时自动回落。
       </p>
     </div>
   );

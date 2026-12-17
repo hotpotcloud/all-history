@@ -345,12 +345,11 @@ const CARD_H = Math.round(SPINE.cardCoverW * 1.42) + 24;
               <p className="mt-2 font-sans text-[9.5px] tracking-[.12em] text-paper-mute">
                 {hot.book.cat} · {fmtNum(hot.book.juan)} 卷
               </p>
-              <p
-                className="mt-0.5 font-sans text-[9.5px] tabular-nums tracking-[.08em]"
-                style={{ color: hot.book.done ? '#C9A87C' : 'rgba(231,223,208,.42)' }}
-              >
-                {hot.book.done ? `已录 ${fmtNum(hot.book.done)} 卷` : '存目 · 未入库'}
-              </p>
+              {hot.book.done ? (
+                <p className="mt-0.5 font-sans text-[9.5px] tabular-nums tracking-[.08em]" style={{ color: '#C9A87C' }}>
+                  已录 {fmtNum(hot.book.done)} 卷
+                </p>
+              ) : null}
               <p className="mt-2 font-kai text-[10.5px] tracking-[.1em] text-zhu-lit">点脊进入 →</p>
             </div>
           </motion.div>

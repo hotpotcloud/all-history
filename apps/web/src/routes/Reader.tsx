@@ -5,7 +5,7 @@ import { useQuery } from '@tanstack/react-query';
 import { juanLabel, shortTitle } from '@all-history/shared';
 import { api } from '@/lib/api';
 import { usePrefs } from '@/stores/prefs';
-import { GRAIN, READER, PAPER_TONES, SHADOW, PAGE, FONTS, FONT_LINE_ADJUST } from '@/lib/constants';
+import { GRAIN, READER, PAPER_TONES, SHADOW, PAGE, FONTS, FONT_LINE_ADJUST, DENSE } from '@/lib/constants';
 import { vColPx, vCols, vPaperW } from '@/lib/typography';
 import { useViewportW } from '@/hooks/useViewportW';
 import { useReaderPos, firstVisible } from '@/hooks/useReaderPos';
@@ -36,8 +36,13 @@ export default function Reader() {
   const paperW = vPaperW(colPxNow, vCols(vw, colPxNow));
   /** 版式签名：字号、行高、纸宽、字体任一变化，分页与位置都要重算 */
   const layoutSig = `${prefs.colSize}-${lineH}-${paperW}-${prefs.font}`;
-  const { setLayout, setColSize, setPaperTone, setFont, addAnnotation, removeAnnotation, addBookmark, removeBookmark, setLast } =
+  const { setLayout, setColSize, setPaperTone, setFont, setDense, addAnnotation, removeAnnotation, addBookmark, removeBookmark, setLast } =
     prefs;
+
+  /** 紧凑阅读（REQ-063）：窗口缩窄到一边时自动生效，也可手动钉住 */
+  const narrow = vw <= DENSE.breakpoint;
+  const dense = prefs.dense === 'on' || (prefs.dense === 'auto' && narrow);
+  const toggleDense = () => setDense(dense ? 'off' : 'on');
 
   const [tocOpen, setTocOpen] = useState(false);
   const [noteOpen, setNoteOpen] = useState(false);
@@ -165,6 +170,8 @@ export default function Reader() {
         font={prefs.font}
         noteCount={anns.length}
         bookmarked={bms.length > 0}
+        dense={dense}
+        onToggleDense={toggleDense}
         onToggleLayout={() => setLayout(prefs.layout === 'v' ? 'h' : 'v')}
         onColSize={(n) => setColSize(Math.min(READER.colMax, Math.max(READER.colMin, n)))}
         onPaper={setPaperTone}
@@ -177,7 +184,7 @@ export default function Reader() {
       <div
         className={
           vertical
-            ? 'relative flex min-h-0 flex-1 justify-center py-3'
+            ? `relative flex min-h-0 flex-1 justify-center ${dense ? 'py-1' : 'py-3'}`
             : 'min-h-0 flex-1'
         }
         style={vertical ? { background: 'radial-gradient(120% 92% at 50% 0%,#193651 0%,#122435 58%,#0b1925 100%)' } : undefined}
@@ -223,7 +230,7 @@ export default function Reader() {
                   paper={tone}
                   anns={anns}
                   bodyRef={bodyRef}
-                  compact={mobile}
+                  compact={mobile || dense}
                   onPicked={() => undefined}
                 />
                 {/* 钤印只挂在横排的纵向滚动上：竖排是横向滚动，哨兵位置不稳定 */}
@@ -237,7 +244,7 @@ export default function Reader() {
       </div>
 
       {juanQ.data && (
-        <ReaderNav prev={prev} next={next} bookName={detailQ.data?.name ?? ''} onGo={go} onToc={() => setTocOpen(true)} />
+        <ReaderNav prev={prev} next={next} bookName={detailQ.data?.name ?? ''} onGo={go} onToc={() => setTocOpen(true)} dense={dense} />
       )}
 
       {detailQ.data && (

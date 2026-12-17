@@ -203,9 +203,7 @@ export const Book3D = memo(function Book3D({
                 <b style={{ color: '#54452F', fontSize: 11, fontWeight: 600 }}>{book.juan}</b>
                 <span style={{ color: '#7A6851', fontSize: 10 }}>卷</span>
               </>
-            ) : (
-              <span style={{ color: '#7A6851', fontSize: 10 }}>存目</span>
-            )}
+            ) : null}
           </div>
 
           {ratio > 0 && (

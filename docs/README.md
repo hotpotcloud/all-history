@@ -30,10 +30,14 @@
 | [requirements-v6.md](./requirements-v6.md) | REQ-059~061：正文字体切换、字体自托管按需加载、字体准入规则 | **要加字体先看这份** |
 | [design-v6-fonts.md](./design-v6-fonts.md) | 字体准入表、加载与版面规则、验收五步 | 要加字体或改阅读版面前看 |
 | [tasks-v6.md](./tasks-v6.md) | 批次 J：调研、两档字体、面板、版面适配、验收、文档 | 领字体任务时看 |
+| [requirements-v7.md](./requirements-v7.md) | REQ-062~063：字体扩到八档、紧凑阅读（摸鱼模式） | **要加字体或调窄窗版式看这份** |
+| [design-v7-reader.md](./design-v7-reader.md) | 字体分组与行距、紧凑模式触发与收薄规则 | 改面板或窄窗布局前看 |
+| [tasks-v7.md](./tasks-v7.md) | 批次 K：三档随站字体、两档本机字体、分组面板、紧凑模式 | 领这批活时看 |
 
 界面效果图在 `docs/assets/`：`ui-reader.png`（竖排阅读器）、`ui-shelf.png`（旧长列表首页）。
 v4 起以 `ui-shelf-v4*.png`（书脊墙四态）、`prod-shelf-v4.png`（线上首页）、`ui-reader-bar.png`（阅读器工具栏）、`ui-notfound.png`（404 出口）为当前基准。
 v6 字体：`ui-font-panel.png`（字体面板，三项含体积与许可）、`ui-font-kai.png`（横排楷体正文）、`ui-font-kai-v.png`（竖排楷体正文）。
+v7：`ui-font-8.png`（八档字体面板）、`ui-dense-620.png`（620px 紧凑阅读）、`ui-normal-1440.png`（常规对照）。
 
 **配色有一条机械规则**：`color/<opacity>` 里 `<opacity>` 必须是 Tailwind 刻度内整数（0/5/10/20/25/30/40/50/60/70/75/80/90/95/100），否则类名不生成、文字继承 body 色而在浅底上隐形。新增刻度后跑 `npm run build && npm run audit:colors` 校验（详见 `design-v5-a11y.md`）。
 

@@ -1,8 +1,8 @@
 ﻿/** 阅读器工具栏：版式、字号、纸色、目录、书签、批注 */
 import { useState } from 'react';
 import { Link } from 'react-router-dom';
-import { ArrowLeft, Bookmark, Columns2, List, Minus, Palette, PenLine, Plus, Rows2, Type } from 'lucide-react';
-import { PAPER_TONES, READER, type FontKey, type PaperKey } from '@/lib/constants';
+import { ArrowLeft, Bookmark, Columns2, List, Minus, Palette, PenLine, Plus, Rows2, Shrink, Type } from 'lucide-react';
+import { DENSE, PAPER_TONES, READER, type FontKey, type PaperKey } from '@/lib/constants';
 import { FontPicker } from './FontPicker';
 import { cn } from '@/lib/utils';
 
@@ -21,6 +21,9 @@ interface Props {
   font: FontKey;
   noteCount: number;
   bookmarked: boolean;
+  /** 紧凑阅读已生效（REQ-063）：收薄工具栏，只留必要控件 */
+  dense: boolean;
+  onToggleDense: () => void;
   onToggleLayout: () => void;
   onColSize: (n: number) => void;
   onPaper: (p: PaperKey) => void;
@@ -34,7 +37,13 @@ export function ReaderToolbar(p: Props) {
   const [fontOpen, setFontOpen] = useState(false);
 
   return (
-    <div className="sticky top-0 z-20 flex h-[56px] items-center gap-2 border-b border-ink/12 bg-paper-hi/95 px-3 backdrop-blur-md sm:px-5">
+    <div
+      className={cn(
+        'sticky top-0 z-20 flex items-center gap-2 border-b border-ink/12 bg-paper-hi/95 px-3 backdrop-blur-md sm:px-5',
+        p.dense ? 'h-[40px] px-2 sm:px-3' : 'h-[56px]'
+      )}
+      style={{ height: p.dense ? DENSE.barHDense : DENSE.barH }}
+    >
       {fontOpen && <FontPicker current={p.font} onPick={p.onFont} onClose={() => setFontOpen(false)} />}
       <Link
         to={`/book/${p.slug}`}
@@ -148,6 +157,17 @@ export function ReaderToolbar(p: Props) {
         <span className="ml-2 hidden font-sans text-[10px] tabular-nums text-ink3 lg:inline">
           {p.chars.toLocaleString('zh-CN')} 字
         </span>
+
+        <button
+          onClick={p.onToggleDense}
+          className={cn(
+            'flex h-8 items-center gap-1.5 px-2 transition-colors hover:bg-ink/[.06]',
+            p.dense ? 'text-zhu' : 'text-ink/85 hover:text-ink'
+          )}
+          title={p.dense ? '恢复常规排版' : '紧凑阅读：窗口缩窄时更省地方'}
+        >
+          <Shrink className="h-4 w-4" />
+        </button>
       </div>
     </div>
   );

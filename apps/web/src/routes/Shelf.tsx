@@ -385,7 +385,7 @@ export default function Shelf() {
 
       <footer className="mt-10 border-t border-line-p py-7 font-sans text-[10.5px] leading-[1.9] tracking-wide text-paper-mute">
         <p>正文为公有领域古籍，标点与分段取自公开整理本，仅供个人研读。</p>
-        <p>数据源：中国古典文学网 · 汉典古籍 · 虚阁 · 殆知阁。「存目」表示书目已备、正文按需抓取。</p>
+        <p>数据源：中国古典文学网 · 汉典古籍 · 虚阁 · 殆知阁。</p>
       </footer>
 
       <JumpPanel books={hit} open={jump} onClose={() => setJump(false)} onOpen={(b) => nav(`/book/${b.slug}`)} />

@@ -82,9 +82,6 @@ export default function BookPage() {
           <div className="mb-3 flex flex-wrap items-center gap-2">
             <Badge tone="zhu">第{CAT_META[data.cat]?.idx ?? '—'}函 · {data.cat}</Badge>
             <Badge>{data.dyn}</Badge>
-            {empty && (
-              <Badge tone="mute">{noSource ? '存目 · 仅书目' : '存目 · 正文按需抓取'}</Badge>
-            )}
           </div>
 
           <h1 className="font-kai text-[clamp(30px,4.6vw,46px)] leading-tight tracking-[.12em] text-paper-hi">
@@ -119,7 +116,7 @@ export default function BookPage() {
               <>
                 <span className="inline-flex items-center gap-2 border border-line-p px-4 py-2.5 font-sans text-[11.5px] tracking-[.14em] text-paper-mute">
                   <CircleDot className="h-3 w-3" />
-                  本库仅存目，暂时无可读正文
+                  正文还没录入
                 </span>
                 <Link
                   to="/"
@@ -145,11 +142,7 @@ export default function BookPage() {
                   <CircleDot className="h-3 w-3" />
                   {juanLabel(first)}
                 </button>
-                {tryFetch && (
-                  <span className="font-serif text-[11.5px] text-paper-mute">
-                    目录已备、正文未入库，打开时向后端要一次
-                  </span>
-                )}
+                {tryFetch && <span className="sr-only">正文按需抓取</span>}
               </>
             )}
           </div>

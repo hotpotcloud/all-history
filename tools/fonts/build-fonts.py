@@ -24,19 +24,38 @@ ROOT = Path(__file__).resolve().parents[2]
 OUT_DIR = ROOT / "apps" / "web" / "public" / "fonts"
 CSS_OUT = ROOT / "apps" / "web" / "src" / "styles" / "fonts.css"
 
-# 字体源：家族名、源文件、输出前缀
+# 字体源：家族名、源文件、输出前缀、是否出扩展片
+# 扩展片（GB2312 二级）只给正文用的字族做；标题用的粗/细字面只出常用片。
 SOURCES = [
     {
         "family": "Quanshi Song",
         "file": ROOT / "node_modules/@fontsource/noto-serif-sc/files/noto-serif-sc-chinese-simplified-400-normal.woff2",
         "prefix": "song",
-        "label": "思源宋体（OFL 1.1）",
+        "ext": True,
+    },
+    {
+        "family": "Quanshi Song Bold",
+        "file": ROOT / "node_modules/@fontsource/noto-serif-sc/files/noto-serif-sc-chinese-simplified-700-normal.woff2",
+        "prefix": "songb",
+        "ext": False,
     },
     {
         "family": "Quanshi Kai",
         "file": ROOT / "node_modules/@fontsource/lxgw-wenkai/files/lxgw-wenkai-latin-500-normal.woff2",
         "prefix": "kai",
-        "label": "霞鹜文楷（OFL 1.1）",
+        "ext": True,
+    },
+    {
+        "family": "Quanshi Kai Light",
+        "file": ROOT / "node_modules/@fontsource/lxgw-wenkai/files/lxgw-wenkai-latin-300-normal.woff2",
+        "prefix": "kail",
+        "ext": False,
+    },
+    {
+        "family": "Quanshi Hei",
+        "file": ROOT / "node_modules/@fontsource/noto-sans-sc/files/noto-sans-sc-chinese-simplified-400-normal.woff2",
+        "prefix": "hei",
+        "ext": True,
     },
 ]
 
@@ -112,10 +131,9 @@ def main() -> int:
             print(f"跳过：找不到源文件 {src.relative_to(ROOT)}", file=sys.stderr)
             return 1
 
-        packs = [
-            ("core", core + list(ASCII) + list(PUNCT)),
-            ("ext", ext + list(PUNCT)),
-        ]
+        packs = [("core", core + list(ASCII) + list(PUNCT))]
+        if spec["ext"]:
+            packs.append(("ext", ext + list(PUNCT)))
         for name, chars in packs:
             dst = OUT_DIR / f"{spec['prefix']}-{name}.woff2"
             size = build(src, dst, chars)

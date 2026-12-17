@@ -4,6 +4,8 @@ import { persist } from 'zustand/middleware';
 import { READER, STORAGE_KEY, type AnnoKey, type FontKey, type PaperKey } from '@/lib/constants';
 
 export type Layout = 'v' | 'h'; // v 竖排 / h 横排
+/** 紧凑模式（REQ-063）：auto 跟随窗口宽度，on 强制，off 关闭 */
+export type Dense = 'auto' | 'on' | 'off';
 
 /** 默认横排；用户手动切换后按偏好持久化覆盖 */
 const initialLayout: Layout = 'h';
@@ -51,6 +53,8 @@ interface PrefsState {
   paperTone: PaperKey;
   /** 正文字体（REQ-059）：默认系统栈，零下载 */
   font: FontKey;
+  /** 紧凑阅读（REQ-063）：窗口变窄时自动收紧，也可手动钉住 */
+  dense: Dense;
   annotations: Annotation[];
   bookmarks: Bookmark[];
   last: LastRead | null;
@@ -65,6 +69,7 @@ interface PrefsState {
   setLineHeight: (n: number) => void;
   setPaperTone: (t: PaperKey) => void;
   setFont: (f: FontKey) => void;
+  setDense: (d: Dense) => void;
   addAnnotation: (a: Omit<Annotation, 'id' | 'at'>) => void;
   removeAnnotation: (id: string) => void;
   addBookmark: (b: Omit<Bookmark, 'id' | 'at'>) => boolean;
@@ -82,6 +87,7 @@ export const usePrefs = create<PrefsState>()(
       lineHeight: READER.lineDefault,
       paperTone: 'warm',
       font: 'system',
+      dense: 'auto',
       annotations: [],
       bookmarks: [],
       last: null,
@@ -94,6 +100,7 @@ export const usePrefs = create<PrefsState>()(
       setLineHeight: (lineHeight) => set({ lineHeight }),
       setPaperTone: (paperTone) => set({ paperTone }),
       setFont: (font) => set({ font }),
+      setDense: (dense) => set({ dense }),
 
       addAnnotation: (a) =>
         set((s) => ({
@@ -117,13 +124,14 @@ export const usePrefs = create<PrefsState>()(
     }),
     {
       name: STORAGE_KEY,
-      version: 5,
-      /** v3：默认版式改为横排；v4：加 stamped（钤印记录）；v5：加 font（正文字体） */
+      version: 6,
+      /** v3：默认版式改为横排；v4：加 stamped（钤印记录）；v5：加 font（正文字体）；v6：加 dense（紧凑阅读） */
       migrate: (persisted, version) => {
         const s = persisted as Partial<PrefsState>;
         if (version < 3) s.layout = 'h';
         if (!s.stamped) s.stamped = {};
         if (!s.font) s.font = 'system';
+        if (!s.dense) s.dense = 'auto';
         return s as PrefsState;
       },
       partialize: (s) => ({
@@ -132,6 +140,7 @@ export const usePrefs = create<PrefsState>()(
         lineHeight: s.lineHeight,
         paperTone: s.paperTone,
         font: s.font,
+        dense: s.dense,
         annotations: s.annotations,
         bookmarks: s.bookmarks,
         last: s.last,

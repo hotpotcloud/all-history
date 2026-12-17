@@ -123,9 +123,9 @@ export const PAPER_TONES = {
 export type PaperKey = keyof typeof PAPER_TONES;
 
 /**
- * 正文字体（REQ-059）。全部开源可商用，自托管在 /fonts，按需加载：
- * 默认 system 走系统栈零成本；其余两款由 tools/fonts/build-fonts.py 切成
- * 常用（GB2312 一级）+ 扩展（二级）两片，选中才下载。
+ * 正文字体（REQ-059 / REQ-062）。分两组：
+ * - local：借用本机字体，零下载，各设备有无不同（缺则退到系统衬线体）
+ * - web：自托管在 /fonts，由 tools/fonts/build-fonts.py 切成常用 + 扩展两片，选中才下载
  */
 export const FONTS = {
   system: {
@@ -133,32 +133,98 @@ export const FONTS = {
     note: '零下载 · 各设备略有差异',
     family: '"Songti SC", "SimSun", "STSong", Georgia, serif',
     kb: 0,
-    license: '随系统'
+    license: '随系统',
+    group: 'local'
+  },
+  fangsong: {
+    name: '仿宋',
+    note: '零下载 · 古籍排印常用的方峻字形',
+    family: '"FangSong", "STFangsong", "FangSong_GB2312", "Songti SC", serif',
+    kb: 0,
+    license: '随系统',
+    group: 'local'
+  },
+  lishu: {
+    name: '隶书',
+    note: '零下载 · 蚕头燕尾，题签感强',
+    family: '"LiSu", "STLiti", "Baoli SC", "Songti SC", serif',
+    kb: 0,
+    license: '随系统',
+    group: 'local'
+  },
+  hei: {
+    name: '思源黑体',
+    note: '屏读清晰 · 小字不发毛',
+    family: '"Quanshi Hei", "PingFang SC", "Microsoft YaHei", sans-serif',
+    kb: 524,
+    license: 'OFL 1.1',
+    group: 'web'
   },
   song: {
     name: '思源宋体',
     note: '刻本感 · 横细竖粗，最像古书',
     family: '"Quanshi Song", "Songti SC", "SimSun", serif',
     kb: 678,
-    license: 'OFL 1.1'
+    license: 'OFL 1.1',
+    group: 'web'
+  },
+  songb: {
+    name: '思源宋体 · 粗',
+    note: '笔画厚重 · 强对比，适合小屏远看',
+    family: '"Quanshi Song Bold", "Quanshi Song", "Songti SC", serif',
+    kb: 700,
+    license: 'OFL 1.1',
+    group: 'web'
   },
   kai: {
     name: '霞鹜文楷',
     note: '楷体 · 温润易读，长文不累',
     family: '"Quanshi Kai", "Kaiti SC", "KaiTi", serif',
     kb: 862,
-    license: 'OFL 1.1'
+    license: 'OFL 1.1',
+    group: 'web'
+  },
+  kail: {
+    name: '霞鹜文楷 · 细',
+    note: '细楷 · 笔画轻，青光纸最合',
+    family: '"Quanshi Kai Light", "Quanshi Kai", "Kaiti SC", serif',
+    kb: 1046,
+    license: 'OFL 1.1',
+    group: 'web'
   }
 } as const;
 
 export type FontKey = keyof typeof FONTS;
 
-/** 各字体的行距微调：楷体字面小、笔画轻，需要更松一点才不挤 */
+/** 面板分组标题与顺序 */
+export const FONT_GROUPS = [
+  { key: 'local', label: '本机字体 · 零下载' },
+  { key: 'web', label: '随站字体 · 首次下载' }
+] as const;
+
+/** 各字体的行距微调：字面越小、笔画越轻，越需要松一点 */
 export const FONT_LINE_ADJUST: Record<FontKey, number> = {
   system: 0,
+  fangsong: 0.06,
+  lishu: 0.12,
+  hei: 0.02,
   song: 0,
-  kai: 0.12
+  songb: 0,
+  kai: 0.12,
+  kail: 0.12
 };
+
+/**
+ * 紧凑阅读（REQ-063）：窗口缩窄到一边时把版心、工具栏、卷末都收薄，
+ * 一屏能多读几行，又不至于把正文挤成一条。
+ */
+export const DENSE = {
+  /** auto 模式下，窗口宽度不超过它即自动进入紧凑 */
+  breakpoint: 900,
+  /** 工具栏高度：常规 / 紧凑 */
+  barH: 56,
+  barHDense: 40
+} as const;
 
 /** 检索：单页条数与防抖 */
 export const SEARCH = {
