@@ -168,6 +168,13 @@ server {
         try_files $uri =404;
     }
 
+    # 自托管字体（/fonts/*.woff2）：文件名不带 hash，给 30 天而不是 immutable，
+    # 换字体时能靠过期换掉；没有这个头浏览器会反复 304 回源。
+    location /fonts/ {
+        add_header Cache-Control "public, max-age=2592000";
+        try_files $uri =404;
+    }
+
     location /api/ {
         proxy_pass http://127.0.0.1:6167;
         proxy_http_version 1.1;
